@@ -30,10 +30,13 @@ import { CommandPalette } from "./CommandPalette";
 import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
 import { SettingsDialog } from "./SettingsDialog";
+import { AppearanceDialog } from "./AppearanceDialog";
 import { FilesAndLinksDialog } from "./FilesAndLinksDialog";
 import { HotkeysDialog } from "./HotkeysDialog";
 import { commandFor, hotkeyOf } from "./hotkeys";
+import { useAppearance } from "../notes/store/appearanceStore";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
+import { applyAppearance } from "../notes/ui/applyAppearance";
 import { useHotkeys } from "../notes/store/hotkeyStore";
 import { Panes } from "./Panes";
 import { GraphDialog } from "../notes/graph/GraphDialog";
@@ -53,6 +56,7 @@ type Overlay =
         | "graph"
         | "hotkeys"
         | "filesAndLinks"
+        | "appearance"
         | "recovery"
         | "workspaces";
     }
@@ -79,6 +83,7 @@ export function AppShell() {
     void reportingErrors(() => useEditorSettings.getState().load());
     void reportingErrors(() => useHotkeys.getState().load());
     void reportingErrors(() => useFilesAndLinks.getState().load());
+    void reportingErrors(() => useAppearance.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
         void reportingErrors(() => useImages.getState().refresh());
@@ -109,6 +114,18 @@ export function AppShell() {
     };
   }, []);
 
+  useEffect(() => {
+    let undo = applyAppearance(useAppearance.getState(), "");
+    const stop = useAppearance.subscribe((state) => {
+      undo();
+      undo = applyAppearance(state, state.snippetCss);
+    });
+    return () => {
+      stop();
+      undo();
+    };
+  }, []);
+
   useEffect(
     () =>
       useVault.subscribe((state, previous) => {
@@ -120,6 +137,7 @@ export function AppShell() {
           void reportingErrors(() => useEditorSettings.getState().load());
           void reportingErrors(() => useHotkeys.getState().load());
           void reportingErrors(() => useFilesAndLinks.getState().load());
+          void reportingErrors(() => useAppearance.getState().load());
         }
         if (state.selected !== previous.selected) {
           setNavigationOpen(false);
@@ -320,6 +338,9 @@ export function AppShell() {
       {overlay?.kind === "filesAndLinks" && (
         <FilesAndLinksDialog onClose={closeOverlay} />
       )}
+      {overlay?.kind === "appearance" && (
+        <AppearanceDialog onClose={closeOverlay} />
+      )}
       {overlay?.kind === "workspaces" && (
         <WorkspacesDialog onClose={closeOverlay} />
       )}
@@ -331,6 +352,7 @@ export function AppShell() {
           onClose={closeOverlay}
           onHotkeys={() => setOverlay({ kind: "hotkeys" })}
           onFilesAndLinks={() => setOverlay({ kind: "filesAndLinks" })}
+          onAppearance={() => setOverlay({ kind: "appearance" })}
         />
       )}
       {(overlay?.kind === "newNote" ||

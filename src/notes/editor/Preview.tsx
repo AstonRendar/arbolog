@@ -1,5 +1,6 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -18,6 +19,7 @@ import { useImages } from "../store/imageStore";
 import { useReveal } from "../store/revealStore";
 import styles from "./NoteView.module.css";
 import { drawDiagrams } from "./mermaidDiagrams";
+import { headingsOf } from "./outline";
 import { renderMarkdown } from "./renderMarkdown";
 import { linkTargetOf, type LinkTarget } from "../ui/followLink";
 
@@ -28,6 +30,7 @@ const EMBEDDED_BASES = "[data-base-file], [data-base-code]";
 const EMBEDDED_NOTES = "[data-embed-target]";
 const DIAGRAMS = "[data-mermaid]";
 const MAX_EMBED_DEPTH = 3;
+const VIEWED_LINE_MARGIN_PX = 32;
 
 type PreviewProps = {
   path: string;
@@ -35,6 +38,7 @@ type PreviewProps = {
   onFollow: (target: string, where: LinkTarget) => void;
   onToggleTask?: (line: number) => void;
   onTag?: (tag: string) => void;
+  onViewedLine?: (line: number) => void;
   depth?: number;
 };
 
@@ -55,6 +59,7 @@ export function Preview({
   onFollow,
   onToggleTask,
   onTag,
+  onViewedLine,
   depth = 0,
 }: PreviewProps) {
   const urls = useImages((state) => state.urls);
@@ -90,6 +95,22 @@ export function Preview({
     );
     void reportingErrors(() => drawDiagrams(diagrams));
   }, [html]);
+
+  const reportViewedLine = useCallback(() => {
+    const element = article.current;
+    if (!element || !onViewedLine) {
+      return;
+    }
+    const top = element.getBoundingClientRect().top + VIEWED_LINE_MARGIN_PX;
+    const passed = Array.from(element.querySelectorAll(HEADINGS)).filter(
+      (heading) => heading.getBoundingClientRect().top <= top,
+    ).length;
+    onViewedLine(headingsOf(source)[passed - 1]?.line ?? 0);
+  }, [onViewedLine, source]);
+
+  useEffect(() => {
+    reportViewedLine();
+  }, [reportViewedLine, html]);
 
   useEffect(() => {
     if (reveal === null || !article.current) {
@@ -151,6 +172,7 @@ export function Preview({
       <article
         ref={article}
         className={styles.preview}
+        onScroll={reportViewedLine}
         onClick={handleClick}
         onAuxClick={(event) => {
           if (

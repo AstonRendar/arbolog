@@ -50,6 +50,7 @@ export function NoteView() {
   const path = useEditor((state) => state.path);
   const draft = useEditor((state) => state.draft);
   const edit = useEditor((state) => state.edit);
+  const viewLine = useEditor((state) => state.viewLine);
   const entries = useVault((state) => state.entries);
   const vault = useVault((state) => state.vault);
   const folds = useMemo(
@@ -335,6 +336,7 @@ export function NoteView() {
               onCursor={(at) => {
                 cursor.current = at;
               }}
+              onViewedLine={viewLine}
               onMenu={setMenu}
               folds={folds}
               onFolds={(lines) => vault && writeFolds(vault.path, path, lines)}
@@ -343,6 +345,7 @@ export function NoteView() {
             <Preview
               path={path}
               source={body}
+              onViewedLine={viewLine}
               onFollow={followLink}
               onTag={searchTag}
               onToggleTask={(line) => {

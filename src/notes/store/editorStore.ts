@@ -10,9 +10,12 @@ type EditorState = {
   path: string | null;
   saved: string;
   draft: string;
+  /** The body line at the top of the note on screen, in the editor or the preview. */
+  viewedLine: number;
   isDirty: () => boolean;
   load: (path: string) => Promise<void>;
   edit: (text: string) => void;
+  viewLine: (line: number) => void;
   flush: () => Promise<void>;
   reloadIfChanged: (paths: string[]) => Promise<void>;
   answerFlushRequest: (id: number) => Promise<void>;
@@ -95,17 +98,18 @@ function createEditor(): Editor {
     path: null,
     saved: "",
     draft: "",
+    viewedLine: 1,
     isDirty: () => get().draft !== get().saved,
     load: async (path) => {
       await get().flush();
       const [sibling] = showing(path, editor);
       if (sibling) {
         const { saved, draft } = sibling.getState();
-        set({ path, saved, draft });
+        set({ path, saved, draft, viewedLine: 1 });
         return;
       }
       const content = await notesGateway.readNote(path);
-      set({ path, saved: content, draft: content });
+      set({ path, saved: content, draft: content, viewedLine: 1 });
     },
     edit: (text) => {
       set({ draft: text });
@@ -119,6 +123,11 @@ function createEditor(): Editor {
       autosave = setTimeout(() => {
         void reportingErrors(() => get().flush());
       }, AUTOSAVE_DELAY_MS);
+    },
+    viewLine: (line) => {
+      if (get().viewedLine !== line) {
+        set({ viewedLine: line });
+      }
     },
     flush: async () => {
       cancelAutosave();
@@ -149,7 +158,7 @@ function createEditor(): Editor {
     },
     reset: () => {
       cancelAutosave();
-      set({ path: null, saved: "", draft: "" });
+      set({ path: null, saved: "", draft: "", viewedLine: 1 });
     },
   }));
   return editor;

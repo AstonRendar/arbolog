@@ -34,9 +34,16 @@ const TABS: Array<{ tab: Tab; icon: string }> = [
   { tab: "history", icon: "◷" },
 ];
 
+const TAB_KEY = "jade:side-panel-tab";
+
+function rememberedTab(): Tab {
+  const stored = localStorage.getItem(TAB_KEY);
+  return TABS.find(({ tab }) => tab === stored)?.tab ?? "backlinks";
+}
+
 export function SidePanel({ path }: { path: string }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>("backlinks");
+  const [tab, setTab] = useState<Tab>(rememberedTab);
   const labels: Record<Tab, string> = {
     backlinks: t("navigation.backlinks"),
     outgoing: t("outgoing.title"),
@@ -70,7 +77,10 @@ export function SidePanel({ path }: { path: string }) {
             aria-label={labels[option]}
             title={labels[option]}
             aria-selected={tab === option}
-            onClick={() => setTab(option)}
+            onClick={() => {
+              setTab(option);
+              localStorage.setItem(TAB_KEY, option);
+            }}
           >
             {icon}
           </button>

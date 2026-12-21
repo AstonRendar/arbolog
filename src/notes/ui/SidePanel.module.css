@@ -32,8 +32,29 @@
   padding: 8px 12px;
 }
 
-.outlineItem {
+.outlineRow {
+  display: flex;
+  align-items: center;
+}
+
+.outlineRow .toggle {
+  width: 1.2em;
+  flex: none;
+  padding: 0;
+  color: var(--muted);
+}
+
+.list .outlineItem {
+  flex: 1;
+  min-width: 0;
   padding-block: 3px;
+  border-inline-start: 2px solid transparent;
+}
+
+.list .outlineItem[aria-current] {
+  border-inline-start-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 .list .before {

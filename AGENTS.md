@@ -646,7 +646,12 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Footnotes panel: `[^label]:` definitions and inline `^[…]` footnotes of the open note
   (`footnotesOf`); a click reveals the line.
 - Outline: headings can be dragged onto another one to move their whole section
-  before it or after its section (`moveSection`).
+  before it or after its section (`moveSection`). The editor and the preview report the
+  body line at the top of the screen (`viewLine`, `viewedLine` in the editor store), and the
+  outline marks the heading of that section (`headingAt`, `aria-current`) or, inside a folded
+  heading, the folded one. Headings with subsections fold in the outline (`outlineRows`),
+  for the open note only. The side panel opens on the tab chosen last (`localStorage`,
+  `jade:side-panel-tab`).
 - Folding: chevrons in the editor gutter fold headings and lists (`foldKeymap`, palette
   commands `editor:toggle-fold`, `editor:fold-all`, `editor:unfold-all`). Folded lines
   are remembered per note in `localStorage` (`jade:folds:<vault>:<path>`).

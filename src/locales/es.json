@@ -388,7 +388,9 @@
   },
   "outline": {
     "title": "Esquema",
-    "empty": "Esta nota no tiene títulos."
+    "empty": "Esta nota no tiene títulos.",
+    "fold": "Plegar {{heading}}",
+    "unfold": "Desplegar {{heading}}"
   },
   "outgoing": {
     "title": "Enlaces salientes",

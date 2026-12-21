@@ -5,8 +5,10 @@ import {
   countWords,
   embeddedPart,
   footnotesOf,
+  headingAt,
   headingsOf,
   moveSection,
+  outlineRows,
   subpathLine,
   withBlockId,
 } from "./outline";
@@ -232,5 +234,32 @@ describe("outline", () => {
     expect(linked).toBe(
       "---\ntags: [a]\n---\nFirst idea\nstill first ^abc123\n",
     );
+  });
+
+  it("finds the heading whose section holds a line", () => {
+    // Arrange
+    const headings = headingsOf("intro\n# A\na\n## B\nb\n# C\n");
+
+    // Act
+    const found = [1, 2, 3, 5, 6].map((line) => headingAt(headings, line));
+
+    // Assert
+    expect(found).toEqual([-1, 0, 0, 1, 2]);
+  });
+
+  it("hides the subsections of folded headings", () => {
+    // Arrange
+    const headings = headingsOf("# A\n## A1\n### A1a\n## A2\n# B\n## B1\n");
+
+    // Act
+    const rows = outlineRows(headings, new Set([1, 4]));
+
+    // Assert
+    expect(rows).toEqual([
+      { index: 0, foldable: true },
+      { index: 1, foldable: true },
+      { index: 3, foldable: false },
+      { index: 4, foldable: true },
+    ]);
   });
 });

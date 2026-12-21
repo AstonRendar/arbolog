@@ -36,6 +36,38 @@ export function headingsOf(body: string): Heading[] {
   return headings;
 }
 
+/** The index of the heading whose section holds `line`, or -1 before the first one. */
+export function headingAt(headings: Heading[], line: number): number {
+  let found = -1;
+  headings.forEach((heading, index) => {
+    if (heading.line <= line) {
+      found = index;
+    }
+  });
+  return found;
+}
+
+export type OutlineRow = { index: number; foldable: boolean };
+
+/** The headings the outline shows when the ones in `folded` hide their subsections. */
+export function outlineRows(
+  headings: Heading[],
+  folded: ReadonlySet<number>,
+): OutlineRow[] {
+  const rows: OutlineRow[] = [];
+  let hidingBelow = Infinity;
+  headings.forEach((heading, index) => {
+    if (heading.level > hidingBelow) {
+      return;
+    }
+    const next = headings[index + 1];
+    const foldable = next !== undefined && next.level > heading.level;
+    rows.push({ index, foldable });
+    hidingBelow = foldable && folded.has(index) ? heading.level : Infinity;
+  });
+  return rows;
+}
+
 export function moveSection(
   content: string,
   from: number,

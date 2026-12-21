@@ -388,7 +388,9 @@
   },
   "outline": {
     "title": "Outline",
-    "empty": "This note has no headings."
+    "empty": "This note has no headings.",
+    "fold": "Fold {{heading}}",
+    "unfold": "Unfold {{heading}}"
   },
   "outgoing": {
     "title": "Outgoing links",

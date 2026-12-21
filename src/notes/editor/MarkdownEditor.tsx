@@ -88,6 +88,7 @@ type MarkdownEditorProps = {
   onImageTargets: (targets: string[]) => void;
   onAttach: (file: File) => Promise<string | null>;
   onCursor?: (at: number) => void;
+  onViewedLine?: (line: number) => void;
   onMenu?: (request: EditorMenuRequest) => void;
   folds?: number[];
   onFolds?: (lines: number[]) => void;
@@ -109,6 +110,7 @@ export function MarkdownEditor({
   onImageTargets,
   onAttach,
   onCursor,
+  onViewedLine,
   onMenu,
   folds = [],
   onFolds,
@@ -137,6 +139,7 @@ export function MarkdownEditor({
     onImageTargets,
     onAttach,
     onCursor,
+    onViewedLine,
     onMenu,
     onFolds,
     onExtract,
@@ -153,6 +156,7 @@ export function MarkdownEditor({
       onImageTargets,
       onAttach,
       onCursor,
+      onViewedLine,
       onMenu,
       onFolds,
       onExtract,
@@ -257,7 +261,17 @@ export function MarkdownEditor({
     });
     latest.current.onImageTargets(imageTargets(initialValue.current));
     restoreFolds(view.current, initialFolds.current);
-    return () => view.current?.destroy();
+    const editor = view.current;
+    const reportViewedLine = () =>
+      latest.current.onViewedLine?.(topLine(editor));
+    editor.scrollDOM.addEventListener("scroll", reportViewedLine, {
+      passive: true,
+    });
+    reportViewedLine();
+    return () => {
+      editor.scrollDOM.removeEventListener("scroll", reportViewedLine);
+      editor.destroy();
+    };
   }, []);
 
   useEffect(() => {
@@ -392,6 +406,15 @@ export function MarkdownEditor({
   }, [reveal]);
 
   return <div ref={host} className={styles.editor} />;
+}
+
+const VIEWED_LINE_MARGIN_PX = 32;
+
+function topLine(editor: EditorView): number {
+  const block = editor.lineBlockAtHeight(
+    editor.scrollDOM.scrollTop + VIEWED_LINE_MARGIN_PX,
+  );
+  return editor.state.doc.lineAt(block.from).number;
 }
 
 function revealedPosition(editor: EditorView, reveal: RevealRequest) {

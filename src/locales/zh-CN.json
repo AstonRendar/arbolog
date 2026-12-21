@@ -388,7 +388,9 @@
   },
   "outline": {
     "title": "大纲",
-    "empty": "此笔记没有标题。"
+    "empty": "此笔记没有标题。",
+    "fold": "折叠 {{heading}}",
+    "unfold": "展开 {{heading}}"
   },
   "outgoing": {
     "title": "出链",

@@ -1,5 +1,6 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -86,7 +87,10 @@ describe("side views", () => {
 
     // Assert
     expect(
-      screen.getAllByRole("button").map((button) => button.textContent),
+      screen
+        .getAllByRole("button")
+        .filter((button) => !button.hasAttribute("aria-expanded"))
+        .map((button) => button.textContent),
     ).toEqual(["Torre", "Origen"]);
     expect(useReveal.getState().request).toEqual({
       line: 3,
@@ -94,6 +98,43 @@ describe("side views", () => {
       offset: null,
       id: 1,
     });
+  });
+
+  it("marks the heading of the section on screen", async () => {
+    // Arrange
+    useEditor.setState({ draft: "# A\na\n## B\nb\n# C\n" });
+    await renderWith(<OutlinePanel />);
+
+    // Act
+    act(() => useEditor.getState().viewLine(4));
+
+    // Assert
+    expect(screen.getByRole("button", { name: "B" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    expect(screen.getByRole("button", { name: "A" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("folds the subsections of a heading, marking it while one is on screen", async () => {
+    // Arrange
+    useEditor.setState({ draft: "# A\na\n## B\nb\n# C\n" });
+    useEditor.getState().viewLine(4);
+    await renderWith(<OutlinePanel />);
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Fold A" }));
+
+    // Assert
+    expect(screen.queryByRole("button", { name: "B" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "A" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Unfold A" }));
+    expect(screen.getByRole("button", { name: "B" })).toBeInTheDocument();
   });
 
   it("jumps to a footnote", async () => {

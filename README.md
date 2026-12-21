@@ -140,7 +140,7 @@ Other apps can open Jade with `jade://` links, like Obsidian's `obsidian://` one
 | `make test` | Unit and functional tests (Rust and frontend) |
 | `make lint` | Formatting, Clippy, ESLint, type checks |
 | `make coverage` | Coverage with enforced thresholds |
-| `make check` | Everything CI runs |
+| `make check` | Lint and coverage thresholds, running every test once, as CI does |
 
 The project follows **Domain-Driven Design** and **test-driven development**: the Rust
 core is split into bounded contexts (`notes`, `sync`, `preferences`), each with

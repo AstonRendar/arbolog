@@ -8,3 +8,4 @@ package-lock.json
 Cargo.lock
 *.md
 src/shared/bindings
+target-*

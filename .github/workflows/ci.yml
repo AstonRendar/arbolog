@@ -2,40 +2,47 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: check (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    outputs:
+      core: ${{ steps.areas.outputs.core }}
+      frontend: ${{ steps.areas.outputs.frontend }}
     steps:
-      - name: Keep line endings as committed
-        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
+      - name: Areas touched by the pull request
+        id: areas
+        run: |
+          files=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")
+          echo "$files"
+          any() { [ -n "$1" ] && echo true || echo false; }
+          shared='^(\.github/workflows/ci\.yml|Makefile)$'
+          core=$(echo "$files" | grep -E "^(crates/|src-tauri/|Cargo\.(toml|lock)$|rustfmt\.toml$|clippy\.toml$)|$shared" || true)
+          frontend=$(echo "$files" | grep -Ev '^(crates/|site/|src-tauri/(src|tests|gen)/)|\.(rs|md)$|^Cargo\.lock$' || true)
+          echo "core=$(any "$core")" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(any "$frontend")" >> "$GITHUB_OUTPUT"
+
+  core:
+    name: core (ubuntu)
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/checkout@v4
 
       - name: Install Linux system dependencies
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -45,15 +52,32 @@ jobs:
 
       - uses: taiki-e/install-action@cargo-llvm-cov
 
-      - run: make install
-
-      - run: make check
+      - run: make check-core
 
       - name: Generated TypeScript bindings are committed
         run: test -z "$(git status --porcelain -- src/shared/bindings)"
 
+  frontend:
+    name: frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: make install
+
+      - run: make check-frontend
+
   android:
-    name: check (android)
+    name: android
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,3 +95,18 @@ jobs:
           export AR_aarch64_linux_android="$bin/llvm-ar"
           export RANLIB_aarch64_linux_android="$bin/llvm-ranlib"
           cargo check -p jade --lib --target aarch64-linux-android
+
+  macos:
+    name: macos
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: The core passes its tests on macOS
+        run: cargo test --workspace

@@ -1,4 +1,4 @@
-.PHONY: install dev android-dev android-apk fmt lint test coverage check
+.PHONY: install dev android-dev android-apk fmt lint lint-core lint-frontend test coverage coverage-core coverage-frontend check check-core check-frontend
 
 ANDROID_HOME ?= $(HOME)/Library/Android/sdk
 NDK_HOME ?= $(lastword $(sort $(wildcard $(ANDROID_HOME)/ndk/*)))
@@ -24,9 +24,13 @@ fmt:
 	cargo fmt --all
 	npm run format
 
-lint:
+lint: lint-core lint-frontend
+
+lint-core:
 	cargo fmt --all --check
 	cargo clippy --workspace --all-targets -- -D warnings
+
+lint-frontend:
 	npm run lint
 	npm run typecheck
 
@@ -34,10 +38,18 @@ test:
 	cargo test --workspace
 	npm test
 
-coverage:
+coverage: coverage-core coverage-frontend
+
+coverage-core:
 	cargo llvm-cov --workspace --no-report
 	cargo llvm-cov report --ignore-filename-regex 'src-tauri[/\\]src[/\\](commands[/\\]|lib\.rs|main\.rs|scheduler\.rs|watcher\.rs)' --fail-under-lines 85
 	cargo llvm-cov report --ignore-filename-regex '([/\\]infrastructure[/\\]|[/\\]tests[/\\]|src-tauri[/\\])' --fail-under-lines 95
+
+coverage-frontend:
 	npm run coverage
 
-check: lint test coverage
+check-core: lint-core coverage-core
+
+check-frontend: lint-frontend coverage-frontend
+
+check: check-core check-frontend

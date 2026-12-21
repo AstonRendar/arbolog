@@ -830,11 +830,12 @@ tests never send files to the real trash).
 - CI (GitHub Actions), on pull requests only: a `changes` job finds the areas the PR touches,
   then `core (ubuntu)` runs `make check-core` and checks the generated bindings, `frontend`
   runs `make check-frontend`, `android` runs `cargo check` of the shell for Android (arm64) so
-  mobile-only compile errors do not wait for a release, and `macos` runs the Rust tests on macOS.
-  Rust changes (and `ci.yml` or the `Makefile`) run `core`, `android` and `macos`; any other
+  mobile-only compile errors do not wait for a release, and `macos` and `windows` run the Rust
+  tests on those systems. Rust changes (and `ci.yml` or the `Makefile`) run `core`, `android`,
+  `macos` and `windows`; any other
   change outside docs and `site/` runs `frontend`; jobs an area does not need are skipped.
-  `core (ubuntu)`, `frontend` and `android` are required to merge; `macos` is not, and
-  Windows is only built by `release.yml`. `release.yml`: on tag `v*` → `tauri-action` builds macOS (universal `.dmg`),
+  `core (ubuntu)`, `frontend` and `android` are required to merge; `macos` and `windows` are
+  not (Windows installers are only built by `release.yml`). `release.yml`: on tag `v*` → `tauri-action` builds macOS (universal `.dmg`),
   Linux (`.deb`, `.rpm`, AppImage, built on Ubuntu 22.04 for older glibc) and Windows (`.msi`,
   NSIS `.exe`) and publishes the release; then a debug arm64 Android APK is attached to
   it. Run manually (`workflow_dispatch`) → the same installers as downloadable

@@ -110,3 +110,24 @@ jobs:
 
       - name: The core passes its tests on macOS
         run: cargo test --workspace
+
+  windows:
+    name: windows
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: The core passes its tests on Windows
+        run: cargo test --workspace

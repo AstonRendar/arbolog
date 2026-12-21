@@ -39,6 +39,7 @@ pub struct NotesWorld {
     pub outgoing: Vec<OutgoingMention>,
     pub graph: Option<LinkGraph>,
     pub workspace: Option<WorkspaceLayout>,
+    pub vaults: Vec<String>,
 }
 
 impl NotesWorld {
@@ -67,6 +68,7 @@ impl NotesWorld {
             outgoing: Vec::new(),
             graph: None,
             workspace: None,
+            vaults: Vec::new(),
         }
     }
 

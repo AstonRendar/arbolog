@@ -71,6 +71,7 @@ pub fn run() {
             notes::notes_merge_note,
             notes::notes_delete_entry,
             notes::notes_delete_vault,
+            notes::notes_list_vaults,
             notes::notes_search,
             notes::notes_query_base,
             notes::notes_add_note_to_base,

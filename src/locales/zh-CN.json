@@ -26,6 +26,13 @@
     "closeVault": "关闭库",
     "showNotes": "显示笔记"
   },
+  "vaults": {
+    "switch": "切换库",
+    "placeholder": "查找库…",
+    "current": "当前库",
+    "manage": "管理库…",
+    "openAnother": "打开其他库"
+  },
   "tree": {
     "label": "库",
     "empty": "此库为空。",

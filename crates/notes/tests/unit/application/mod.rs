@@ -13,6 +13,7 @@ mod files_and_links;
 mod follow_link;
 mod hotkeys;
 mod links_and_search;
+mod list_vaults;
 mod open_vault;
 mod pinned_commands;
 mod properties;

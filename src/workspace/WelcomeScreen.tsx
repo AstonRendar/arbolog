@@ -8,15 +8,12 @@ import { useAccount } from "../sync/store/accountStore";
 import { GitHubAccount } from "../sync/ui/GitHubAccount";
 import { RepositoryPicker } from "../sync/ui/RepositoryPicker";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
-import { isErrorView } from "../shared/gateway/call";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
 import { ConfirmDialog, PromptDialog } from "../shared/ui/Dialog";
-import {
-  reportingErrors,
-  useNotifications,
-} from "../shared/ui/notificationStore";
+import { reportingErrors } from "../shared/ui/notificationStore";
 import { usePlatform } from "./platformStore";
 import { SettingsDialog } from "./SettingsDialog";
+import { folderName, openVault } from "./vaults";
 import styles from "./WelcomeScreen.module.css";
 
 export function WelcomeScreen() {
@@ -33,19 +30,6 @@ export function WelcomeScreen() {
   useEffect(() => {
     void reportingErrors(() => usePreferences.getState().load());
   }, []);
-
-  const openVault = async (path: string) => {
-    try {
-      await useVault.getState().open(path);
-    } catch (error) {
-      useNotifications.getState().report(error);
-      if (isErrorView(error) && error.code === "vault_not_found") {
-        await reportingErrors(() =>
-          usePreferences.getState().forgetVault(path),
-        );
-      }
-    }
-  };
 
   const chooseFolder = async () => {
     const folder = await open({
@@ -147,7 +131,7 @@ export function WelcomeScreen() {
               {recentVaults.map((path) => (
                 <li key={path}>
                   <button type="button" onClick={() => openVault(path)}>
-                    <strong>{lastSegment(path)}</strong>
+                    <strong>{folderName(path)}</strong>
                     <span className={styles.muted}>{path}</span>
                   </button>
                   {capabilities?.managedVaultsFolder != null && (
@@ -155,10 +139,10 @@ export function WelcomeScreen() {
                       type="button"
                       className={styles.delete}
                       aria-label={t("welcome.deleteVault", {
-                        name: lastSegment(path),
+                        name: folderName(path),
                       })}
                       title={t("welcome.deleteVault", {
-                        name: lastSegment(path),
+                        name: folderName(path),
                       })}
                       onClick={() => setDeleting(path)}
                     >
@@ -173,7 +157,7 @@ export function WelcomeScreen() {
       </main>
       {deleting !== null && (
         <ConfirmDialog
-          title={t("welcome.deleteVaultTitle", { name: lastSegment(deleting) })}
+          title={t("welcome.deleteVaultTitle", { name: folderName(deleting) })}
           message={t("welcome.deleteVaultMessage")}
           confirmLabel={t("welcome.delete")}
           onConfirm={() => void deleteVault(deleting)}
@@ -257,11 +241,6 @@ function CloneForm({
       </div>
     </form>
   );
-}
-
-function lastSegment(path: string): string {
-  const parts = path.split(/[\\/]/).filter(Boolean);
-  return parts[parts.length - 1] ?? path;
 }
 
 function TrashIcon() {

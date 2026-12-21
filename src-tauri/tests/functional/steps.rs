@@ -316,6 +316,47 @@ fn the_app_creates_a_vault(world: &mut AppWorld, device: String, name: String, f
     }
 }
 
+#[given(expr = "the app on {string} created the vault {string} in its storage")]
+fn the_app_created_a_vault_in_its_storage(world: &mut AppWorld, device: String, name: String) {
+    let parent = world.device_folder(&device).display().to_string();
+    world
+        .app(&device)
+        .create_vault(&parent, &name)
+        .expect("vault is created");
+}
+
+#[when(expr = "the app on {string} lists its vaults")]
+fn the_app_lists_its_vaults(world: &mut AppWorld, device: String) {
+    let container = world.device_folder(&device).display().to_string();
+    list_vaults(world, &device, Some(&container));
+}
+
+#[when(expr = "the app on {string} lists its vaults without app storage")]
+fn the_app_lists_its_vaults_without_storage(world: &mut AppWorld, device: String) {
+    list_vaults(world, &device, None);
+}
+
+#[then(expr = "the vaults on {string} are {string}")]
+fn the_vaults_are(world: &mut AppWorld, device: String, names: String) {
+    let listed: Vec<_> = world.vaults[&device]
+        .iter()
+        .map(|vault| vault.name.as_str())
+        .collect();
+    assert_eq!(listed, names.split(", ").collect::<Vec<_>>());
+}
+
+#[then(expr = "there are no vaults on {string}")]
+fn there_are_no_vaults(world: &mut AppWorld, device: String) {
+    assert!(world.vaults[&device].is_empty());
+}
+
+fn list_vaults(world: &mut AppWorld, device: &str, container: Option<&str>) {
+    let result = world.app(device).list_vaults(container);
+    if let Some(vaults) = world.record(device, result) {
+        world.vaults.insert(device.to_string(), vaults);
+    }
+}
+
 #[when(expr = "the app on {string} deletes its vault {string}")]
 fn the_app_deletes_its_vault(world: &mut AppWorld, device: String, name: String) {
     let container = world.device_folder(&device);

@@ -26,6 +26,7 @@ import { SyncStatus } from "../sync/ui/SyncStatus";
 import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
+import { VaultPicker } from "./VaultPicker";
 import { CommandPalette } from "./CommandPalette";
 import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
@@ -58,7 +59,8 @@ type Overlay =
         | "filesAndLinks"
         | "appearance"
         | "recovery"
-        | "workspaces";
+        | "workspaces"
+        | "vaults";
     }
   | { kind: "newNote" | "newFolder" | "newBase" | "newCanvas"; folder: null };
 
@@ -178,6 +180,7 @@ export function AppShell() {
     openGraph: () => setOverlay({ kind: "graph" }),
     openFileRecovery: () => setOverlay({ kind: "recovery" }),
     openWorkspaces: () => setOverlay({ kind: "workspaces" }),
+    switchVault: () => setOverlay({ kind: "vaults" }),
     create: (kind) => setOverlay({ kind, folder: null }),
   };
   const canOpenWindows = usePlatform(
@@ -233,7 +236,16 @@ export function AppShell() {
       )}
       <aside className={styles.sidebar}>
         <header className={styles.header}>
-          <span className={styles.vaultName}>{vault?.name}</span>
+          <button
+            type="button"
+            className={styles.vaultName}
+            title={t("vaults.switch")}
+            aria-label={`${t("vaults.switch")}: ${vault?.name ?? ""}`}
+            onClick={() => setOverlay({ kind: "vaults" })}
+          >
+            <span>{vault?.name}</span>
+            <Icon name="chevronDown" />
+          </button>
           <button
             type="button"
             title={t("commands.palette")}
@@ -308,7 +320,16 @@ export function AppShell() {
           >
             ☰
           </button>
-          <span>{vault?.name}</span>
+          <button
+            type="button"
+            className={styles.vaultName}
+            title={t("vaults.switch")}
+            aria-label={`${t("vaults.switch")}: ${vault?.name ?? ""}`}
+            onClick={() => setOverlay({ kind: "vaults" })}
+          >
+            <span>{vault?.name}</span>
+            <Icon name="chevronDown" />
+          </button>
         </div>
         <Panes />
       </main>
@@ -318,6 +339,7 @@ export function AppShell() {
         <CommandPalette commands={commands} onClose={closeOverlay} />
       )}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
+      {overlay?.kind === "vaults" && <VaultPicker onClose={closeOverlay} />}
       {overlay?.kind === "merge" && selectedNote !== null && (
         <NotePicker
           label={t("composer.merge")}

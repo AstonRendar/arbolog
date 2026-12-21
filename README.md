@@ -116,6 +116,14 @@ make dev       # run the desktop app
 | `Cmd/Ctrl+S` | Synchronise now |
 | `Cmd/Ctrl+click` on a `[[link]]` | Follow the link (creates the note if missing) |
 
+## Switching vaults
+
+Tap or click the vault name at the top of the sidebar (or run *Open another vault* from
+the command palette) to switch to another vault without leaving your work: pending
+edits are saved first. On Android the list shows every vault kept in the app; on desktop,
+the recent ones. *Manage vaults…* goes back to the welcome screen to open, create, clone
+or delete vaults.
+
 ## Links into Jade
 
 Other apps can open Jade with `jade://` links, like Obsidian's `obsidian://` ones:

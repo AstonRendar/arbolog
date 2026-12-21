@@ -43,6 +43,7 @@ export const notesGateway = {
   openVault: (path: string) => call<VaultView>("notes_open_vault", { path }),
   createVault: (parent: string, name: string) =>
     call<VaultView>("notes_create_vault", { parent, name }),
+  listVaults: () => call<VaultView[]>("notes_list_vaults"),
   deleteVault: (path: string) =>
     call<PreferencesView>("notes_delete_vault", { path }),
   listEntries: () => call<EntryView[]>("notes_list_entries"),

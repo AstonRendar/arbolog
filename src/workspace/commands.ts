@@ -28,6 +28,7 @@ export type ShellActions = {
   openGraph: () => void;
   openFileRecovery: () => void;
   openWorkspaces: () => void;
+  switchVault: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase" | "newCanvas") => void;
 };
 
@@ -181,8 +182,8 @@ export function shellCommands(
     },
     {
       id: "app:open-vault",
-      label: "layout.closeVault",
-      run: () => useVault.getState().close(),
+      label: "vaults.openAnother",
+      run: actions.switchVault,
     },
   ];
   if (noteOpen) {

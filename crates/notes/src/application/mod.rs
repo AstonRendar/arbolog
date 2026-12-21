@@ -27,6 +27,7 @@ pub mod list_snapshots;
 pub mod list_tags;
 pub mod list_templates;
 pub mod list_vault_entries;
+pub mod list_vaults;
 pub mod list_workspaces;
 pub mod load_workspace;
 pub mod merge_note;

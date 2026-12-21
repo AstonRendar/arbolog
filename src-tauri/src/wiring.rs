@@ -31,6 +31,7 @@ use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsReques
 use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
 use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
 use jade_notes::application::list_workspaces::{ListWorkspaces, ListWorkspacesRequest};
 use jade_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
 use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
@@ -1160,6 +1161,17 @@ where
             path: path.to_string(),
         })?;
         Ok(preferences.into())
+    }
+
+    /// Lists the vaults kept by the app in `container` (mobile app storage); none without it.
+    pub fn list_vaults(&self, container: Option<&str>) -> Result<Vec<VaultView>, ErrorView> {
+        let Some(container) = container else {
+            return Ok(Vec::new());
+        };
+        let vaults = ListVaults::new(FsNoteRepository).execute(ListVaultsRequest {
+            container: container.to_string(),
+        })?;
+        Ok(vaults.into_iter().map(VaultView::from).collect())
     }
 
     /// Deletes a vault folder kept by the app in `container` (mobile app storage),

@@ -26,6 +26,13 @@
     "closeVault": "Close vault",
     "showNotes": "Show notes"
   },
+  "vaults": {
+    "switch": "Switch vault",
+    "placeholder": "Find a vault…",
+    "current": "Current vault",
+    "manage": "Manage vaults…",
+    "openAnother": "Open another vault"
+  },
   "tree": {
     "label": "Vault",
     "empty": "This vault is empty.",

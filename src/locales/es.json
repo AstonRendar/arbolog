@@ -26,6 +26,13 @@
     "closeVault": "Cerrar bóveda",
     "showNotes": "Mostrar notas"
   },
+  "vaults": {
+    "switch": "Cambiar de bóveda",
+    "placeholder": "Buscar una bóveda…",
+    "current": "Bóveda actual",
+    "manage": "Gestionar bóvedas…",
+    "openAnother": "Abrir otra bóveda"
+  },
   "tree": {
     "label": "Bóveda",
     "empty": "Esta bóveda está vacía.",

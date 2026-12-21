@@ -296,7 +296,8 @@ jade/
   every row: `property == value`, `file.inFolder()`, `file.hasTag()`), `SnapshotPolicy`
   (Obsidian's file recovery defaults: one snapshot per note every 5 minutes at most, kept 7 days).
 - Ports: `NoteRepository` (`list_files` names the files of one folder, hidden ones included, for
-  `.obsidian/snippets`), `DataFormat` (adapter `YamlDataFormat`), `SnapshotStore` (adapter
+  `.obsidian/snippets`; `child_roots` gives the folders directly inside a container, for the vaults
+  kept in the app storage), `DataFormat` (adapter `YamlDataFormat`), `SnapshotStore` (adapter
   `FsSnapshotStore`: `<app data>/snapshots/<encoded vault root>/<note path>/<taken at>.md`, outside
   the vault and never synced), `SystemTrash` (adapter `OsTrash`: the
   desktop's trash; mobile systems have none), `Clock` (local wall-clock
@@ -308,7 +309,9 @@ jade/
   workspace's main area and makes it active), `LoadWorkspace` (makes it active),
   `DeleteWorkspace`, `ListBookmarks`, `AddBookmark`, `RemoveBookmark`, `MoveBookmark` (before a
   position or at the end of a group), `OpenVault`, `CreateVault` (a new folder inside a parent), `DeleteVault` (only a
-  vault directly inside a given container: the app storage on mobile), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote` (without a folder, where
+  vault directly inside a given container: the app storage on mobile), `ListVaults` (the folders
+  directly inside a container, hidden ones left out, sorted by name ignoring case; none when the
+  container does not exist yet), `ListVaultEntries`, `ReadNote`, `SaveNote`, `CreateNote` (without a folder, where
   `newFileLocation` says, next to the note it was asked from for `current`),
   `CreateFolder`, `RenameEntry` (always updates links to the moved notes in the whole
   vault — decision of 2026-11-22), `DeleteEntry` (where `trashOption` says: the system trash —
@@ -424,7 +427,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `notes_get_hotkeys`, `notes_set_hotkeys` (`null` hotkeys restore the command's default);
 - `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
-  vault kept in the app storage, closes it if open and forgets it), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
+  vault kept in the app storage, closes it if open and forgets it), `notes_list_vaults` (`VaultView`s
+  of every vault kept in the app storage; empty on desktop), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_base`, `notes_create_canvas`, `notes_read_canvas`,
   `notes_save_canvas` (`CanvasView`: flat nodes with `kind` `text`, `file`, `link` or `group`), `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
@@ -538,6 +542,11 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   renders `PopoutWorkspace` there: only the panes, following file changes and flush requests,
   without remembering its tabs (`stopRememberingLayout`). Every window shares the core's open
   vault and lock.
+- Vault switcher (`VaultPicker`): the vault name in the sidebar header (and in the mobile bar) and
+  `app:open-vault` open it. It lists every vault in the app storage on mobile (`notes_list_vaults`)
+  and the recent vaults on desktop; picking one runs `flushEditors` and opens it (`openVault` in
+  `workspace/vaults.ts`, which forgets a recent vault whose folder is gone), and "Manage vaults…"
+  flushes and closes the vault to show the welcome screen. `⏏` still closes the vault.
 - Workspaces (`workspaces:save-and-load`, `WorkspacesDialog`): save the open panes and tabs
   under a name (`savedLayout`), load one (`restoreLayout`, missing files left out) or delete it.
 - One editor per pane, or per tab in a stacked pane (`editorFor(editorKey(pane, tab))`): `useEditor`

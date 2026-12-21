@@ -4,6 +4,7 @@ use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
 use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
 use jade_notes::application::error::NotesError;
 use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use jade_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
 use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
 use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
@@ -45,6 +46,37 @@ fn the_vault_is_named_after_its_folder(world: &mut NotesWorld) {
 #[then("the vault cannot be found")]
 fn the_vault_cannot_be_found(world: &mut NotesWorld) {
     assert_eq!(world.last_error, Some(NotesError::VaultNotFound));
+}
+
+#[given(expr = "a folder of vaults with {string}")]
+fn a_folder_of_vaults_with(world: &mut NotesWorld, folders: String) {
+    for folder in folders.split(", ") {
+        std::fs::create_dir(format!("{}/{folder}", world.root())).expect("vault folder is created");
+    }
+    std::fs::write(format!("{}/notes.txt", world.root()), "").expect("file is written");
+}
+
+#[when("the vaults in the folder are listed")]
+fn the_vaults_in_the_folder_are_listed(world: &mut NotesWorld) {
+    let container = world.root();
+    list_vaults(world, container);
+}
+
+#[when("the vaults in a missing folder are listed")]
+fn the_vaults_in_a_missing_folder_are_listed(world: &mut NotesWorld) {
+    let container = format!("{}/missing", world.root());
+    list_vaults(world, container);
+}
+
+#[then(expr = "the vaults are {string}")]
+fn the_vaults_are(world: &mut NotesWorld, names: String) {
+    assert_eq!(world.vaults, names.split(", ").collect::<Vec<_>>());
+}
+
+#[then("there are no vaults")]
+fn there_are_no_vaults(world: &mut NotesWorld) {
+    assert_eq!(world.last_error, None);
+    assert!(world.vaults.is_empty());
 }
 
 #[when(expr = "a note titled {string} is created")]
@@ -268,4 +300,12 @@ fn vaults_folder(world: &NotesWorld) -> String {
 #[then(expr = "the folder {string} does not exist")]
 fn the_folder_does_not_exist(world: &mut NotesWorld, path: String) {
     assert!(!std::path::Path::new(&world.root()).join(path).exists());
+}
+
+fn list_vaults(world: &mut NotesWorld, container: String) {
+    let result = ListVaults::new(FsNoteRepository).execute(ListVaultsRequest { container });
+    world.vaults = world
+        .record(result)
+        .map(|vaults| vaults.into_iter().map(|vault| vault.name).collect())
+        .unwrap_or_default();
 }

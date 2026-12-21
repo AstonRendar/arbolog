@@ -26,6 +26,13 @@
     "closeVault": "Tancar la caixa",
     "showNotes": "Mostrar les notes"
   },
+  "vaults": {
+    "switch": "Canvia de caixa",
+    "placeholder": "Cerca una caixa…",
+    "current": "Caixa actual",
+    "manage": "Gestiona les caixes…",
+    "openAnother": "Obre una altra caixa"
+  },
   "tree": {
     "label": "Caixa",
     "empty": "Aquesta caixa és buida.",

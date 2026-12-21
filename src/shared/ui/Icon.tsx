@@ -26,6 +26,7 @@ const PATHS = {
     </>
   ),
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   command: (
     <>
       <path d="m5 8 4 4-4 4" />

@@ -38,12 +38,30 @@
   color: var(--text);
 }
 
-.vaultName {
+.header .vaultName,
+.mobileBar .vaultName {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: inherit;
   font-weight: 600;
+  text-align: start;
+}
+
+.vaultName span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.vaultName svg {
+  flex: none;
+  color: var(--muted);
 }
 
 .main {

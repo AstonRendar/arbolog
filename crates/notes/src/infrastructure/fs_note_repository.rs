@@ -25,6 +25,21 @@ impl NoteRepository for FsNoteRepository {
         fs::remove_dir_all(root.as_path()).map_err(storage)
     }
 
+    fn child_roots(&self, container: &VaultRoot) -> Result<Vec<VaultRoot>, NoteRepositoryError> {
+        let mut roots = Vec::new();
+        for entry in fs::read_dir(container.as_path()).map_err(storage)? {
+            let entry = entry.map_err(storage)?;
+            if entry.file_type().map_err(storage)?.is_dir() {
+                let path = entry.path().to_string_lossy().into_owned();
+                roots.push(
+                    VaultRoot::parse(&path)
+                        .map_err(|error| NoteRepositoryError::Io(error.to_string()))?,
+                );
+            }
+        }
+        Ok(roots)
+    }
+
     fn entry_exists(
         &self,
         root: &VaultRoot,

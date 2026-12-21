@@ -561,6 +561,15 @@ pub async fn notes_follow_link(
 }
 
 #[tauri::command]
+pub async fn notes_list_vaults(
+    app: AppHandle,
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<Vec<VaultView>, ErrorView> {
+    let container = super::app::app_capabilities(app)?.managed_vaults_folder;
+    blocking(&jade, move |jade| jade.list_vaults(container.as_deref())).await
+}
+
+#[tauri::command]
 pub async fn notes_delete_vault(
     app: AppHandle,
     jade: State<'_, Arc<AppJade>>,

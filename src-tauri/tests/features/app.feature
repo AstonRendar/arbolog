@@ -61,6 +61,17 @@ Feature: Application flows across contexts
     And the app on "phone" remembers no vaults
     And listing the entries on "phone" fails with "vault_not_open"
 
+  Scenario: The app lists every vault kept in its storage
+    Given a remote vault "journal" with "welcome.md" containing "hello"
+    And the app on "phone" cloned the remote vault
+    And the app on "phone" created the vault "Work" in its storage
+    When the app on "phone" lists its vaults
+    Then the vaults on "phone" are "journal, Work"
+
+  Scenario: Without app storage there are no vaults to list
+    When the app on "laptop" lists its vaults without app storage
+    Then there are no vaults on "laptop"
+
   Scenario: Only vaults kept by the app can be deleted
     Given a folder "notes" with the note "a.md"
     When the app on "laptop" deletes the folder "notes"

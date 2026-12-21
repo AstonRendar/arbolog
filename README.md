@@ -1,6 +1,6 @@
 # Jade
 
-**Markdown notes that live in a Git repository.** · [Website](https://astonrendar.github.io/jade/)
+**Markdown notes that live in a Git repository.** · [Website](https://astonrendar.github.io/jade/) · [Documentation](https://astonrendar.github.io/jade-docs/)
 
 Jade is a notes app in the spirit of Obsidian: a folder of Markdown files, linked
 together with `[[wikilinks]]`. The difference is where your notes live and how they
@@ -28,6 +28,13 @@ without needing to know Git — and without a proprietary sync service.
   tokens expire and are renewed for you. Any other host takes a token, kept in the operating
   system's credential store.
 - **Multilingual.** English, Spanish, Simplified Chinese and Catalan.
+
+## Documentation
+
+The [user documentation](https://astonrendar.github.io/jade-docs/) explains everything Jade
+does and how to use it: vaults, sync and conflicts, the editor, links, properties, Bases,
+canvas, search, settings and more. It is itself a Jade vault, kept in
+[AstonRendar/jade-docs](https://github.com/AstonRendar/jade-docs).
 
 ## Install
 

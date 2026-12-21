@@ -44,6 +44,9 @@ For every task, in this order:
    passes, including pre-existing ones, and coverage thresholds hold.
 6. **Documentation** — if the change affects architecture, data flow, conventions or
    the command contract, update `AGENTS.md` and `README.md`.
+   If it changes anything a user can see or do, update the user documentation too: it lives
+   in the separate repository `AstonRendar/jade-docs` (a Jade vault, published with Quartz
+   at `https://astonrendar.github.io/jade-docs/`), changed through its own pull request.
 7. **Commits** — small, ordered and self-contained: tests pass at every commit (e.g. value
    object, then port, then use case, then adapter, then entry point). Commit often.
    Short messages in English following Conventional Commits; anything that is code
@@ -843,6 +846,10 @@ tests never send files to the real trash).
   them. iOS is built locally until signing is set up.
 - `pages.yml`: on push to `main` touching `site/` → publishes the static landing page in
   `site/` to GitHub Pages (`https://astonrendar.github.io/jade/`).
+- The user documentation is not in this repository: `AstonRendar/jade-docs` holds it as a
+  vault of Markdown notes, and its own workflow builds it with the Quartz GitHub Action and
+  publishes it to `https://astonrendar.github.io/jade-docs/`. The README and the landing page
+  link to it.
 
 ## 11. Roadmap
 

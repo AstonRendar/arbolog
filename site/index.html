@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jade — Markdown notes synced with Git</title>
+    <meta
+      name="description"
+      content="Jade is a free, open-source Markdown notes app compatible with Obsidian vaults. Your notes live in a Git repository: automatic commit, pull and push, full history and sync across macOS, Linux, Windows and Android."
+    />
+    <link rel="canonical" href="https://astonrendar.github.io/jade/" />
+    <link rel="icon" href="jade.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-256.png" />
+    <meta name="theme-color" content="#1c6e4f" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Jade" />
+    <meta property="og:title" content="Jade — Markdown notes synced with Git" />
+    <meta
+      property="og:description"
+      content="An Obsidian-compatible notes app where every vault is a Git repository. Automatic sync, full history, no proprietary sync service."
+    />
+    <meta property="og:url" content="https://astonrendar.github.io/jade/" />
+    <meta
+      property="og:image"
+      content="https://astonrendar.github.io/jade/og-image.png"
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Jade",
+        "description": "Markdown notes app compatible with Obsidian vaults, where every vault is a Git repository synchronised automatically.",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "macOS, Linux, Windows, Android",
+        "url": "https://astonrendar.github.io/jade/",
+        "downloadUrl": "https://github.com/AstonRendar/jade/releases/latest",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg: #f6faf8;
+        --fg: #0a1511;
+        --muted: #3d524a;
+        --card: #ffffff;
+        --border: #d5e6de;
+        --accent: #1c6e4f;
+        --accent-fg: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1310;
+          --fg: #e6f2ec;
+          --muted: #a3bcb1;
+          --card: #121d19;
+          --border: #22362e;
+          --accent: #56c595;
+          --accent-fg: #0a1511;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        line-height: 1.6;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      main,
+      footer {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .hero {
+        text-align: center;
+        padding: 72px 0 48px;
+      }
+      .hero img {
+        width: 96px;
+        height: auto;
+      }
+      h1 {
+        font-size: clamp(2.2rem, 5vw, 3.2rem);
+        margin: 16px 0 8px;
+        letter-spacing: -0.02em;
+      }
+      .tagline {
+        font-size: 1.25rem;
+        color: var(--muted);
+        max-width: 640px;
+        margin: 0 auto 32px;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .button {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--accent);
+      }
+      .button.primary {
+        background: var(--accent);
+        color: var(--accent-fg);
+      }
+      .status {
+        margin-top: 16px;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      h2 {
+        font-size: 1.6rem;
+        margin: 56px 0 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 1.1rem;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9em;
+      }
+      ol li {
+        margin-bottom: 6px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      footer {
+        padding-top: 48px;
+        padding-bottom: 48px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <img src="jade.svg" alt="Jade logo" width="96" height="131" />
+        <h1>Jade</h1>
+        <p class="tagline">
+          Markdown notes that live in a Git repository. Compatible with Obsidian
+          vaults, synchronised automatically, with the full history of every
+          note.
+        </p>
+        <div class="actions">
+          <a
+            class="button primary"
+            href="https://github.com/AstonRendar/jade/releases/latest"
+            >Download</a
+          >
+          <a class="button" href="https://github.com/AstonRendar/jade"
+            >Source on GitHub</a
+          >
+        </div>
+        <p class="status">
+          Free and open source (GPL-3.0) · macOS, Linux, Windows and Android ·
+          Early preview
+        </p>
+      </section>
+
+      <section>
+        <h2>Why Jade</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Git is the core</h3>
+            <p>
+              Changes are saved and committed automatically and synchronised in
+              the background. You get version history and sync across devices
+              without needing to know Git.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Nothing is ever lost</h3>
+            <p>
+              If two devices edit the same note, Jade keeps both versions. No
+              conflict markers, no rewritten history, no force pushes.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Compatible with Obsidian</h3>
+            <p>
+              Same file format and link syntax: <code>[[Note]]</code>,
+              <code>[[Note|alias]]</code>, <code>![[image.png]]</code>. A vault
+              opens in both apps.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Your storage, your rules</h3>
+            <p>
+              Any Git host reachable over HTTPS works: GitHub, GitLab, Gitea or
+              your own server. Your token stays in the system's credential
+              store.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Everything you expect from a notes app</h3>
+            <p>
+              Live preview, backlinks, search, graph, canvas, properties and
+              Bases, callouts, math, Mermaid diagrams, templates, daily notes
+              and workspaces.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Multilingual</h3>
+            <p>
+              Available in English, Spanish, Simplified Chinese and Catalan.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>How synchronisation works</h2>
+        <p>Automatically every few minutes, or on demand, Jade:</p>
+        <ol>
+          <li>Commits your local changes.</li>
+          <li>Fetches the remote branch.</li>
+          <li>
+            Fast-forwards, or merges when both sides changed, keeping both
+            versions of a conflicting note.
+          </li>
+          <li>Pushes, and repeats if another device pushed in the meantime.</li>
+        </ol>
+        <p>
+          A vault without a remote is still versioned locally and can be
+          connected to one later.
+        </p>
+      </section>
+
+      <section>
+        <h2>Download</h2>
+        <p>
+          Get the installer for your system from the
+          <a href="https://github.com/AstonRendar/jade/releases/latest"
+            >latest release</a
+          >.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>File</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>macOS (Apple silicon and Intel)</td>
+              <td><code>.dmg</code></td>
+            </tr>
+            <tr>
+              <td>Ubuntu / Debian</td>
+              <td><code>.deb</code></td>
+            </tr>
+            <tr>
+              <td>Fedora / openSUSE</td>
+              <td><code>.rpm</code></td>
+            </tr>
+            <tr>
+              <td>Other Linux</td>
+              <td><code>.AppImage</code></td>
+            </tr>
+            <tr>
+              <td>Windows</td>
+              <td><code>.msi</code> or <code>.exe</code></td>
+            </tr>
+            <tr>
+              <td>Android (arm64)</td>
+              <td><code>.apk</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Installers are not signed yet, so each system asks for confirmation
+          the first time. See the
+          <a href="https://github.com/AstonRendar/jade#install"
+            >install instructions</a
+          >.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      Jade is free software under the
+      <a href="https://github.com/AstonRendar/jade/blob/main/LICENSE">GPL-3.0</a
+      >. ·
+      <a href="https://github.com/AstonRendar/jade/issues">Report an issue</a>
+    </footer>
+  </body>
+</html>

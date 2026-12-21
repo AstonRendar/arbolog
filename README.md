@@ -1,6 +1,6 @@
 # Jade
 
-**Markdown notes that live in a Git repository.**
+**Markdown notes that live in a Git repository.** · [Website](https://astonrendar.github.io/jade/)
 
 Jade is a notes app in the spirit of Obsidian: a folder of Markdown files, linked
 together with `[[wikilinks]]`. The difference is where your notes live and how they

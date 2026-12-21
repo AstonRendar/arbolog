@@ -828,6 +828,8 @@ tests never send files to the real trash).
   it. Run manually (`workflow_dispatch`) → the same installers as downloadable
   artifacts for testing. Installers are not signed yet; the README explains how to open
   them. iOS is built locally until signing is set up.
+- `pages.yml`: on push to `main` touching `site/` → publishes the static landing page in
+  `site/` to GitHub Pages (`https://astonrendar.github.io/jade/`).
 
 ## 11. Roadmap
 

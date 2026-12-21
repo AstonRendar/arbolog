@@ -9,7 +9,7 @@ commits, pulls and pushes for you. You get full version history and sync across 
 without needing to know Git — and without a proprietary sync service.
 
 > **Status: early preview.** Jade works end to end on macOS, Linux and Android (vaults,
-> editor, links, search, history, sync, properties and Bases). Windows builds are
+> editor, links, search, history, sync, sign in with GitHub, properties and Bases). Windows builds are
 > available but less tested; iOS is on the way.
 
 ## Why Jade
@@ -23,9 +23,10 @@ without needing to know Git — and without a proprietary sync service.
   force pushes.
 - **Compatible with Obsidian.** Same file format and link syntax (`[[Note]]`,
   `[[Note|alias]]`, `[[Note#Heading]]`, `![[image.png]]`). A vault opens in both apps.
-- **Your storage, your rules.** Any Git host reachable over HTTPS works. Your token is
-  kept in the operating system's credential store. For GitHub, a fine-grained token
-  limited to your notes repository with *Contents: read and write* is enough.
+- **Your storage, your rules.** Any Git host reachable over HTTPS works. On GitHub, sign in
+  with the Jade Notes Sync app and choose exactly which repositories Jade may reach; its
+  tokens expire and are renewed for you. Any other host takes a token, kept in the operating
+  system's credential store.
 - **Multilingual.** English, Spanish, Simplified Chinese and Catalan.
 
 ## Install
@@ -55,6 +56,13 @@ One codebase, built with [Tauri 2](https://tauri.app). Development priority:
 4. Windows
 5. iOS
 
+## Signing in with GitHub
+
+In Settings, or when cloning, choose **Sign in with GitHub**. Jade shows a short code: open
+GitHub, enter it and authorise *Jade Notes Sync*. Then pick which repositories Jade may use
+(**Choose repositories on GitHub**); only those appear when cloning, and Jade can reach no
+other. You can change the selection or revoke access at any time from GitHub's settings.
+
 ## How synchronisation works
 
 Each sync runs these steps, automatically every few minutes or on demand:
@@ -79,7 +87,7 @@ A vault without a remote is still versioned locally and can be connected to one 
 | 5 | Editor: live preview, callouts, embeds, math, diagrams, footnotes | Done |
 | 6 | Knowledge views: graph, canvas, tags, outline, bookmarks, search operators | Done |
 | 7 | Workflow: tabs and panes, command palette, templates, daily notes, workspaces | Done |
-| 8 | Sign in with GitHub (per-repository access, expiring tokens) | Planned |
+| 8 | Sign in with GitHub (per-repository access, expiring tokens) | Done |
 | 9 | Windows | In progress: installers are built and tested in CI |
 | 10 | iOS | Planned |
 

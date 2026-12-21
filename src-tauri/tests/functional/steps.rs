@@ -786,3 +786,88 @@ fn the_snapshot_reads(world: &mut AppWorld, path: String, device: String, conten
         .expect("the note has a snapshot");
     assert_eq!(app.read_snapshot(&path, snapshot.taken_at), Ok(content));
 }
+
+#[given(expr = "GitHub will authorize the sign-in after {int} pending poll(s)")]
+fn github_will_authorize(world: &mut AppWorld, pending: usize) {
+    world.github.authorize_after(pending);
+}
+
+#[given(expr = "the Jade GitHub App was given the repository {string}")]
+fn app_was_given(world: &mut AppWorld, full_name: String) {
+    world.github.give_access_to(&full_name);
+}
+
+#[given(expr = "the app on {string} signed in with GitHub")]
+fn signed_in_with_github(world: &mut AppWorld, device: String) {
+    let app = world.app(&device);
+    app.start_sign_in().expect("sign-in starts");
+    app.poll_sign_in().expect("sign-in completes");
+}
+
+#[when(expr = "the app on {string} starts signing in with GitHub")]
+fn starts_signing_in(world: &mut AppWorld, device: String) {
+    let view = world.app(&device).start_sign_in().expect("sign-in starts");
+    world.sign_in = Some(view);
+}
+
+#[when(expr = "the app on {string} polls the sign-in")]
+fn polls_the_sign_in(world: &mut AppWorld, device: String) {
+    if let Err(error) = world.app(&device).poll_sign_in() {
+        world.errors.insert(device, error);
+    }
+}
+
+#[when(expr = "the app on {string} signs out")]
+fn signs_out(world: &mut AppWorld, device: String) {
+    world.app(&device).sign_out().expect("signed out");
+}
+
+#[then(expr = "the app on {string} shows the code {string}")]
+fn shows_the_code(world: &mut AppWorld, _device: String, code: String) {
+    let view = world.sign_in.as_ref().expect("sign-in started");
+    assert_eq!(
+        (view.user_code.as_str(), view.verification_uri.as_str()),
+        (code.as_str(), "https://github.example.com/login/device")
+    );
+}
+
+#[then(expr = "polling the sign-in on {string} answers {string}")]
+fn polling_answers(world: &mut AppWorld, device: String, status: String) {
+    let progress = world.app(&device).poll_sign_in().expect("sign-in polls");
+    let actual = serde_json::to_value(progress).expect("progress serialises");
+    assert_eq!(actual["status"], serde_json::Value::String(status));
+}
+
+#[then(expr = "the app on {string} is signed in with GitHub")]
+fn is_signed_in(world: &mut AppWorld, device: String) {
+    let kind = world.app(&device).credential_kind().expect("kind is read");
+    assert_eq!(
+        serde_json::to_value(kind).expect("kind serialises"),
+        serde_json::Value::String("github_session".to_string())
+    );
+    assert_eq!(world.app(&device).has_access_token(), Ok(true));
+}
+
+#[then(expr = "the app on {string} is not signed in")]
+fn is_not_signed_in(world: &mut AppWorld, device: String) {
+    let kind = world.app(&device).credential_kind().expect("kind is read");
+    assert_eq!(
+        serde_json::to_value(kind).expect("kind serialises"),
+        serde_json::Value::String("none".to_string())
+    );
+}
+
+#[then(expr = "the app on {string} may clone {string}")]
+fn may_clone(world: &mut AppWorld, device: String, full_name: String) {
+    let listed = world
+        .app(&device)
+        .authorized_repositories()
+        .expect("repositories are listed");
+    let names: Vec<&str> = listed
+        .repositories
+        .iter()
+        .map(|repository| repository.full_name.as_str())
+        .collect();
+    assert_eq!(names, vec![full_name.as_str()]);
+    assert!(listed.manage_url.starts_with("https://github.com/apps/"));
+}

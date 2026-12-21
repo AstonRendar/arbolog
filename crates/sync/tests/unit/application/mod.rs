@@ -1,8 +1,11 @@
 mod access_token;
+mod authorized_repositories;
 mod branches;
 mod clone_repository;
 mod connect_remote;
 mod get_repository_status;
 mod init_repository;
 mod note_history;
+mod renewing_credential_store;
+mod sign_in;
 mod synchronize_vault;

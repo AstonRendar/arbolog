@@ -2,19 +2,20 @@ use std::sync::OnceLock;
 
 use keyring_core::{Entry, Error};
 
-use crate::domain::port::{CredentialStore, CredentialStoreError};
-use crate::domain::value_object::AccessToken;
+use super::credential_document::{decode_credential, encode_credential};
+use crate::domain::model::StoredCredential;
+use crate::domain::port::{CredentialRepository, CredentialStoreError};
 
 const ACCOUNT: &str = "github-token";
 
 static PLATFORM_STORE: OnceLock<Result<(), String>> = OnceLock::new();
 
 #[derive(Debug, Clone)]
-pub struct KeyringCredentialStore {
+pub struct KeyringCredentialRepository {
     service: String,
 }
 
-impl KeyringCredentialStore {
+impl KeyringCredentialRepository {
     pub fn new(service: &str) -> Self {
         Self {
             service: service.to_string(),
@@ -30,18 +31,20 @@ impl KeyringCredentialStore {
     }
 }
 
-impl CredentialStore for KeyringCredentialStore {
-    fn load(&self) -> Result<Option<AccessToken>, CredentialStoreError> {
+impl CredentialRepository for KeyringCredentialRepository {
+    fn load(&self) -> Result<Option<StoredCredential>, CredentialStoreError> {
         match self.entry()?.get_password() {
-            Ok(secret) => AccessToken::new(&secret).map(Some).map_err(unavailable),
+            Ok(secret) => decode_credential(&secret)
+                .map(Some)
+                .map_err(CredentialStoreError),
             Err(Error::NoEntry) => Ok(None),
             Err(error) => Err(unavailable(error)),
         }
     }
 
-    fn save(&self, token: &AccessToken) -> Result<(), CredentialStoreError> {
+    fn save(&self, credential: &StoredCredential) -> Result<(), CredentialStoreError> {
         self.entry()?
-            .set_password(token.expose())
+            .set_password(&encode_credential(credential))
             .map_err(unavailable)
     }
 

@@ -3,16 +3,18 @@ use std::collections::BTreeMap;
 use jade_notes::application::error::NotesError;
 use jade_preferences::application::error::PreferencesError;
 use jade_sync::application::clone_repository::CloneRepositoryError;
+use jade_sync::application::complete_sign_in::CompleteSignInError;
 use jade_sync::application::connect_remote::ConnectRemoteError;
 use jade_sync::application::get_repository_status::GetRepositoryStatusError;
 use jade_sync::application::init_repository::InitRepositoryError;
+use jade_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
 use jade_sync::application::list_branches::ListBranchesError;
 use jade_sync::application::list_note_history::ListNoteHistoryError;
 use jade_sync::application::read_note_revision::ReadNoteRevisionError;
 use jade_sync::application::store_access_token::StoreAccessTokenError;
 use jade_sync::application::switch_branch::SwitchBranchError;
 use jade_sync::application::synchronize_vault::SynchronizeVaultError;
-use jade_sync::domain::port::{CredentialStoreError, VersionControlError};
+use jade_sync::domain::port::{CredentialStoreError, HostingError, VersionControlError};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -44,6 +46,8 @@ pub enum ErrorCode {
     FileTooLarge,
     PushRejected,
     CredentialsUnavailable,
+    SignInDenied,
+    SignInExpired,
     Io,
     Unexpected,
 }
@@ -134,6 +138,37 @@ impl From<VersionControlError> for ErrorView {
 impl From<CredentialStoreError> for ErrorView {
     fn from(error: CredentialStoreError) -> Self {
         Self::with(ErrorCode::CredentialsUnavailable, "detail", error.0)
+    }
+}
+
+impl From<HostingError> for ErrorView {
+    fn from(error: HostingError) -> Self {
+        match error {
+            HostingError::Rejected => Self::new(ErrorCode::AuthFailed),
+            HostingError::Network(detail) => Self::with(ErrorCode::Network, "detail", detail),
+            HostingError::Unexpected(detail) => Self::unexpected(detail),
+        }
+    }
+}
+
+impl From<CompleteSignInError> for ErrorView {
+    fn from(error: CompleteSignInError) -> Self {
+        match error {
+            CompleteSignInError::Denied => Self::new(ErrorCode::SignInDenied),
+            CompleteSignInError::Expired => Self::new(ErrorCode::SignInExpired),
+            CompleteSignInError::Hosting(error) => error.into(),
+            CompleteSignInError::Credentials(error) => error.into(),
+        }
+    }
+}
+
+impl From<ListAuthorizedRepositoriesError> for ErrorView {
+    fn from(error: ListAuthorizedRepositoriesError) -> Self {
+        match error {
+            ListAuthorizedRepositoriesError::SignInRequired => Self::new(ErrorCode::AuthRequired),
+            ListAuthorizedRepositoriesError::Hosting(error) => error.into(),
+            ListAuthorizedRepositoriesError::Credentials(error) => error.into(),
+        }
     }
 }
 

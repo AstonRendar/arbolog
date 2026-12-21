@@ -27,6 +27,7 @@ describe("welcome screen on each platform", () => {
   let capabilities: CapabilitiesView;
   let cloneFinishes: () => Promise<void>;
   let recentVaults: string[];
+  let credentialKind: string;
 
   beforeEach(() => {
     resetStores();
@@ -34,6 +35,7 @@ describe("welcome screen on each platform", () => {
     capabilities = DESKTOP;
     cloneFinishes = () => Promise.resolve();
     recentVaults = [];
+    credentialKind = "none";
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -109,6 +111,49 @@ describe("welcome screen on each platform", () => {
       ]),
     );
     expect(called("plugin:dialog|open")).toEqual([]);
+  });
+
+  it("clones a repository picked from the ones Jade may reach", async () => {
+    // Arrange
+    capabilities = MOBILE;
+    credentialKind = "github_session";
+    await renderWorkspace();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Clone repository" }),
+    );
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("option", { name: /team\/notes/ }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Clone" }));
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_clone_repository")).toEqual([
+        {
+          url: "https://git.example.com/team/notes.git",
+          parent: "/data/jade/vaults",
+        },
+      ]),
+    );
+  });
+
+  it("offers to sign in with GitHub before cloning", async () => {
+    // Arrange
+    capabilities = MOBILE;
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Clone repository" }),
+    );
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Sign in with GitHub" }),
+    ).toBeInTheDocument();
+    expect(called("sync_list_authorized_repositories")).toEqual([]);
   });
 
   it("blocks the screen with a progress message while cloning", async () => {
@@ -255,7 +300,10 @@ describe("welcome screen on each platform", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Settings" }),
     );
-    await userEvent.type(screen.getByLabelText("GitHub token"), "token-123");
+    await userEvent.type(
+      screen.getByLabelText("Or paste a GitHub token"),
+      "token-123",
+    );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     // Assert
@@ -331,6 +379,19 @@ describe("welcome screen on each platform", () => {
         return [];
       case "sync_has_access_token":
         return false;
+      case "sync_get_credential_kind":
+        return credentialKind;
+      case "sync_list_authorized_repositories":
+        return {
+          repositories: [
+            {
+              fullName: "team/notes",
+              url: "https://git.example.com/team/notes.git",
+              private: true,
+            },
+          ],
+          manageUrl: "https://github.example.com/apps/jade/installations/new",
+        };
       case "preferences_update":
         return {
           locale: "en",

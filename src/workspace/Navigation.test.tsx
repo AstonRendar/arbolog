@@ -774,7 +774,7 @@ describe("navigation, history, sync and settings", () => {
 
     // Act
     await userEvent.type(
-      within(dialog).getByLabelText("GitHub token"),
+      within(dialog).getByLabelText("Or paste a GitHub token"),
       "token-123",
     );
     const remote = within(dialog).getByLabelText("Remote repository");

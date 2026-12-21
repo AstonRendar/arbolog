@@ -1,12 +1,15 @@
 use std::collections::BTreeSet;
 
+use jade_sync::domain::model::{GrantedTokens, StoredCredential};
 use jade_sync::domain::port::{
-    Clock, CredentialStore, CredentialStoreError, Credentials, DeviceInfo, MergeOutcome,
-    PushOutcome, RepositoryStatus, ResolvedConflict, Revision, VersionControl, VersionControlError,
+    AuthorizationPoll, AuthorizationServer, Clock, CredentialRepository, CredentialStore,
+    CredentialStoreError, Credentials, DeviceInfo, HostingError, MergeOutcome, PushOutcome,
+    RepositoryCatalog, RepositoryStatus, ResolvedConflict, Revision, VersionControl,
+    VersionControlError,
 };
 use jade_sync::domain::value_object::{
-    AccessToken, BranchName, CommitId, CommitMessage, DeviceName, RemoteUrl, Timestamp,
-    TrackedPath, WorkingDirectory,
+    AccessToken, BranchName, CommitId, CommitMessage, DeviceAuthorization, DeviceName,
+    HostedRepository, RefreshToken, RemoteUrl, Timestamp, TrackedPath, UnixTime, WorkingDirectory,
 };
 use mockall::mock;
 
@@ -50,6 +53,7 @@ mock! {
 
     impl Clock for Clock {
         fn now(&self) -> Timestamp;
+        fn unix_time(&self) -> UnixTime;
     }
 }
 
@@ -58,5 +62,33 @@ mock! {
 
     impl DeviceInfo for DeviceInfo {
         fn device_name(&self) -> DeviceName;
+    }
+}
+
+mock! {
+    pub CredentialRepository {}
+
+    impl CredentialRepository for CredentialRepository {
+        fn load(&self) -> Result<Option<StoredCredential>, CredentialStoreError>;
+        fn save(&self, credential: &StoredCredential) -> Result<(), CredentialStoreError>;
+        fn delete(&self) -> Result<(), CredentialStoreError>;
+    }
+}
+
+mock! {
+    pub AuthorizationServer {}
+
+    impl AuthorizationServer for AuthorizationServer {
+        fn request_device_code(&self) -> Result<DeviceAuthorization, HostingError>;
+        fn poll(&self, device_code: &str) -> Result<AuthorizationPoll, HostingError>;
+        fn refresh(&self, refresh: &RefreshToken) -> Result<GrantedTokens, HostingError>;
+    }
+}
+
+mock! {
+    pub RepositoryCatalog {}
+
+    impl RepositoryCatalog for RepositoryCatalog {
+        fn repositories(&self, token: &AccessToken) -> Result<Vec<HostedRepository>, HostingError>;
     }
 }

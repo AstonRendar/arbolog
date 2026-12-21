@@ -185,6 +185,44 @@ fn maps_preferences_and_credential_failures() {
 }
 
 #[test]
+fn maps_every_sign_in_failure() {
+    // Arrange
+    use jade_sync::application::complete_sign_in::CompleteSignInError;
+    use jade_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
+    use jade_sync::domain::port::{CredentialStoreError, HostingError};
+    let errors: Vec<ErrorView> = vec![
+        CompleteSignInError::Denied.into(),
+        CompleteSignInError::Expired.into(),
+        CompleteSignInError::Hosting(HostingError::Network("offline".to_string())).into(),
+        CompleteSignInError::Credentials(CredentialStoreError("locked".to_string())).into(),
+        ListAuthorizedRepositoriesError::SignInRequired.into(),
+        ListAuthorizedRepositoriesError::Hosting(HostingError::Rejected).into(),
+        ListAuthorizedRepositoriesError::Hosting(HostingError::Unexpected("odd".to_string()))
+            .into(),
+        ListAuthorizedRepositoriesError::Credentials(CredentialStoreError("locked".to_string()))
+            .into(),
+    ];
+
+    // Act
+    let codes: Vec<ErrorCode> = errors.iter().map(|error| error.code).collect();
+
+    // Assert
+    assert_eq!(
+        codes,
+        vec![
+            ErrorCode::SignInDenied,
+            ErrorCode::SignInExpired,
+            ErrorCode::Network,
+            ErrorCode::CredentialsUnavailable,
+            ErrorCode::AuthRequired,
+            ErrorCode::AuthFailed,
+            ErrorCode::Unexpected,
+            ErrorCode::CredentialsUnavailable,
+        ]
+    );
+}
+
+#[test]
 fn a_flush_request_completes_when_the_editor_acknowledges_it() {
     // Arrange
     let coordinator = std::sync::Arc::new(jade_lib::flush::FlushCoordinator::default());

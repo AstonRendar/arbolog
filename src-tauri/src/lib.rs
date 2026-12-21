@@ -1,6 +1,7 @@
 pub mod commands;
 pub mod errors;
 pub mod flush;
+pub mod github_app;
 pub mod platform;
 pub mod scheduler;
 pub mod view_models;
@@ -10,7 +11,9 @@ pub mod wiring;
 use std::sync::Arc;
 
 use jade_notes::infrastructure::OsTrash;
-use jade_sync::infrastructure::{HostnameDeviceInfo, KeyringCredentialStore, SystemClock};
+use jade_sync::infrastructure::{
+    GitHubClient, GitHubEndpoints, HostnameDeviceInfo, KeyringCredentialRepository, SystemClock,
+};
 use tauri::Manager;
 
 use crate::commands::{app as app_commands, editor, notes, preferences, sync, AppJade};
@@ -37,10 +40,11 @@ pub fn run() {
             let jade: Arc<AppJade> = Arc::new(Jade::new(
                 preferences_file,
                 snapshots_folder,
-                KeyringCredentialStore::new(&app.config().identifier),
+                KeyringCredentialRepository::new(&app.config().identifier),
                 SystemClock,
                 HostnameDeviceInfo,
                 OsTrash,
+                GitHubClient::new(github_app::CLIENT_ID, GitHubEndpoints::default()),
             ));
             app.manage(Arc::clone(&jade));
             let flush = Arc::new(FlushCoordinator::default());
@@ -128,6 +132,11 @@ pub fn run() {
             sync::sync_read_note_revision,
             sync::sync_store_access_token,
             sync::sync_has_access_token,
+            sync::sync_get_credential_kind,
+            sync::sync_start_sign_in,
+            sync::sync_poll_sign_in,
+            sync::sync_sign_out,
+            sync::sync_list_authorized_repositories,
             preferences::preferences_get,
             preferences::preferences_update,
             preferences::preferences_forget_vault,

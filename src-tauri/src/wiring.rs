@@ -95,38 +95,50 @@ use jade_preferences::infrastructure::JsonFilePreferencesRepository;
 use jade_shared::application::use_case::UseCase;
 use jade_sync::application::check_access_token::CheckAccessToken;
 use jade_sync::application::clone_repository::{CloneRepository, CloneRepositoryRequest};
+use jade_sync::application::complete_sign_in::{
+    CompleteSignIn, CompleteSignInRequest, SignInProgress,
+};
 use jade_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
+use jade_sync::application::describe_credentials::DescribeCredentials;
 use jade_sync::application::get_repository_status::{
     GetRepositoryStatus, GetRepositoryStatusRequest,
 };
 use jade_sync::application::init_repository::{InitRepository, InitRepositoryRequest};
+use jade_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
 use jade_sync::application::list_branches::{ListBranches, ListBranchesRequest};
 use jade_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
 use jade_sync::application::read_note_revision::{ReadNoteRevision, ReadNoteRevisionRequest};
+use jade_sync::application::renewing_credential_store::RenewingCredentialStore;
+use jade_sync::application::start_sign_in::StartSignIn;
 use jade_sync::application::store_access_token::{StoreAccessToken, StoreAccessTokenRequest};
 use jade_sync::application::switch_branch::{SwitchBranch, SwitchBranchRequest};
 use jade_sync::application::synchronize_vault::{SynchronizeVault, SynchronizeVaultRequest};
-use jade_sync::domain::port::{Clock, CredentialStore, DeviceInfo};
+use jade_sync::domain::port::{
+    AuthorizationServer, Clock, CredentialRepository, DeviceInfo, RepositoryCatalog,
+};
 use jade_sync::domain::value_object::RemoteUrl;
 use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
-    AppearanceView, AttachmentView, BacklinkView, BaseTableView, BookmarkView, BranchListView,
-    CanvasView, CommandHotkeysView, EditorSettingsView, EmbeddedBaseView, EntryView,
-    FilesAndLinksView, FollowedLinkView, GraphView, HotkeyView, InsertedTemplateView, MentionView,
-    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
-    PropertyValueView, PropertyView, RepositoryStatusView, ResolvedLinkView, RevisionView,
-    SearchHitView, SearchOrderView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
+    AppearanceView, AttachmentView, AuthorizedRepositoriesView, BacklinkView, BaseTableView,
+    BookmarkView, BranchListView, CanvasView, CommandHotkeysView, CredentialKindView,
+    EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
+    GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
+    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
+    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView,
+    SignInProgressView, SignInView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
     VaultView, ViewEditView, WorkspaceLayoutView, WorkspaceListView,
 };
 
 const HISTORY_LIMIT: usize = 100;
 
-pub struct Jade<C, K, D, T> {
+pub struct Jade<C, K, D, T, G> {
     preferences: JsonFilePreferencesRepository,
     snapshots: FsSnapshotStore,
-    credentials: C,
+    credentials: RenewingCredentialStore<C, G, K>,
+    github: G,
+    sign_in: Mutex<Option<String>>,
     clock: K,
     device: D,
     trash: T,
@@ -134,12 +146,13 @@ pub struct Jade<C, K, D, T> {
     exclusive: Mutex<()>,
 }
 
-impl<C, K, D, T> Jade<C, K, D, T>
+impl<C, K, D, T, G> Jade<C, K, D, T, G>
 where
-    C: CredentialStore,
-    K: Clock,
+    C: CredentialRepository,
+    K: Clock + Clone,
     D: DeviceInfo,
     T: SystemTrash,
+    G: AuthorizationServer + RepositoryCatalog + Clone,
 {
     pub fn new(
         preferences_file: PathBuf,
@@ -148,11 +161,14 @@ where
         clock: K,
         device: D,
         trash: T,
+        github: G,
     ) -> Self {
         Self {
             preferences: JsonFilePreferencesRepository::new(preferences_file),
             snapshots: FsSnapshotStore::new(snapshots_folder),
-            credentials,
+            credentials: RenewingCredentialStore::new(credentials, github.clone(), clock.clone()),
+            github,
+            sign_in: Mutex::new(None),
             clock,
             device,
             trash,
@@ -1069,6 +1085,49 @@ where
 
     pub fn has_access_token(&self) -> Result<bool, ErrorView> {
         Ok(CheckAccessToken::new(&self.credentials).execute(())?)
+    }
+
+    pub fn credential_kind(&self) -> Result<CredentialKindView, ErrorView> {
+        Ok(DescribeCredentials::new(self.credentials.repository())
+            .execute(())?
+            .into())
+    }
+
+    pub fn start_sign_in(&self) -> Result<SignInView, ErrorView> {
+        let authorization = StartSignIn::new(&self.github).execute(())?;
+        *self.sign_in.lock().map_err(poisoned)? = Some(authorization.device_code().to_string());
+        Ok(SignInView::from(&authorization))
+    }
+
+    pub fn poll_sign_in(&self) -> Result<SignInProgressView, ErrorView> {
+        let mut pending = self.sign_in.lock().map_err(poisoned)?;
+        let device_code = pending
+            .clone()
+            .ok_or_else(|| ErrorView::new(ErrorCode::SignInExpired))?;
+        let progress =
+            CompleteSignIn::new(&self.github, self.credentials.repository(), &self.clock)
+                .execute(CompleteSignInRequest { device_code });
+        if !matches!(
+            progress,
+            Ok(SignInProgress::Pending | SignInProgress::SlowDown { .. })
+        ) {
+            *pending = None;
+        }
+        Ok(progress?.into())
+    }
+
+    pub fn sign_out(&self) -> Result<(), ErrorView> {
+        *self.sign_in.lock().map_err(poisoned)? = None;
+        self.store_access_token("")
+    }
+
+    pub fn authorized_repositories(&self) -> Result<AuthorizedRepositoriesView, ErrorView> {
+        let repositories =
+            ListAuthorizedRepositories::new(&self.credentials, &self.github).execute(())?;
+        Ok(AuthorizedRepositoriesView {
+            repositories: repositories.into_iter().map(Into::into).collect(),
+            manage_url: crate::github_app::INSTALL_URL.to_string(),
+        })
     }
 
     pub fn preferences(&self) -> Result<PreferencesView, ErrorView> {

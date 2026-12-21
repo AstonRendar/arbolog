@@ -18,7 +18,8 @@
     "deleteVault": "Delete {{name}} from this device",
     "deleteVaultTitle": "Delete “{{name}}” from this device?",
     "deleteVaultMessage": "Its files will be removed from this device to free space. Changes that were not synchronised will be lost; the remote repository is not touched.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "signInToChoose": "Sign in with GitHub to choose one of your repositories, or type its address."
   },
   "layout": {
     "selectNote": "Select or create a note.",
@@ -89,7 +90,9 @@
     "invalid_date": "That date does not exist: {{value}}",
     "invalid_bookmarks": "The bookmarks file could not be read or changed ({{detail}}).",
     "invalid_settings": "The app settings could not be read or changed ({{detail}}).",
-    "invalid_canvas": "The canvas could not be read or changed ({{detail}})."
+    "invalid_canvas": "The canvas could not be read or changed ({{detail}}).",
+    "sign_in_denied": "GitHub sign-in was cancelled.",
+    "sign_in_expired": "The sign-in code expired. Start again."
   },
   "editor": {
     "edit": "Edit",
@@ -161,7 +164,25 @@
     "branchPlaceholder": "Branch…",
     "currentBranch": "current",
     "switchingBranch": "Switching to {{branch}}…",
-    "switchingBranchDetail": "Pending edits are saved on the current branch first."
+    "switchingBranchDetail": "Pending edits are saved on the current branch first.",
+    "account": {
+      "signIn": "Sign in with GitHub",
+      "signedIn": "Signed in with GitHub",
+      "signOut": "Sign out",
+      "enterCode": "Open GitHub and enter this code to let Jade reach your notes:",
+      "copyCode": "Copy code",
+      "openGitHub": "Open GitHub",
+      "waiting": "Waiting for GitHub…"
+    },
+    "repositories": {
+      "title": "Your repositories",
+      "loading": "Loading repositories…",
+      "filter": "Filter repositories",
+      "none": "Jade cannot reach any repository yet. Choose which ones it may use on GitHub.",
+      "private": "Private",
+      "manage": "Choose repositories on GitHub",
+      "reload": "Reload"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -171,7 +192,7 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "autoSync": "Sync every (minutes, 0 = off)",
-    "token": "GitHub token",
+    "token": "Or paste a GitHub token",
     "tokenStored": "A token is stored. Type a new one to replace it.",
     "removeToken": "Remove token",
     "remote": "Remote repository",
@@ -183,7 +204,8 @@
     "spellcheck": "Spellcheck",
     "vimMode": "Vim key bindings",
     "save": "Save",
-    "livePreview": "Live preview"
+    "livePreview": "Live preview",
+    "github": "GitHub"
   },
   "filesAndLinks": {
     "title": "Files and links",

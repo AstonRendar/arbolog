@@ -18,6 +18,7 @@ import { useSearch } from "../../notes/store/searchStore";
 import { useTreeReveal } from "../../notes/store/treeRevealStore";
 import { useVault } from "../../notes/store/vaultStore";
 import { usePreferences } from "../../preferences/store/preferencesStore";
+import { useAccount } from "../../sync/store/accountStore";
 import { useSync } from "../../sync/store/syncStore";
 import { usePlatform } from "../../workspace/platformStore";
 import { useNotifications } from "../ui/notificationStore";
@@ -45,5 +46,7 @@ export function resetStores() {
   useAttachmentQueue.setState(useAttachmentQueue.getInitialState(), true);
   useRecorder.setState(useRecorder.getInitialState(), true);
   useSync.setState(useSync.getInitialState(), true);
+  useAccount.getState().cancelSignIn();
+  useAccount.setState(useAccount.getInitialState(), true);
   usePlatform.setState(usePlatform.getInitialState(), true);
 }

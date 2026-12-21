@@ -71,8 +71,8 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | `jade://` links | `tauri-plugin-deep-link` (decision of 2026-12-07): the `jade` scheme on desktop and mobile, registered at startup on Linux and Windows |
 | Vault files in the WebView | Tauri's asset protocol (`protocol-asset`); the open vault is added to its scope when it is opened, created or cloned |
 | Errors | `thiserror` |
-| HTTP | `reqwest` (blocking, rustls) — only when an adapter needs HTTP (decision of 2026-11-22) |
-| Serialisation | `serde`, `serde_json` (view models and persistence adapters only) |
+| HTTP | `reqwest` 0.12 (blocking, `rustls-tls` with the bundled web roots and `ring`, so it needs no platform verifier on Android) — only when an adapter needs HTTP (decision of 2026-11-22); used by `GitHubClient` |
+| Serialisation | `serde`, `serde_json` (view models, persistence adapters and the JSON replies `GitHubClient` reads) |
 | YAML | `yaml-rust2` (infrastructure only: `YamlDataFormat` reads frontmatter and `.base` files) — decision of 2026-11-23 |
 | Logging | `tracing` |
 | Rust tests | `cargo test`, `mockall`, `cucumber` (Gherkin), `tempfile`, `cargo-llvm-cov` |
@@ -130,8 +130,8 @@ reconsidered. `lib.rs` only declares the three modules.
   DTO, and depends only on domain types and ports (generic over the port traits).
   No I/O, no framework.
 - **infrastructure** — concrete implementations of domain ports: `FsNoteRepository`,
-  `Git2VersionControl`, `KeyringCredentialStore`, `JsonFilePreferencesRepository`,
-  `SystemClock`, `HostnameDeviceInfo`.
+  `Git2VersionControl`, `KeyringCredentialRepository`, `JsonFilePreferencesRepository`,
+  `SystemClock`, `HostnameDeviceInfo`, `GitHubClient`.
 
 The **architecture test** (`crates/shared/tests/architecture.rs`) scans every crate in
 the workspace and fails if `src/` contains anything other than `lib.rs` and the three
@@ -361,23 +361,45 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
   `RemoteUrl` (normalises SSH forms to HTTPS for network use; `file://` kept for local
   remotes), `BranchName`, `CommitId`, `CommitMessage` (`Sync from <device>`,
   `Merge remote changes`), `DeviceName`, `AccessToken`, `SyncInterval`, `Timestamp`
-  (local wall-clock minute, supplied by `Clock`), `ConflictCopyName`
-  (`Name (conflict YYYY-MM-DD HHMM).ext`, numbered ` 2`, ` 3`… when taken).
+  (local wall-clock minute, supplied by `Clock`), `UnixTime` (seconds since the epoch, also from
+  `Clock`, for token expiry), `ConflictCopyName`
+  (`Name (conflict YYYY-MM-DD HHMM).ext`, numbered ` 2`, ` 3`… when taken), `RefreshToken`
+  (redacted like `AccessToken`), `DeviceAuthorization` (a pending device flow sign-in: device code,
+  redacted, user code, `https` verification address, poll interval — 5 s when GitHub gives none —
+  and lifetime), `HostedRepository` (full name, clone URL, private flag).
+- Model: `StoredCredential` (`PersonalToken` or `GitHubSession`), `GitHubSession` (access token,
+  refresh token and their expiry; `renewal(now)` answers `Current` while the access token has more
+  than five minutes left, `Due` with the refresh token when it is near and the refresh token lives,
+  else `Current` until it expires and then `Ended`), `GrantedTokens`.
 - Domain services: `ConflictResolutionPolicy` (`FileChange` × `FileChange` →
   `ConflictResolution`, table in §5), `SyncRetryPolicy`.
 - Ports: `VersionControl` (with its types `MergeOutcome` — `UpToDate`,
   `FastForwarded`, `Diverged` —, `Conflict`, `ResolvedConflict`, `PushOutcome`,
   `RepositoryStatus`, `Revision`, `VersionControlError`), `CredentialStore`
-  (`Credentials::Anonymous | Token`), `Clock`, `DeviceInfo`.
+  (`Credentials::Anonymous | Token`: the token Git uses), `CredentialRepository` (the stored
+  `StoredCredential`; adapters `KeyringCredentialRepository` — a pasted token as itself, as before,
+  a session as a JSON document — and `InMemoryCredentialRepository`), `AuthorizationServer`
+  (device code, poll — `AuthorizationPoll`: pending, slow down, granted, denied, expired — and
+  refresh), `RepositoryCatalog` (the repositories of every installation of the app the account
+  sees), both implemented by `GitHubClient` and failing with `HostingError` (rejected, network,
+  unexpected), `Clock`, `DeviceInfo`.
   The merge is two-phase: the adapter reports conflicts (`merge_remote`), the use case
   decides with the policy, the adapter applies the decisions (`conclude_merge`).
 - Use cases: `InitRepository`, `CloneRepository`, `ConnectRemote`, `SynchronizeVault`
   (returns a `SyncReport`), `GetRepositoryStatus`, `ListNoteHistory`,
   `ReadNoteRevision`, `StoreAccessToken` (an empty token deletes it),
-  `CheckAccessToken`, `ListBranches` (local and remote branches, refreshed from the
+  `CheckAccessToken`, `StartSignIn`, `CompleteSignIn` (one poll: `SignInProgress` pending, slow down
+  or signed in, saving the session; denied and expired are errors), `DescribeCredentials`
+  (`CredentialKind`: none, personal token or GitHub session), `ListAuthorizedRepositories`
+  (sorted by name, without repeats; asks to sign in when there is no token), `ListBranches` (local and remote branches, refreshed from the
   remote when it is reachable), `SwitchBranch` (commits pending edits on the current
   branch, then checks out the other one, tracking the remote branch when it is new
   locally). The branch is chosen per device and is not stored in the vault.
+- `RenewingCredentialStore` (application) is the `CredentialStore` every Git use case gets: it
+  returns a pasted token as it is and a session's access token, refreshing it first when
+  `renewal` says so and saving the new tokens; a session GitHub refuses to refresh
+  (`bad_refresh_token`) or whose tokens all expired is deleted, so Git asks to sign in again. One
+  lock serialises renewals, because GitHub rotates the refresh token on every refresh.
 
 **`preferences`**
 - Value objects: `Locale` (`en`, `es`, `zh-CN`, `ca` only), `Theme` (`system`, `light`,
@@ -424,7 +446,12 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `sync_synchronize`, `sync_get_status`, `sync_init_repository`, `sync_connect_remote`,
   `sync_clone_repository`, `sync_list_note_history`, `sync_read_note_revision`,
   `sync_store_access_token`, `sync_has_access_token`, `sync_list_branches`,
-  `sync_switch_branch`;
+  `sync_switch_branch`, `sync_get_credential_kind` (`none`, `personal_token` or `github_session`),
+  `sync_start_sign_in` (`SignInView`: user code, verification address, interval and lifetime; the
+  device code stays in the core), `sync_poll_sign_in` (`SignInProgressView`: `pending`,
+  `slowDown` with the new interval, or `signedIn`), `sync_sign_out` (deletes the stored
+  credential), `sync_list_authorized_repositories` (`AuthorizedRepositoriesView`: the
+  repositories and the address where the user chooses which ones the app may reach);
 - `preferences_get`, `preferences_update`, `preferences_forget_vault`,
   `preferences_remember_command`;
 - `editor_flush_completed`.
@@ -440,7 +467,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 `invalid_path`, `already_exists`, `not_found`, `invalid_move`, `empty_query`,
 `invalid_url`, `invalid_token`, `invalid_preference`, `not_a_repository`,
 `already_a_repository`, `auth_required`, `auth_failed`, `network`, `file_too_large`,
-`push_rejected`, `credentials_unavailable`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `invalid_settings`, `invalid_canvas`, `io`,
+`push_rejected`, `credentials_unavailable`, `sign_in_denied`, `sign_in_expired`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `invalid_settings`, `invalid_canvas`, `io`,
 `unexpected`.
 
 ### 4.8 Frontend conventions
@@ -619,6 +646,12 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits
   (`useEditHistory`). WebKit only enables Copy/Paste in the menu when `beforecopy`/
   `beforepaste` are cancelled, so the grid cancels them while a cell is selected.
+- GitHub sign-in (`GitHubAccount`, `useAccount`): Settings and the clone form offer "Sign in with
+  GitHub"; it shows the user code with buttons to copy it and open the verification address in
+  the browser, and polls every `intervalSeconds` (longer after `slowDown`) until it is signed in,
+  fails or is cancelled. Signed in, the clone form lists the repositories the app may reach
+  (`RepositoryPicker`: filter, pick, reload, and a button to choose repositories on GitHub); a
+  pasted token stays available in Settings.
 - Tests use `mockIPC(..., { shouldMockEvents: true })`, record the commands invoked and
   assert on them; they unmount and flush pending promises before `clearMocks`.
 
@@ -682,8 +715,12 @@ Auto-save to disk 600 ms after the last keystroke.
   `core.autocrlf=false`. File contents are never rewritten.
 - Files larger than 100 MB block the commit with `file_too_large` (GitHub limit).
 - Commit author: the repository/global Git identity; fallback `Jade <jade@localhost>`.
-- Authentication: HTTPS with a token (username `x-access-token`) pasted in Settings;
-  sign-in through a GitHub App with device flow comes in phase 8.
+- Authentication: HTTPS with a token (username `x-access-token`): the access token of a session
+  of the **Jade Notes Sync** GitHub App (`jade-notes-sync`, client ID in
+  `src-tauri/src/github_app.rs`; device flow on, expiring user tokens, webhook off, repository
+  permission *Contents: read and write* only), signed in with the device flow — no client secret,
+  GitHub does not ask for one to refresh device flow tokens —, or a token pasted in Settings. The
+  app reaches only the repositories each user installs it on.
   Credential callbacks give up after 2 attempts to avoid libgit2 retry loops.
 - Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]`, `[[Target#Heading]]`,
   `![[Embed]]`; Markdown links `[text](path.md#Heading)` and `![alt](file.png)`, also relative
@@ -718,7 +755,7 @@ Coverage thresholds, enforced in CI: domain + application **≥ 95 %** lines; Ru
 **≥ 85 %**; frontend **≥ 80 %**. Excluded from the Rust figure because they only run
 inside the Tauri runtime and contain no logic: `src-tauri/src/{commands/, lib.rs,
 main.rs, scheduler.rs, watcher.rs}` (their pure helpers are still unit tested). The
-`KeyringCredentialStore` and `OsTrash` adapters are counted but not exercised (no keychain in CI;
+`KeyringCredentialRepository` and `OsTrash` adapters are counted but not exercised (no keychain in CI;
 tests never send files to the real trash).
 
 ### Unit test conventions
@@ -761,8 +798,8 @@ tests never send files to the real trash).
 - markdown-it with `html: false`. External links open in the system browser via
   `tauri-plugin-opener`; the WebView never navigates away.
 - Tauri capabilities: the minimum needed, listed explicitly.
-- The token lives only in the OS credential store; never logged, never written to
-  preferences, never returned to the frontend.
+- Tokens (pasted, access and refresh) and the device code live only in the core and the OS
+  credential store; never logged, never written to preferences, never returned to the frontend.
 - Logs (`tracing`) never include note contents or tokens; note paths only at `debug`.
 - No secrets in the repository; CI signing material lives in GitHub Secrets.
 
@@ -831,8 +868,8 @@ Community plugins, Obsidian Publish and Obsidian Sync are out of scope.
 
 **Phase 8 — Sign in with GitHub.** GitHub App with device flow (decision of
 2026-11-22, option C): the user picks which repositories Jade may access, tokens expire
-and are refreshed automatically. Until then a pasted token (ideally fine-grained and
-limited to the vault repository) is the only authentication.
+and are refreshed automatically, and the clone form lists those repositories. A pasted token
+(ideally fine-grained and limited to the vault repository) still works.
 
 **Phase 9 — Windows.** Windows build in CI and platform fixes.
 

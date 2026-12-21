@@ -3,14 +3,15 @@ use std::fmt;
 use std::path::PathBuf;
 
 use jade_lib::errors::ErrorView;
-use jade_lib::view_models::{FollowedLinkView, SyncReportView, VaultView};
+use jade_lib::view_models::{FollowedLinkView, SignInView, SyncReportView, VaultView};
 use jade_lib::wiring::Jade;
-use jade_sync::infrastructure::InMemoryCredentialStore;
+use jade_sync::infrastructure::InMemoryCredentialRepository;
 use tempfile::TempDir;
 
-use crate::doubles::{FixedClock, NamedDevice, NoSystemTrash};
+use crate::doubles::{FixedClock, NamedDevice, NoSystemTrash, ScriptedGitHub};
 
-pub type TestApp = Jade<InMemoryCredentialStore, FixedClock, NamedDevice, NoSystemTrash>;
+pub type TestApp =
+    Jade<InMemoryCredentialRepository, FixedClock, NamedDevice, NoSystemTrash, ScriptedGitHub>;
 
 #[derive(cucumber::World)]
 #[world(init = Self::new)]
@@ -24,6 +25,8 @@ pub struct AppWorld {
     pub opened: HashMap<String, VaultView>,
     pub errors: HashMap<String, ErrorView>,
     pub reports: HashMap<String, SyncReportView>,
+    pub github: ScriptedGitHub,
+    pub sign_in: Option<SignInView>,
 }
 
 impl fmt::Debug for AppWorld {
@@ -48,6 +51,8 @@ impl AppWorld {
             opened: HashMap::new(),
             errors: HashMap::new(),
             reports: HashMap::new(),
+            github: ScriptedGitHub::default(),
+            sign_in: None,
         }
     }
 
@@ -62,14 +67,16 @@ impl AppWorld {
     pub fn app(&mut self, device: &str) -> &TestApp {
         let preferences = self.path(&format!("config/{device}/preferences.json"));
         let snapshots = self.path(&format!("data/{device}/snapshots"));
+        let github = self.github.clone();
         self.apps.entry(device.to_string()).or_insert_with(|| {
             Jade::new(
                 preferences,
                 snapshots,
-                InMemoryCredentialStore::default(),
+                InMemoryCredentialRepository::default(),
                 FixedClock,
                 NamedDevice(device.to_string()),
                 NoSystemTrash,
+                github,
             )
         })
     }

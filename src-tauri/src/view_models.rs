@@ -28,10 +28,13 @@ use jade_notes::domain::value_object::{
     Data, EditorSettings, FilesAndLinks, Hotkey, NewFileLocation, PropertyType,
 };
 use jade_preferences::domain::model::Preferences;
+use jade_sync::application::complete_sign_in::SignInProgress;
+use jade_sync::application::describe_credentials::CredentialKind;
 use jade_sync::application::get_repository_status::RepositoryState;
 use jade_sync::application::list_branches::BranchList;
 use jade_sync::application::synchronize_vault::SyncReport;
 use jade_sync::domain::port::Revision;
+use jade_sync::domain::value_object::{DeviceAuthorization, HostedRepository};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -1295,4 +1298,96 @@ impl From<CanvasEdgeView> for CanvasEdgeRequest {
             color: view.color,
         }
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum CredentialKindView {
+    None,
+    PersonalToken,
+    GithubSession,
+}
+
+impl From<CredentialKind> for CredentialKindView {
+    fn from(kind: CredentialKind) -> Self {
+        match kind {
+            CredentialKind::None => Self::None,
+            CredentialKind::PersonalToken => Self::PersonalToken,
+            CredentialKind::GitHubSession => Self::GithubSession,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct SignInView {
+    pub user_code: String,
+    pub verification_uri: String,
+    #[ts(type = "number")]
+    pub interval_seconds: u64,
+    #[ts(type = "number")]
+    pub expires_in_seconds: u64,
+}
+
+impl From<&DeviceAuthorization> for SignInView {
+    fn from(authorization: &DeviceAuthorization) -> Self {
+        Self {
+            user_code: authorization.user_code().to_string(),
+            verification_uri: authorization.verification_uri().to_string(),
+            interval_seconds: authorization.interval_seconds(),
+            expires_in_seconds: authorization.expires_in_seconds(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase", tag = "status")]
+#[ts(export)]
+pub enum SignInProgressView {
+    Pending,
+    SlowDown {
+        #[serde(rename = "intervalSeconds")]
+        #[ts(type = "number", rename = "intervalSeconds")]
+        interval_seconds: u64,
+    },
+    SignedIn,
+}
+
+impl From<SignInProgress> for SignInProgressView {
+    fn from(progress: SignInProgress) -> Self {
+        match progress {
+            SignInProgress::Pending => Self::Pending,
+            SignInProgress::SlowDown { interval_seconds } => Self::SlowDown { interval_seconds },
+            SignInProgress::SignedIn => Self::SignedIn,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct HostedRepositoryView {
+    pub full_name: String,
+    pub url: String,
+    pub private: bool,
+}
+
+impl From<HostedRepository> for HostedRepositoryView {
+    fn from(repository: HostedRepository) -> Self {
+        Self {
+            full_name: repository.full_name().to_string(),
+            url: repository.url().as_str().to_string(),
+            private: repository.is_private(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct AuthorizedRepositoriesView {
+    pub repositories: Vec<HostedRepositoryView>,
+    pub manage_url: String,
 }

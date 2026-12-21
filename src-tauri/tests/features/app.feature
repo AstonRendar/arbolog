@@ -75,3 +75,23 @@ Feature: Application flows across contexts
     And the app on "laptop" switches to the branch "nowhere"
     Then the app on "laptop" fails with "not_found"
     And the app on "laptop" is on the branch "main"
+
+  Scenario: Signing in with GitHub through the app
+    Given GitHub will authorize the sign-in after 1 pending poll
+    And the Jade GitHub App was given the repository "team/vault"
+    When the app on "laptop" starts signing in with GitHub
+    Then the app on "laptop" shows the code "WDJB-MJHT"
+    And polling the sign-in on "laptop" answers "pending"
+    And polling the sign-in on "laptop" answers "signedIn"
+    And the app on "laptop" is signed in with GitHub
+    And the app on "laptop" may clone "team/vault"
+
+  Scenario: Polling when no sign-in is in progress fails
+    When the app on "laptop" polls the sign-in
+    Then the app on "laptop" fails with "sign_in_expired"
+
+  Scenario: Signing out forgets the GitHub session
+    Given GitHub will authorize the sign-in after 0 pending polls
+    And the app on "laptop" signed in with GitHub
+    When the app on "laptop" signs out
+    Then the app on "laptop" is not signed in

@@ -18,7 +18,8 @@
     "deleteVault": "Eliminar {{name}} d'aquest dispositiu",
     "deleteVaultTitle": "Vols eliminar «{{name}}» d'aquest dispositiu?",
     "deleteVaultMessage": "Els seus fitxers s'esborraran d'aquest dispositiu per alliberar espai. Els canvis que no s'hagin sincronitzat es perdran; el repositori remot no es toca.",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "signInToChoose": "Inicia la sessió amb GitHub per triar un dels teus repositoris, o escriu-ne l’adreça."
   },
   "layout": {
     "selectNote": "Selecciona o crea una nota.",
@@ -89,7 +90,9 @@
     "invalid_date": "Aquesta data no existeix: {{value}}",
     "invalid_bookmarks": "No s'ha pogut llegir o canviar el fitxer de marcadors ({{detail}}).",
     "invalid_settings": "No s'han pogut llegir o canviar els ajustos de l'app ({{detail}}).",
-    "invalid_canvas": "No s'ha pogut llegir o canviar el llenç ({{detail}})."
+    "invalid_canvas": "No s'ha pogut llegir o canviar el llenç ({{detail}}).",
+    "sign_in_denied": "S’ha cancel·lat l’inici de sessió a GitHub.",
+    "sign_in_expired": "El codi d’inici de sessió ha caducat. Torna a començar."
   },
   "editor": {
     "edit": "Editar",
@@ -161,7 +164,25 @@
     "branchPlaceholder": "Branca…",
     "currentBranch": "actual",
     "switchingBranch": "Canviant a {{branch}}…",
-    "switchingBranchDetail": "Abans es desen els canvis pendents a la branca actual."
+    "switchingBranchDetail": "Abans es desen els canvis pendents a la branca actual.",
+    "account": {
+      "signIn": "Inicia la sessió amb GitHub",
+      "signedIn": "Sessió iniciada amb GitHub",
+      "signOut": "Tanca la sessió",
+      "enterCode": "Obre GitHub i introdueix aquest codi perquè Jade pugui accedir a les teves notes:",
+      "copyCode": "Copia el codi",
+      "openGitHub": "Obre GitHub",
+      "waiting": "S’està esperant GitHub…"
+    },
+    "repositories": {
+      "title": "Els teus repositoris",
+      "loading": "S’estan carregant els repositoris…",
+      "filter": "Filtra els repositoris",
+      "none": "Jade encara no pot accedir a cap repositori. Tria a GitHub quins pot fer servir.",
+      "private": "Privat",
+      "manage": "Tria repositoris a GitHub",
+      "reload": "Torna a carregar"
+    }
   },
   "settings": {
     "title": "Ajustos",
@@ -171,7 +192,7 @@
     "themeLight": "Clar",
     "themeDark": "Fosc",
     "autoSync": "Sincronitzar cada (minuts, 0 = mai)",
-    "token": "Testimoni de GitHub",
+    "token": "O enganxa un token de GitHub",
     "tokenStored": "Hi ha un testimoni desat. Escriu-ne un altre per substituir-lo.",
     "removeToken": "Eliminar el testimoni",
     "remote": "Repositori remot",
@@ -183,7 +204,8 @@
     "spellcheck": "Corrector ortogràfic",
     "vimMode": "Dreceres de Vim",
     "save": "Desar",
-    "livePreview": "Vista en viu"
+    "livePreview": "Vista en viu",
+    "github": "GitHub"
   },
   "filesAndLinks": {
     "title": "Fitxers i enllaços",

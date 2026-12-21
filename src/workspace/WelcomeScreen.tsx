@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import { notesGateway } from "../notes/gateway/notesGateway";
 import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
+import { useAccount } from "../sync/store/accountStore";
+import { GitHubAccount } from "../sync/ui/GitHubAccount";
+import { RepositoryPicker } from "../sync/ui/RepositoryPicker";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
 import { isErrorView } from "../shared/gateway/call";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
@@ -220,16 +223,22 @@ function CloneForm({
 }) {
   const { t } = useTranslation();
   const [url, setUrl] = useState("");
+  const signedIn = useAccount((state) => state.kind === "github_session");
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void onClone(url.trim());
   };
   return (
     <form className={styles.clone} onSubmit={submit}>
+      <GitHubAccount />
+      {signedIn ? (
+        <RepositoryPicker selected={url} onPick={setUrl} />
+      ) : (
+        <p className={styles.muted}>{t("welcome.signInToChoose")}</p>
+      )}
       <label>
         {t("welcome.cloneUrl")}
         <input
-          autoFocus
           required
           value={url}
           placeholder="https://github.com/user/notes.git"

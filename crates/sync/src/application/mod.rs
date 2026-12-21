@@ -1,11 +1,16 @@
 pub mod check_access_token;
 pub mod clone_repository;
+pub mod complete_sign_in;
 pub mod connect_remote;
+pub mod describe_credentials;
 pub mod get_repository_status;
 pub mod init_repository;
+pub mod list_authorized_repositories;
 pub mod list_branches;
 pub mod list_note_history;
 pub mod read_note_revision;
+pub mod renewing_credential_store;
+pub mod start_sign_in;
 pub mod store_access_token;
 pub mod switch_branch;
 pub mod synchronize_vault;

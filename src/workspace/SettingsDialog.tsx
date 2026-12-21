@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useEditorSettings } from "../notes/store/editorSettingsStore";
 import {
@@ -10,7 +10,9 @@ import { usePreferences } from "../preferences/store/preferencesStore";
 import dialogStyles from "../shared/ui/Dialog.module.css";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { syncGateway } from "../sync/gateway/syncGateway";
+import { useAccount } from "../sync/store/accountStore";
 import { useSync } from "../sync/store/syncStore";
+import { GitHubAccount } from "../sync/ui/GitHubAccount";
 import styles from "./SettingsDialog.module.css";
 
 const LANGUAGES = [
@@ -41,7 +43,7 @@ export function SettingsDialog({
     String(preferences?.autoSyncMinutes ?? 5),
   );
   const [token, setToken] = useState("");
-  const [hasToken, setHasToken] = useState(false);
+  const hasToken = useAccount((state) => state.kind === "personal_token");
   const [remote, setRemote] = useState(status?.remote ?? "");
   const savedDisplay = usePropertiesDisplay((state) => state.display);
   const [display, setDisplay] = useState(savedDisplay);
@@ -51,12 +53,6 @@ export function SettingsDialog({
   const [spellcheck, setSpellcheck] = useState(savedSpellcheck);
   const [vimMode, setVimMode] = useState(savedVimMode);
   const [livePreview, setLivePreview] = useState(savedLivePreview);
-
-  useEffect(() => {
-    void reportingErrors(async () =>
-      setHasToken(await syncGateway.hasAccessToken()),
-    );
-  }, []);
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -81,6 +77,7 @@ export function SettingsDialog({
       }
       if (token.trim() !== "") {
         await syncGateway.storeAccessToken(token.trim());
+        await useAccount.getState().load();
       }
       const trimmedRemote = remote.trim();
       if (
@@ -103,10 +100,7 @@ export function SettingsDialog({
     });
 
   const removeToken = () =>
-    reportingErrors(async () => {
-      await syncGateway.storeAccessToken("");
-      setHasToken(false);
-    });
+    reportingErrors(() => useAccount.getState().signOut());
 
   return (
     <div className={dialogStyles.backdrop} onClick={onClose}>
@@ -155,6 +149,10 @@ export function SettingsDialog({
             onChange={(event) => setMinutes(event.target.value)}
           />
         </label>
+        <fieldset className={styles.github}>
+          <legend>{t("settings.github")}</legend>
+          <GitHubAccount />
+        </fieldset>
         <label>
           {t("settings.token")}
           <input

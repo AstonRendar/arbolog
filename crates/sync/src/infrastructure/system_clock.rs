@@ -1,7 +1,9 @@
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use chrono::{Datelike, Local, NaiveDateTime, Timelike};
 
 use crate::domain::port::Clock;
-use crate::domain::value_object::Timestamp;
+use crate::domain::value_object::{Timestamp, UnixTime};
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct SystemClock;
@@ -27,5 +29,13 @@ impl SystemClock {
 impl Clock for SystemClock {
     fn now(&self) -> Timestamp {
         Self::timestamp_of(Local::now().naive_local())
+    }
+
+    fn unix_time(&self) -> UnixTime {
+        UnixTime::from_seconds(
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |elapsed| elapsed.as_secs()),
+        )
     }
 }

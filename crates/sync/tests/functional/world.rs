@@ -3,16 +3,19 @@ use std::fs;
 use std::path::PathBuf;
 
 use jade_shared::application::use_case::UseCase;
+use jade_sync::application::complete_sign_in::{CompleteSignInError, SignInProgress};
 use jade_sync::application::get_repository_status::RepositoryState;
 use jade_sync::application::init_repository::InitRepositoryError;
 use jade_sync::application::synchronize_vault::{
     SyncReport, SynchronizeVault, SynchronizeVaultRequest,
 };
 use jade_sync::domain::port::Revision;
-use jade_sync::infrastructure::{Git2VersionControl, InMemoryCredentialStore};
+use jade_sync::infrastructure::{
+    Git2VersionControl, InMemoryCredentialRepository, InMemoryCredentialStore,
+};
 use tempfile::TempDir;
 
-use crate::doubles::{FixedClock, NamedDevice};
+use crate::doubles::{FixedClock, NamedDevice, ScriptedGitHub};
 use jade_sync::application::list_branches::BranchList;
 use jade_sync::application::switch_branch::SwitchBranchError;
 
@@ -28,6 +31,12 @@ pub struct SyncWorld {
     pub init_result: Option<Result<(), InitRepositoryError>>,
     pub branches: Option<BranchList>,
     pub switch_result: Option<Result<(), SwitchBranchError>>,
+    pub credentials: InMemoryCredentialRepository,
+    pub github: ScriptedGitHub,
+    pub user_code: Option<String>,
+    pub device_code: Option<String>,
+    pub sign_in: Option<Result<SignInProgress, CompleteSignInError>>,
+    pub repositories: Vec<String>,
     devices: HashMap<String, PathBuf>,
 }
 
@@ -43,6 +52,12 @@ impl SyncWorld {
             init_result: None,
             branches: None,
             switch_result: None,
+            credentials: InMemoryCredentialRepository::default(),
+            github: ScriptedGitHub::default(),
+            user_code: None,
+            device_code: None,
+            sign_in: None,
+            repositories: Vec::new(),
             devices: HashMap::new(),
         }
     }

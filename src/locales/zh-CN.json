@@ -18,7 +18,8 @@
     "deleteVault": "从此设备删除 {{name}}",
     "deleteVaultTitle": "从此设备删除“{{name}}”？",
     "deleteVaultMessage": "它的文件将从此设备中删除以释放空间。尚未同步的更改将会丢失；远程仓库不受影响。",
-    "delete": "删除"
+    "delete": "删除",
+    "signInToChoose": "使用 GitHub 登录以选择你的仓库，或输入仓库地址。"
   },
   "layout": {
     "selectNote": "选择或新建一篇笔记。",
@@ -89,7 +90,9 @@
     "invalid_date": "该日期不存在：{{value}}",
     "invalid_bookmarks": "无法读取或更改书签文件（{{detail}}）。",
     "invalid_settings": "无法读取或更改应用设置（{{detail}}）。",
-    "invalid_canvas": "无法读取或更改白板（{{detail}}）。"
+    "invalid_canvas": "无法读取或更改白板（{{detail}}）。",
+    "sign_in_denied": "GitHub 登录已取消。",
+    "sign_in_expired": "登录代码已过期，请重新开始。"
   },
   "editor": {
     "edit": "编辑",
@@ -161,7 +164,25 @@
     "branchPlaceholder": "分支…",
     "currentBranch": "当前",
     "switchingBranch": "正在切换到 {{branch}}…",
-    "switchingBranchDetail": "切换前会先在当前分支保存未同步的修改。"
+    "switchingBranchDetail": "切换前会先在当前分支保存未同步的修改。",
+    "account": {
+      "signIn": "使用 GitHub 登录",
+      "signedIn": "已使用 GitHub 登录",
+      "signOut": "退出登录",
+      "enterCode": "打开 GitHub 并输入此代码，让 Jade 可以访问你的笔记：",
+      "copyCode": "复制代码",
+      "openGitHub": "打开 GitHub",
+      "waiting": "正在等待 GitHub…"
+    },
+    "repositories": {
+      "title": "你的仓库",
+      "loading": "正在加载仓库…",
+      "filter": "筛选仓库",
+      "none": "Jade 还无法访问任何仓库。请在 GitHub 上选择它可以使用的仓库。",
+      "private": "私有",
+      "manage": "在 GitHub 上选择仓库",
+      "reload": "重新加载"
+    }
   },
   "settings": {
     "title": "设置",
@@ -171,7 +192,7 @@
     "themeLight": "浅色",
     "themeDark": "深色",
     "autoSync": "同步间隔（分钟，0 = 关闭）",
-    "token": "GitHub 令牌",
+    "token": "或粘贴 GitHub 令牌",
     "tokenStored": "已保存令牌。输入新令牌可替换。",
     "removeToken": "删除令牌",
     "remote": "远程仓库",
@@ -183,7 +204,8 @@
     "spellcheck": "拼写检查",
     "vimMode": "Vim 键位",
     "save": "保存",
-    "livePreview": "实时预览"
+    "livePreview": "实时预览",
+    "github": "GitHub"
   },
   "filesAndLinks": {
     "title": "文件与链接",

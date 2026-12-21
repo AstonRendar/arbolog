@@ -23,3 +23,15 @@ fn keeps_the_local_date_and_minute() {
         (2026, 11, 21, 22, 45)
     );
 }
+
+#[test]
+fn reads_the_seconds_since_the_unix_epoch() {
+    // Arrange
+    let clock = jade_sync::infrastructure::SystemClock;
+
+    // Act
+    let now = jade_sync::domain::port::Clock::unix_time(&clock);
+
+    // Assert
+    assert!(now.seconds() > 1_700_000_000);
+}

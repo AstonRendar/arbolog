@@ -18,7 +18,8 @@
     "deleteVault": "Eliminar {{name}} de este dispositivo",
     "deleteVaultTitle": "¿Eliminar «{{name}}» de este dispositivo?",
     "deleteVaultMessage": "Sus archivos se borrarán de este dispositivo para liberar espacio. Los cambios que no se hayan sincronizado se perderán; el repositorio remoto no se toca.",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "signInToChoose": "Inicia sesión con GitHub para elegir uno de tus repositorios, o escribe su dirección."
   },
   "layout": {
     "selectNote": "Selecciona o crea una nota.",
@@ -89,7 +90,9 @@
     "invalid_date": "Esa fecha no existe: {{value}}",
     "invalid_bookmarks": "No se pudo leer o cambiar el fichero de marcadores ({{detail}}).",
     "invalid_settings": "No se pudieron leer o cambiar los ajustes de la app ({{detail}}).",
-    "invalid_canvas": "No se pudo leer o cambiar el lienzo ({{detail}})."
+    "invalid_canvas": "No se pudo leer o cambiar el lienzo ({{detail}}).",
+    "sign_in_denied": "Se canceló el inicio de sesión en GitHub.",
+    "sign_in_expired": "El código de inicio de sesión ha caducado. Vuelve a empezar."
   },
   "editor": {
     "edit": "Editar",
@@ -161,7 +164,25 @@
     "branchPlaceholder": "Rama…",
     "currentBranch": "actual",
     "switchingBranch": "Cambiando a {{branch}}…",
-    "switchingBranchDetail": "Antes se guardan los cambios pendientes en la rama actual."
+    "switchingBranchDetail": "Antes se guardan los cambios pendientes en la rama actual.",
+    "account": {
+      "signIn": "Iniciar sesión con GitHub",
+      "signedIn": "Sesión iniciada con GitHub",
+      "signOut": "Cerrar sesión",
+      "enterCode": "Abre GitHub e introduce este código para que Jade pueda acceder a tus notas:",
+      "copyCode": "Copiar código",
+      "openGitHub": "Abrir GitHub",
+      "waiting": "Esperando a GitHub…"
+    },
+    "repositories": {
+      "title": "Tus repositorios",
+      "loading": "Cargando repositorios…",
+      "filter": "Filtrar repositorios",
+      "none": "Jade aún no puede acceder a ningún repositorio. Elige en GitHub cuáles puede usar.",
+      "private": "Privado",
+      "manage": "Elegir repositorios en GitHub",
+      "reload": "Recargar"
+    }
   },
   "settings": {
     "title": "Ajustes",
@@ -171,7 +192,7 @@
     "themeLight": "Claro",
     "themeDark": "Oscuro",
     "autoSync": "Sincronizar cada (minutos, 0 = nunca)",
-    "token": "Token de GitHub",
+    "token": "O pega un token de GitHub",
     "tokenStored": "Hay un token guardado. Escribe otro para sustituirlo.",
     "removeToken": "Eliminar token",
     "remote": "Repositorio remoto",
@@ -183,7 +204,8 @@
     "spellcheck": "Corrector ortográfico",
     "vimMode": "Atajos de Vim",
     "save": "Guardar",
-    "livePreview": "Vista en vivo"
+    "livePreview": "Vista en vivo",
+    "github": "GitHub"
   },
   "filesAndLinks": {
     "title": "Archivos y enlaces",

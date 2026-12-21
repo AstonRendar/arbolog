@@ -1,14 +1,20 @@
+mod credential_document;
 mod git2_authentication;
 mod git2_version_control;
+mod github_client;
 mod hostname_device_info;
+mod in_memory_credential_repository;
 mod in_memory_credential_store;
-mod keyring_credential_store;
+mod keyring_credential_repository;
 mod system_certificates;
 mod system_clock;
 
+pub use credential_document::{decode_credential, encode_credential};
 pub use git2_version_control::Git2VersionControl;
+pub use github_client::{GitHubClient, GitHubEndpoints};
 pub use hostname_device_info::HostnameDeviceInfo;
+pub use in_memory_credential_repository::InMemoryCredentialRepository;
 pub use in_memory_credential_store::InMemoryCredentialStore;
-pub use keyring_credential_store::KeyringCredentialStore;
+pub use keyring_credential_repository::KeyringCredentialRepository;
 pub use system_certificates::SystemCertificates;
 pub use system_clock::SystemClock;

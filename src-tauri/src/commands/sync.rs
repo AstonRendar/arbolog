@@ -6,7 +6,8 @@ use super::{blocking, expose_vault_files, AppJade};
 use crate::errors::ErrorView;
 use crate::flush::{FlushCoordinator, FlushRequestView, FLUSH_REQUESTED, FLUSH_TIMEOUT};
 use crate::view_models::{
-    BranchListView, RepositoryStatusView, RevisionView, SyncReportView, VaultView,
+    AuthorizedRepositoriesView, BranchListView, CredentialKindView, RepositoryStatusView,
+    RevisionView, SignInProgressView, SignInView, SyncReportView, VaultView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -125,4 +126,35 @@ pub async fn sync_store_access_token(
 #[tauri::command]
 pub async fn sync_has_access_token(jade: State<'_, Arc<AppJade>>) -> Result<bool, ErrorView> {
     blocking(&jade, |jade| jade.has_access_token()).await
+}
+
+#[tauri::command]
+pub async fn sync_get_credential_kind(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<CredentialKindView, ErrorView> {
+    blocking(&jade, |jade| jade.credential_kind()).await
+}
+
+#[tauri::command]
+pub async fn sync_start_sign_in(jade: State<'_, Arc<AppJade>>) -> Result<SignInView, ErrorView> {
+    blocking(&jade, |jade| jade.start_sign_in()).await
+}
+
+#[tauri::command]
+pub async fn sync_poll_sign_in(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<SignInProgressView, ErrorView> {
+    blocking(&jade, |jade| jade.poll_sign_in()).await
+}
+
+#[tauri::command]
+pub async fn sync_sign_out(jade: State<'_, Arc<AppJade>>) -> Result<(), ErrorView> {
+    blocking(&jade, |jade| jade.sign_out()).await
+}
+
+#[tauri::command]
+pub async fn sync_list_authorized_repositories(
+    jade: State<'_, Arc<AppJade>>,
+) -> Result<AuthorizedRepositoriesView, ErrorView> {
+    blocking(&jade, |jade| jade.authorized_repositories()).await
 }

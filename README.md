@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/arbolog.svg" alt="Arbolog logo" width="160">
+</p>
+
 # Arbolog
 
 **Markdown notes that live in a Git repository.** · [Website](https://astonrendar.github.io/arbolog/) · [Documentation](https://astonrendar.github.io/arbolog-docs/)

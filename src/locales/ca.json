@@ -204,6 +204,13 @@
       "private": "Privat",
       "manage": "Tria repositoris a GitHub",
       "reload": "Torna a carregar"
+    },
+    "upload": "Puja els canvis",
+    "version": {
+      "name": "Posa nom a aquesta versió",
+      "question": "Què has fet?",
+      "placeholder": "Deixa-ho buit i Arbolog descriurà els canvis.",
+      "upload": "Puja"
     }
   },
   "settings": {
@@ -227,7 +234,11 @@
     "vimMode": "Dreceres de Vim",
     "save": "Desar",
     "livePreview": "Vista en viu",
-    "github": "GitHub"
+    "github": "GitHub",
+    "upload": "Pujar els canvis",
+    "uploadAutomatic": "Automàticament",
+    "uploadManual": "Quan premi el botó",
+    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent."
   },
   "filesAndLinks": {
     "title": "Fitxers i enllaços",

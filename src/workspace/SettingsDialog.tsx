@@ -42,6 +42,9 @@ export function SettingsDialog({
   const [minutes, setMinutes] = useState(
     String(preferences?.autoSyncMinutes ?? 5),
   );
+  const [syncMode, setSyncMode] = useState(
+    preferences?.syncMode ?? "automatic",
+  );
   const [token, setToken] = useState("");
   const hasToken = useAccount((state) => state.kind === "personal_token");
   const [remote, setRemote] = useState(status?.remote ?? "");
@@ -62,6 +65,7 @@ export function SettingsDialog({
         locale: locale === "" ? null : locale,
         theme,
         autoSyncMinutes: Number(minutes),
+        syncMode,
       });
       if (vaultOpen && display !== savedDisplay) {
         await usePropertiesDisplay.getState().change(display);
@@ -139,6 +143,19 @@ export function SettingsDialog({
             <option value="dark">{t("settings.themeDark")}</option>
           </select>
         </label>
+        <label>
+          {t("settings.upload")}
+          <select
+            value={syncMode}
+            onChange={(event) => setSyncMode(event.target.value)}
+          >
+            <option value="automatic">{t("settings.uploadAutomatic")}</option>
+            <option value="manual">{t("settings.uploadManual")}</option>
+          </select>
+        </label>
+        {syncMode === "manual" && (
+          <p className={styles.hint}>{t("settings.uploadManualHint")}</p>
+        )}
         <label>
           {t("settings.autoSync")}
           <input

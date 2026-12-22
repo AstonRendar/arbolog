@@ -249,6 +249,7 @@ describe("my vaults", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
+          syncMode: "automatic",
           knownVaults,
           recentCommands: [],
         };

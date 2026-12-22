@@ -255,6 +255,7 @@ describe("saving a vault to GitHub", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
+          syncMode: "automatic",
           knownVaults: ["/vaults/work"],
           recentCommands: [],
         };

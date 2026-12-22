@@ -1,5 +1,5 @@
 use crate::domain::value_object::{
-    AutoSyncMinutes, KnownVaults, Locale, RecentCommands, RelativeVaultPathError, Theme,
+    AutoSyncMinutes, KnownVaults, Locale, RecentCommands, RelativeVaultPathError, SyncMode, Theme,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -7,6 +7,7 @@ pub struct Preferences {
     locale: Option<Locale>,
     theme: Theme,
     auto_sync_minutes: AutoSyncMinutes,
+    sync_mode: SyncMode,
     known_vaults: KnownVaults,
     recent_commands: RecentCommands,
 }
@@ -16,6 +17,7 @@ impl Preferences {
         locale: Option<Locale>,
         theme: Theme,
         auto_sync_minutes: AutoSyncMinutes,
+        sync_mode: SyncMode,
         known_vaults: KnownVaults,
         recent_commands: RecentCommands,
     ) -> Self {
@@ -23,6 +25,7 @@ impl Preferences {
             locale,
             theme,
             auto_sync_minutes,
+            sync_mode,
             known_vaults,
             recent_commands,
         }
@@ -33,11 +36,13 @@ impl Preferences {
         locale: Option<Locale>,
         theme: Theme,
         auto_sync_minutes: AutoSyncMinutes,
+        sync_mode: SyncMode,
     ) -> Self {
         Self {
             locale,
             theme,
             auto_sync_minutes,
+            sync_mode,
             ..self.clone()
         }
     }
@@ -73,6 +78,10 @@ impl Preferences {
 
     pub fn auto_sync_minutes(&self) -> AutoSyncMinutes {
         self.auto_sync_minutes
+    }
+
+    pub fn sync_mode(&self) -> SyncMode {
+        self.sync_mode
     }
 
     pub fn known_vaults(&self) -> &KnownVaults {

@@ -4,7 +4,9 @@ use crate::domain::port::{
     Clock, Conflict, CredentialStore, CredentialStoreError, Credentials, DeviceInfo, MergeOutcome,
     PushOutcome, ResolvedConflict, VersionControl, VersionControlError,
 };
-use crate::domain::service::{ConflictResolution, ConflictResolutionPolicy, SyncRetryPolicy};
+use crate::domain::service::{
+    ChangeSummary, ConflictResolution, ConflictResolutionPolicy, SyncRetryPolicy,
+};
 use crate::domain::value_object::{
     BranchName, CommitId, CommitMessage, ConflictCopyName, InvalidWorkingDirectoryError,
     TrackedPath, WorkingDirectory,
@@ -12,9 +14,20 @@ use crate::domain::value_object::{
 
 pub struct SynchronizeVaultRequest {
     pub working_directory: String,
+    pub changes: LocalChanges,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LocalChanges {
+    /// Commit them with a message that tells what changed.
+    Describe,
+    /// Commit them with the words of the user; blank words count as `Describe`.
+    Name(String),
+    /// Do nothing while there are any: the user uploads them by hand.
+    LeavePending,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct SyncReport {
     pub committed: Option<CommitId>,
     pub changed_paths: Vec<TrackedPath>,
@@ -65,6 +78,18 @@ where
             conflict_policy: ConflictResolutionPolicy,
             retry_policy: SyncRetryPolicy::default(),
         }
+    }
+
+    fn commit(
+        &self,
+        dir: &WorkingDirectory,
+        message: Option<CommitMessage>,
+    ) -> Result<Option<CommitId>, VersionControlError> {
+        let message = match message {
+            Some(message) => message,
+            None => describe_changes(&self.version_control, &self.device, dir)?,
+        };
+        self.version_control.commit_all(dir, &message)
     }
 
     fn integrate_remote_changes(
@@ -137,12 +162,19 @@ where
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let dir = WorkingDirectory::parse(&request.working_directory)?;
-        let message = CommitMessage::sync_from(&self.device.device_name());
+        let committed = match request.changes {
+            LocalChanges::LeavePending => {
+                if !self.version_control.pending_changes(&dir)?.is_empty() {
+                    return Ok(SyncReport::default());
+                }
+                None
+            }
+            LocalChanges::Name(words) => self.commit(&dir, CommitMessage::new(&words).ok())?,
+            LocalChanges::Describe => self.commit(&dir, None)?,
+        };
         let mut report = SyncReport {
-            committed: self.version_control.commit_all(&dir, &message)?,
-            changed_paths: Vec::new(),
-            conflict_copies: Vec::new(),
-            pushed: false,
+            committed,
+            ..SyncReport::default()
         };
         let Some(remote) = self.version_control.remote(&dir)? else {
             return Ok(report);
@@ -168,6 +200,15 @@ where
             }
         }
     }
+}
+
+pub(super) fn describe_changes(
+    version_control: &impl VersionControl,
+    device: &impl DeviceInfo,
+    dir: &WorkingDirectory,
+) -> Result<CommitMessage, VersionControlError> {
+    let changes = version_control.pending_changes(dir)?;
+    Ok(ChangeSummary.describe(&changes, &device.device_name()))
 }
 
 fn record_conflict_copies(resolutions: &[ResolvedConflict], report: &mut SyncReport) {

@@ -20,6 +20,10 @@ impl CommitMessage {
         Self(format!("Sync from {}", device.as_str()))
     }
 
+    pub(crate) fn with_subject(self, subject: &str) -> Self {
+        Self(format!("{subject}\n\n{}", self.0))
+    }
+
     pub fn merge_remote_changes() -> Self {
         Self("Merge remote changes".to_string())
     }

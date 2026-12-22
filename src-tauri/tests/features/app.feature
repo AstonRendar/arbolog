@@ -40,6 +40,21 @@ Feature: Application flows across contexts
     Then the last sync on "phone" reported the conflict copy "welcome (conflict 2026-11-21 2245).md" of "welcome.md"
     And the repository on "phone" has nothing pending
 
+  Scenario: In manual mode changes wait until the user uploads them
+    Given a remote vault "journal" with "welcome.md" containing "hello"
+    And the app on "laptop" cloned the remote vault
+    And the app on "laptop" uploads changes by hand
+    And the app on "laptop" saves "welcome.md" with "half an idea"
+    When the app on "laptop" synchronizes on its own
+    Then the repository on "laptop" has 1 pending change
+
+  Scenario: In automatic mode changes are uploaded on their own
+    Given a remote vault "journal" with "welcome.md" containing "hello"
+    And the app on "laptop" cloned the remote vault
+    And the app on "laptop" saves "welcome.md" with "an idea"
+    When the app on "laptop" synchronizes on its own
+    Then the repository on "laptop" has nothing pending
+
   Scenario: Preferences are shown as the interface expects
     When the app on "laptop" sets the language "es", theme "dark" and sync every 10 minutes
     Then the preferences on "laptop" show language "es", theme "dark" and sync every 10 minutes

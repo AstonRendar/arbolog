@@ -30,6 +30,7 @@ describe("Workspace", () => {
       locale: "en",
       theme: "system",
       autoSyncMinutes: 5,
+      syncMode: "automatic",
       knownVaults: ["/vaults/work", "/vaults/gone"],
       recentCommands: [],
     };

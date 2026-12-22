@@ -1,12 +1,12 @@
 use arbolog_shared::application::use_case::UseCase;
 
 use super::list_branches::{refresh_remote_branches, ListBranchesError};
+use super::synchronize_vault::describe_changes;
 use crate::domain::port::{
     CredentialStore, CredentialStoreError, DeviceInfo, VersionControl, VersionControlError,
 };
 use crate::domain::value_object::{
-    BranchName, CommitMessage, InvalidBranchNameError, InvalidWorkingDirectoryError,
-    WorkingDirectory,
+    BranchName, InvalidBranchNameError, InvalidWorkingDirectoryError, WorkingDirectory,
 };
 
 pub struct SwitchBranchRequest {
@@ -63,7 +63,7 @@ impl<V: VersionControl, C: CredentialStore, D: DeviceInfo> UseCase for SwitchBra
         if self.version_control.current_branch(&dir)? == branch {
             return Ok(());
         }
-        let message = CommitMessage::sync_from(&self.device.device_name());
+        let message = describe_changes(&self.version_control, &self.device, &dir)?;
         self.version_control.commit_all(&dir, &message)?;
         refresh_remote_branches(&self.version_control, &self.credentials, &dir)?;
         Ok(self.version_control.switch_branch(&dir, &branch)?)

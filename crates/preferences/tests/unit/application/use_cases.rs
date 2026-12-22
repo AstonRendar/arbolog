@@ -119,11 +119,30 @@ fn reports_storage_failures() {
     );
 }
 
+#[test]
+fn rejects_an_unknown_sync_mode() {
+    // Arrange
+    let mut repository = MockPreferencesRepository::new();
+    repository.expect_save().never();
+    let mut request = update_request(None, "dark");
+    request.sync_mode = "sometimes".to_string();
+
+    // Act
+    let result = UpdatePreferences::new(repository).execute(request);
+
+    // Assert
+    assert_eq!(
+        result,
+        Err(PreferencesError::InvalidSyncMode("sometimes".to_string()))
+    );
+}
+
 fn update_request(locale: Option<&str>, theme: &str) -> UpdatePreferencesRequest {
     UpdatePreferencesRequest {
         locale: locale.map(str::to_string),
         theme: theme.to_string(),
         auto_sync_minutes: 10,
+        sync_mode: "automatic".to_string(),
     }
 }
 

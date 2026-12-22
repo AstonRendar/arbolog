@@ -204,6 +204,13 @@
       "private": "Privado",
       "manage": "Elegir repositorios en GitHub",
       "reload": "Recargar"
+    },
+    "upload": "Subir cambios",
+    "version": {
+      "name": "Poner nombre a esta versión",
+      "question": "¿Qué has hecho?",
+      "placeholder": "Déjalo vacío y Arbolog describirá los cambios.",
+      "upload": "Subir"
     }
   },
   "settings": {
@@ -227,7 +234,11 @@
     "vimMode": "Atajos de Vim",
     "save": "Guardar",
     "livePreview": "Vista en vivo",
-    "github": "GitHub"
+    "github": "GitHub",
+    "upload": "Subir los cambios",
+    "uploadAutomatic": "Automáticamente",
+    "uploadManual": "Cuando pulse el botón",
+    "uploadManualHint": "Los cambios de tus otros dispositivos siguen llegando solos mientras no tengas nada pendiente."
   },
   "filesAndLinks": {
     "title": "Archivos y enlaces",

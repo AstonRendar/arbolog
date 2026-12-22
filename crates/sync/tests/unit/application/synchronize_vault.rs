@@ -2,12 +2,13 @@ use std::collections::BTreeSet;
 
 use arbolog_shared::application::use_case::UseCase;
 use arbolog_sync::application::synchronize_vault::{
-    ConflictCopy, SyncReport, SynchronizeVault, SynchronizeVaultError, SynchronizeVaultRequest,
+    ConflictCopy, LocalChanges, SyncReport, SynchronizeVault, SynchronizeVaultError,
+    SynchronizeVaultRequest,
 };
 use arbolog_sync::domain::port::{
     Conflict, Credentials, MergeOutcome, PushOutcome, ResolvedConflict, VersionControlError,
 };
-use arbolog_sync::domain::service::{ConflictResolution, FileChange};
+use arbolog_sync::domain::service::{ChangeKind, ConflictResolution, FileChange, PendingChange};
 use arbolog_sync::domain::value_object::{DeviceName, TrackedPath};
 use mockall::predicate::eq;
 use mockall::Sequence;
@@ -42,6 +43,74 @@ fn only_commits_when_the_vault_has_no_remote() {
             pushed: false,
         }
     );
+}
+
+#[test]
+fn commits_with_the_words_of_the_user() {
+    // Arrange
+    let mut ports = ports();
+    expect_a_commit_named(&mut ports.version_control, "Close the budget");
+    given_no_remote(&mut ports.version_control);
+
+    // Act
+    let report = synchronize_with(ports, LocalChanges::Name(" Close the budget ".to_string()));
+
+    // Assert
+    assert_eq!(
+        report.expect("sync succeeds").committed,
+        Some(SyncMother::commit_id())
+    );
+}
+
+#[test]
+fn describes_the_changes_when_the_words_are_blank() {
+    // Arrange
+    let mut ports = ports();
+    expect_a_sync_commit_from_laptop(&mut ports.version_control);
+    given_no_remote(&mut ports.version_control);
+
+    // Act
+    let report = synchronize_with(ports, LocalChanges::Name("  ".to_string()));
+
+    // Assert
+    assert!(report.is_ok());
+}
+
+#[test]
+fn leaves_everything_alone_while_changes_wait_for_the_user() {
+    // Arrange
+    let mut ports = ports();
+    given_a_pending_change(&mut ports.version_control);
+    ports.version_control.expect_commit_all().never();
+    ports.version_control.expect_fetch().never();
+
+    // Act
+    let report = synchronize_with(ports, LocalChanges::LeavePending);
+
+    // Assert
+    assert_eq!(report, Ok(SyncReport::default()));
+}
+
+#[test]
+fn brings_remote_changes_when_nothing_waits_for_the_user() {
+    // Arrange
+    let mut ports = ports();
+    ports
+        .version_control
+        .expect_pending_changes()
+        .returning(|_| Ok(vec![]));
+    ports.version_control.expect_commit_all().never();
+    given_a_remote_on_main(&mut ports.version_control);
+    given_no_stored_token(&mut ports.credentials);
+    given_fetch_succeeds(&mut ports.version_control);
+    given_merge_outcomes(&mut ports.version_control, vec![MergeOutcome::UpToDate]);
+    given_push_outcomes(&mut ports.version_control, vec![PushOutcome::Pushed]);
+
+    // Act
+    let report = synchronize_with(ports, LocalChanges::LeavePending);
+
+    // Assert
+    assert!(report.expect("sync succeeds").pushed);
 }
 
 #[test]
@@ -312,6 +381,7 @@ fn rejects_a_relative_working_directory() {
     // Act
     let result = use_case.execute(SynchronizeVaultRequest {
         working_directory: "relative/vault".to_string(),
+        changes: LocalChanges::Describe,
     });
 
     // Assert
@@ -335,6 +405,13 @@ fn ports() -> Ports {
 }
 
 fn synchronize(ports: Ports) -> Result<SyncReport, SynchronizeVaultError> {
+    synchronize_with(ports, LocalChanges::Describe)
+}
+
+fn synchronize_with(
+    ports: Ports,
+    changes: LocalChanges,
+) -> Result<SyncReport, SynchronizeVaultError> {
     SynchronizeVault::new(
         ports.version_control,
         ports.credentials,
@@ -346,6 +423,7 @@ fn synchronize(ports: Ports) -> Result<SyncReport, SynchronizeVaultError> {
             .as_path()
             .display()
             .to_string(),
+        changes,
     })
 }
 
@@ -358,16 +436,33 @@ fn conflict(path: &str, local: FileChange, remote: FileChange) -> Conflict {
 }
 
 fn expect_a_sync_commit_from_laptop(version_control: &mut MockVersionControl) {
+    expect_a_commit_named(version_control, "Update ideas\n\nSync from laptop");
+}
+
+fn expect_a_commit_named(version_control: &mut MockVersionControl, expected: &'static str) {
+    given_a_pending_change(version_control);
     version_control
         .expect_commit_all()
-        .withf(|dir, message| {
-            *dir == SyncMother::working_directory() && message.as_str() == "Sync from laptop"
+        .withf(move |dir, message| {
+            *dir == SyncMother::working_directory() && message.as_str() == expected
         })
         .times(1)
         .returning(|_, _| Ok(Some(SyncMother::commit_id())));
 }
 
+fn given_a_pending_change(version_control: &mut MockVersionControl) {
+    version_control.expect_pending_changes().returning(|_| {
+        Ok(vec![PendingChange {
+            path: TrackedPathMother::of("ideas.md"),
+            kind: ChangeKind::Modified,
+        }])
+    });
+}
+
 fn given_nothing_to_commit(version_control: &mut MockVersionControl) {
+    version_control
+        .expect_pending_changes()
+        .returning(|_| Ok(vec![]));
     version_control
         .expect_commit_all()
         .returning(|_, _| Ok(None));

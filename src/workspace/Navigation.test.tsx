@@ -40,6 +40,7 @@ describe("navigation, history, sync and settings", () => {
       locale: "en",
       theme: "system",
       autoSyncMinutes: 5,
+      syncMode: "automatic",
       knownVaults: ["/vaults/work"],
       recentCommands: [],
     };
@@ -736,6 +737,7 @@ describe("navigation, history, sync and settings", () => {
         locale: "es",
         theme: "dark",
         autoSyncMinutes: 15,
+        syncMode: "automatic",
       }),
     );
     await waitFor(() =>
@@ -743,6 +745,87 @@ describe("navigation, history, sync and settings", () => {
     );
     expect(called("notes_set_properties_display")).toEqual([
       { mode: "source" },
+    ]);
+  });
+
+  it("asks what has been done before uploading by hand", async () => {
+    // Arrange
+    preferences = { ...preferences, syncMode: "manual" };
+    await openVault();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Upload changes" }),
+    );
+
+    // Act
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "What have you done?" }),
+      "Close the budget{Enter}",
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_synchronize")).toEqual([
+        { message: "Close the budget" },
+      ]),
+    );
+  });
+
+  it("does not ask by hand when there is nothing to upload", async () => {
+    // Arrange
+    preferences = { ...preferences, syncMode: "manual" };
+    status = { ...status, pendingChanges: 0 };
+    await openVault();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Sync now" }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_synchronize")).toEqual([{ message: null }]),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("names a version while uploading is automatic", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Name this version" }),
+    );
+
+    // Act
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "What have you done?" }),
+      "First draft{Enter}",
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_synchronize")).toEqual([{ message: "First draft" }]),
+    );
+  });
+
+  it("changes to uploading by hand in the settings", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+
+    // Act
+    await userEvent.selectOptions(
+      within(dialog).getByLabelText("Upload changes"),
+      "manual",
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Upload changes" }),
+    ).toBeInTheDocument();
+    expect(called("preferences_update")).toMatchObject([
+      { syncMode: "manual" },
     ]);
   });
 
@@ -822,6 +905,7 @@ describe("navigation, history, sync and settings", () => {
           locale: args.locale as string | null,
           theme: args.theme as string,
           autoSyncMinutes: args.autoSyncMinutes as number,
+          syncMode: args.syncMode as string,
         };
         return preferences;
       case "preferences_remember_command":

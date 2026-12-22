@@ -30,7 +30,7 @@ fn a_remote_vault(world: &mut AppWorld, name: String, note: String, content: Str
     app.init_repository().expect("seed is a repository");
     app.connect_remote(&url).expect("seed is connected");
     app.save_note(&note, &content).expect("note is saved");
-    app.synchronize().expect("seed is pushed");
+    app.synchronize(None).expect("seed is pushed");
 }
 
 #[given(expr = "the app on {string} cloned the remote vault")]
@@ -72,7 +72,7 @@ fn the_app_saves_a_note(world: &mut AppWorld, device: String, path: String, cont
 #[given(expr = "the app on {string} synchronizes")]
 #[when(expr = "the app on {string} synchronizes")]
 fn the_app_synchronizes(world: &mut AppWorld, device: String) {
-    let report = world.app(&device).synchronize().expect("sync succeeds");
+    let report = world.app(&device).synchronize(None).expect("sync succeeds");
     world.reports.insert(device, report);
 }
 
@@ -88,8 +88,34 @@ fn the_app_sets_preferences(
 ) {
     world
         .app(&device)
-        .update_preferences(Some(locale), &theme, minutes)
+        .update_preferences(Some(locale), &theme, minutes, "automatic")
         .expect("preferences are updated");
+}
+
+#[given(expr = "the app on {string} uploads changes by hand")]
+fn the_app_uploads_by_hand(world: &mut AppWorld, device: String) {
+    world
+        .app(&device)
+        .update_preferences(None, "system", 5, "manual")
+        .expect("preferences are updated");
+}
+
+#[when(expr = "the app on {string} synchronizes on its own")]
+fn the_app_synchronizes_on_its_own(world: &mut AppWorld, device: String) {
+    let report = world
+        .app(&device)
+        .synchronize_unattended()
+        .expect("sync succeeds");
+    world.reports.insert(device, report);
+}
+
+#[then(expr = "the repository on {string} has {int} pending change(s)")]
+fn the_repository_has_pending(world: &mut AppWorld, device: String, changes: usize) {
+    let status = world
+        .app(&device)
+        .repository_status()
+        .expect("status loads");
+    assert_eq!(status.pending_changes, changes);
 }
 
 #[when(expr = "the app on {string} stores the token {string}")]

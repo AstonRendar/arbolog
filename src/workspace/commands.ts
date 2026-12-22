@@ -8,7 +8,6 @@ import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { usePublication } from "../sync/store/publicationStore";
-import { useSync } from "../sync/store/syncStore";
 import { moveToNewWindow } from "./popout";
 
 export type Command = {
@@ -25,6 +24,8 @@ export type ShellActions = {
   openSearch: () => void;
   openSettings: () => void;
   chooseBranch: () => void;
+  sync: () => void;
+  nameVersion: () => void;
   mergeNote: () => void;
   openGraph: () => void;
   openFileRecovery: () => void;
@@ -150,7 +151,12 @@ export function shellCommands(
       id: "arbolog:sync",
       label: "commands.sync",
       hotkey: "Mod+S",
-      run: () => void reportingErrors(() => useSync.getState().synchronize()),
+      run: actions.sync,
+    },
+    {
+      id: "arbolog:name-version",
+      label: "sync.version.name",
+      run: actions.nameVersion,
     },
     {
       id: "arbolog:choose-branch",

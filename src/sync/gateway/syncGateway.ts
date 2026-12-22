@@ -16,7 +16,8 @@ import { call } from "../../shared/gateway/call";
 export const syncGateway = {
   cloneRepository: (url: string, parent: string) =>
     call<VaultView>("sync_clone_repository", { url, parent }),
-  synchronize: () => call<SyncReportView>("sync_synchronize"),
+  synchronize: (message: string | null) =>
+    call<SyncReportView>("sync_synchronize", { message }),
   getStatus: () => call<RepositoryStatusView>("sync_get_status"),
   listBranches: () => call<BranchListView>("sync_list_branches"),
   switchBranch: (branch: string) =>

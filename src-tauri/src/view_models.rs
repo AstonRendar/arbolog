@@ -222,6 +222,7 @@ pub struct PreferencesView {
     pub locale: Option<String>,
     pub theme: String,
     pub auto_sync_minutes: u32,
+    pub sync_mode: String,
     pub known_vaults: Vec<String>,
     pub recent_commands: Vec<String>,
 }
@@ -392,6 +393,7 @@ impl From<Preferences> for PreferencesView {
                 .map(|locale| locale.as_str().to_string()),
             theme: preferences.theme().as_str().to_string(),
             auto_sync_minutes: preferences.auto_sync_minutes().value(),
+            sync_mode: preferences.sync_mode().as_str().to_string(),
             known_vaults: preferences.known_vaults().paths().to_vec(),
             recent_commands: preferences.recent_commands().ids().to_vec(),
         }

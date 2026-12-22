@@ -19,6 +19,7 @@ describe("followArbologLink", () => {
             locale: null,
             theme: "system",
             autoSyncMinutes: 5,
+            syncMode: "automatic",
             knownVaults: ["/vaults/home", "/vaults/work"],
             recentCommands: [],
           };

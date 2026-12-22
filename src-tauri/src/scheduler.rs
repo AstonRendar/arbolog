@@ -16,7 +16,12 @@ pub fn spawn(app: AppHandle, arbolog: Arc<AppArbolog>, flush: Arc<FlushCoordinat
         loop {
             thread::sleep(TICK);
             if is_due(&arbolog, last_sync) {
-                let _ = synchronize_and_notify(&app, &arbolog, &flush);
+                let _ = synchronize_and_notify(
+                    &app,
+                    &arbolog,
+                    &flush,
+                    AppArbolog::synchronize_unattended,
+                );
                 last_sync = Instant::now();
             }
         }

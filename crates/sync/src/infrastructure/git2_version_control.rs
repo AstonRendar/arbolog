@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use git2::build::{CheckoutBuilder, RepoBuilder};
 use git2::{
     BranchType, Commit, ErrorCode, FetchOptions, Index, IndexAddOption, ObjectType, Odb, Oid,
-    PushOptions, Repository, RepositoryInitOptions, Signature, Sort, StatusOptions, Tree,
+    PushOptions, Repository, RepositoryInitOptions, Signature, Sort, StatusEntry, StatusOptions,
+    Tree,
 };
 
 use super::git2_authentication::{network_or_backend, Git2Authentication};
@@ -15,7 +16,7 @@ use crate::domain::port::{
     Conflict, Credentials, FolderContents, MergeOutcome, PushOutcome, RepositoryStatus,
     ResolvedConflict, Revision, VersionControl, VersionControlError,
 };
-use crate::domain::service::{ConflictResolution, FileChange};
+use crate::domain::service::{ChangeKind, ConflictResolution, FileChange, PendingChange};
 use crate::domain::value_object::{
     BranchName, CommitId, CommitMessage, RemoteUrl, TrackedPath, WorkingDirectory,
 };
@@ -115,6 +116,26 @@ impl VersionControl for Git2VersionControl {
             repository.remote(ORIGIN, url.as_str()).map(|_| ())
         }
         .map_err(backend)
+    }
+
+    fn pending_changes(
+        &self,
+        dir: &WorkingDirectory,
+    ) -> Result<Vec<PendingChange>, VersionControlError> {
+        let repository = open(dir)?;
+        let mut options = StatusOptions::new();
+        options
+            .include_untracked(true)
+            .recurse_untracked_dirs(true)
+            .include_ignored(false)
+            .renames_index_to_workdir(true)
+            .renames_from_rewrites(false);
+        let statuses = repository.statuses(Some(&mut options)).map_err(backend)?;
+        let changes = statuses
+            .iter()
+            .map(|entry| pending_change(&entry))
+            .collect();
+        changes
     }
 
     fn commit_all(
@@ -500,6 +521,27 @@ fn repository_in_memory(dir: &WorkingDirectory) -> Result<Repository, VersionCon
         .set_workdir(dir.as_path(), false)
         .map_err(backend)?;
     Ok(repository)
+}
+
+fn pending_change(entry: &StatusEntry<'_>) -> Result<PendingChange, VersionControlError> {
+    let status = entry.status();
+    let kind = if status.is_wt_renamed() || status.is_index_renamed() {
+        ChangeKind::Renamed
+    } else if status.is_wt_deleted() || status.is_index_deleted() {
+        ChangeKind::Deleted
+    } else if status.is_wt_new() || status.is_index_new() {
+        ChangeKind::Added
+    } else {
+        ChangeKind::Modified
+    };
+    let moved_to = entry
+        .index_to_workdir()
+        .and_then(|delta| delta.new_file().path_bytes().map(<[u8]>::to_vec));
+    let path = moved_to.unwrap_or_else(|| entry.path_bytes().to_vec());
+    Ok(PendingChange {
+        path: tracked_bytes(&path)?,
+        kind,
+    })
 }
 
 fn is_oversized(path: &Path) -> bool {

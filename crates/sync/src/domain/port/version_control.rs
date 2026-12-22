@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use crate::domain::port::Credentials;
-use crate::domain::service::{ConflictResolution, FileChange};
+use crate::domain::service::{ConflictResolution, FileChange, PendingChange};
 use crate::domain::value_object::{
     BranchName, CommitId, CommitMessage, RemoteUrl, TrackedPath, WorkingDirectory,
 };
@@ -27,6 +27,11 @@ pub trait VersionControl {
         dir: &WorkingDirectory,
         url: &RemoteUrl,
     ) -> Result<(), VersionControlError>;
+    /// The local changes the next commit would hold.
+    fn pending_changes(
+        &self,
+        dir: &WorkingDirectory,
+    ) -> Result<Vec<PendingChange>, VersionControlError>;
     fn commit_all(
         &self,
         dir: &WorkingDirectory,

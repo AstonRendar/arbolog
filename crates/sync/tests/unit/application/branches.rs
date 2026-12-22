@@ -266,6 +266,9 @@ fn given_the_current_branch(version_control: &mut MockVersionControl, name: &'st
 
 fn expect_pending_changes_committed(version_control: &mut MockVersionControl) {
     version_control
+        .expect_pending_changes()
+        .returning(|_| Ok(vec![]));
+    version_control
         .expect_commit_all()
         .times(1)
         .returning(|_, _| Ok(None));

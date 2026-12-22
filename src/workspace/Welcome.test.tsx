@@ -465,6 +465,7 @@ describe("welcome screen on each platform", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
+          syncMode: "automatic",
           knownVaults,
         };
       case "notes_list_vaults":
@@ -480,6 +481,7 @@ describe("welcome screen on each platform", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
+          syncMode: "automatic",
           knownVaults,
         };
       case "plugin:dialog|open":
@@ -524,6 +526,7 @@ describe("welcome screen on each platform", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
+          syncMode: "automatic",
           knownVaults: [],
         };
       case "sync_get_status":

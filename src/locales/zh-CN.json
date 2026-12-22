@@ -204,6 +204,13 @@
       "private": "私有",
       "manage": "在 GitHub 上选择仓库",
       "reload": "重新加载"
+    },
+    "upload": "上传更改",
+    "version": {
+      "name": "为此版本命名",
+      "question": "你做了什么？",
+      "placeholder": "留空则由 Arbolog 描述更改。",
+      "upload": "上传"
     }
   },
   "settings": {
@@ -227,7 +234,11 @@
     "vimMode": "Vim 键位",
     "save": "保存",
     "livePreview": "实时预览",
-    "github": "GitHub"
+    "github": "GitHub",
+    "upload": "上传更改",
+    "uploadAutomatic": "自动",
+    "uploadManual": "当我按下按钮时",
+    "uploadManualHint": "没有待上传的更改时，其他设备的更改仍会自动同步。"
   },
   "filesAndLinks": {
     "title": "文件与链接",

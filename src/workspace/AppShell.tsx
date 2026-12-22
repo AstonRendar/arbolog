@@ -25,6 +25,9 @@ import { usePublication } from "../sync/store/publicationStore";
 import { useSync } from "../sync/store/syncStore";
 import { PublishDialog } from "../sync/ui/PublishDialog";
 import { SyncStatus } from "../sync/ui/SyncStatus";
+import { VersionDialog } from "../sync/ui/VersionDialog";
+import { usePreferences } from "../preferences/store/preferencesStore";
+import { flushEditors } from "../notes/store/editorStore";
 import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
@@ -52,6 +55,7 @@ type Overlay =
   | {
       kind:
         | "switcher"
+        | "version"
         | "palette"
         | "settings"
         | "branches"
@@ -175,7 +179,25 @@ export function AppShell() {
   const canPrint = usePlatform(
     (state) => state.capabilities?.canPrint ?? false,
   );
+  const manual = usePreferences(
+    (state) => state.preferences?.syncMode === "manual",
+  );
+  const nameVersion = () => setOverlay({ kind: "version" });
+  const sync = () =>
+    void reportingErrors(async () => {
+      if (manual) {
+        await flushEditors();
+        await useSync.getState().refresh();
+        if ((useSync.getState().status?.pendingChanges ?? 0) > 0) {
+          nameVersion();
+          return;
+        }
+      }
+      await useSync.getState().synchronize();
+    });
   const actions: ShellActions = {
+    sync,
+    nameVersion,
     openSwitcher: () => setOverlay({ kind: "switcher" }),
     openPalette: () => setOverlay({ kind: "palette" }),
     openHotkeys: () => setOverlay({ kind: "hotkeys" }),
@@ -322,7 +344,12 @@ export function AppShell() {
           </button>
         </header>
         {searching ? <SearchPanel /> : <VaultTree />}
-        <SyncStatus onChooseBranch={() => setOverlay({ kind: "branches" })} />
+        <SyncStatus
+          manual={manual}
+          onChooseBranch={() => setOverlay({ kind: "branches" })}
+          onSync={sync}
+          onNameVersion={nameVersion}
+        />
       </aside>
       <main className={styles.main}>
         <div className={styles.mobileBar}>
@@ -357,6 +384,7 @@ export function AppShell() {
           onClose={() => usePublication.getState().hide()}
         />
       )}
+      {overlay?.kind === "version" && <VersionDialog onClose={closeOverlay} />}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
       {overlay?.kind === "vaults" && <MyVaultsDialog onClose={closeOverlay} />}
       {overlay?.kind === "merge" && selectedNote !== null && (

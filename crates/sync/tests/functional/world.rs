@@ -8,7 +8,7 @@ use arbolog_sync::application::get_repository_status::RepositoryState;
 use arbolog_sync::application::init_repository::InitRepositoryError;
 use arbolog_sync::application::publish_vault::PublishVaultError;
 use arbolog_sync::application::synchronize_vault::{
-    SyncReport, SynchronizeVault, SynchronizeVaultRequest,
+    LocalChanges, SyncReport, SynchronizeVault, SynchronizeVaultRequest,
 };
 use arbolog_sync::domain::port::{FolderContents, Revision};
 use arbolog_sync::infrastructure::{
@@ -95,6 +95,10 @@ impl SyncWorld {
     }
 
     pub fn synchronize(&mut self, device: &str) -> SyncReport {
+        self.synchronize_with(device, LocalChanges::Describe)
+    }
+
+    pub fn synchronize_with(&mut self, device: &str, changes: LocalChanges) -> SyncReport {
         let use_case = SynchronizeVault::new(
             Git2VersionControl,
             InMemoryCredentialStore::default(),
@@ -104,6 +108,7 @@ impl SyncWorld {
         let report = use_case
             .execute(SynchronizeVaultRequest {
                 working_directory: self.device_working_directory(device),
+                changes,
             })
             .expect("sync succeeds");
         if report.pushed {

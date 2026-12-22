@@ -20,6 +20,7 @@ pub fn synchronize_and_notify(
     app: &AppHandle,
     arbolog: &AppArbolog,
     flush: &FlushCoordinator,
+    synchronize: impl FnOnce(&AppArbolog) -> Result<SyncReportView, ErrorView>,
 ) -> Result<SyncReportView, ErrorView> {
     flush.request(
         |id| {
@@ -29,7 +30,7 @@ pub fn synchronize_and_notify(
         FLUSH_TIMEOUT,
     );
     let _ = app.emit(SYNC_STARTED, ());
-    let result = arbolog.synchronize();
+    let result = synchronize(arbolog);
     let _ = match &result {
         Ok(report) => app.emit(SYNC_FINISHED, report),
         Err(error) => app.emit(SYNC_FAILED, error),
@@ -42,10 +43,13 @@ pub async fn sync_synchronize(
     app: AppHandle,
     arbolog: State<'_, Arc<AppArbolog>>,
     flush: State<'_, Arc<FlushCoordinator>>,
+    message: Option<String>,
 ) -> Result<SyncReportView, ErrorView> {
     let flush = Arc::clone(&flush);
     blocking(&arbolog, move |arbolog| {
-        synchronize_and_notify(&app, arbolog, &flush)
+        synchronize_and_notify(&app, arbolog, &flush, |arbolog| {
+            arbolog.synchronize(message)
+        })
     })
     .await
 }

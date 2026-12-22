@@ -34,6 +34,20 @@ Feature: Preferences
     And the preferences are read
     Then the recent commands are "app:open-settings, switcher:open"
 
+  Scenario: Uploading by hand is remembered across restarts
+    Given the app has never been started
+    When changes are set to be uploaded by hand
+    And the app restarts
+    And the preferences are read
+    Then changes are uploaded in "manual" mode
+
+  Scenario: Preferences of earlier versions are kept
+    Given preferences saved by Arbolog 0.8.0
+    When the preferences are read
+    Then the theme is "dark"
+    And the known vaults are "/vaults/work"
+    And changes are uploaded in "automatic" mode
+
   Scenario: An unreadable preferences file is reported
     Given the preferences file is corrupt
     When the preferences are read

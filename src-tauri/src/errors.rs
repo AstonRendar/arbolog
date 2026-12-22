@@ -212,7 +212,9 @@ impl From<PublishVaultError> for ErrorView {
 impl From<PreferencesError> for ErrorView {
     fn from(error: PreferencesError) -> Self {
         match error {
-            PreferencesError::InvalidLocale(value) | PreferencesError::InvalidTheme(value) => {
+            PreferencesError::InvalidLocale(value)
+            | PreferencesError::InvalidTheme(value)
+            | PreferencesError::InvalidSyncMode(value) => {
                 Self::with(ErrorCode::InvalidPreference, "value", value)
             }
             PreferencesError::InvalidAutoSync(minutes) => {

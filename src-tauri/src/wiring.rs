@@ -98,6 +98,7 @@ use arbolog_preferences::application::remember_vault::{RememberVault, RememberVa
 use arbolog_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
 };
+use arbolog_preferences::domain::value_object::SyncMode;
 use arbolog_preferences::infrastructure::JsonFilePreferencesRepository;
 use arbolog_shared::application::use_case::UseCase;
 use arbolog_sync::application::check_access_token::CheckAccessToken;
@@ -124,7 +125,9 @@ use arbolog_sync::application::renewing_credential_store::RenewingCredentialStor
 use arbolog_sync::application::start_sign_in::StartSignIn;
 use arbolog_sync::application::store_access_token::{StoreAccessToken, StoreAccessTokenRequest};
 use arbolog_sync::application::switch_branch::{SwitchBranch, SwitchBranchRequest};
-use arbolog_sync::application::synchronize_vault::{SynchronizeVault, SynchronizeVaultRequest};
+use arbolog_sync::application::synchronize_vault::{
+    LocalChanges, SynchronizeVault, SynchronizeVaultRequest,
+};
 use arbolog_sync::domain::port::{
     AuthorizationServer, Clock, CredentialRepository, DeviceInfo, RepositoryCatalog, RepositoryHost,
 };
@@ -994,7 +997,21 @@ where
         Ok(state.into())
     }
 
-    pub fn synchronize(&self) -> Result<SyncReportView, ErrorView> {
+    /// Saves and exchanges every change; `message` names the version, or it is described.
+    pub fn synchronize(&self, message: Option<String>) -> Result<SyncReportView, ErrorView> {
+        self.synchronize_with(message.map_or(LocalChanges::Describe, LocalChanges::Name))
+    }
+
+    /// The sync that runs on its own: in manual mode, local changes wait for the user.
+    pub fn synchronize_unattended(&self) -> Result<SyncReportView, ErrorView> {
+        let preferences = GetPreferences::new(&self.preferences).execute(())?;
+        self.synchronize_with(match preferences.sync_mode() {
+            SyncMode::Automatic => LocalChanges::Describe,
+            SyncMode::Manual => LocalChanges::LeavePending,
+        })
+    }
+
+    fn synchronize_with(&self, changes: LocalChanges) -> Result<SyncReportView, ErrorView> {
         let _exclusive = self.exclusive()?;
         let report = SynchronizeVault::new(
             Git2VersionControl,
@@ -1004,6 +1021,7 @@ where
         )
         .execute(SynchronizeVaultRequest {
             working_directory: self.vault()?,
+            changes,
         })?;
         Ok(report.into())
     }
@@ -1175,12 +1193,14 @@ where
         locale: Option<String>,
         theme: &str,
         auto_sync_minutes: u32,
+        sync_mode: &str,
     ) -> Result<PreferencesView, ErrorView> {
         let preferences =
             UpdatePreferences::new(&self.preferences).execute(UpdatePreferencesRequest {
                 locale,
                 theme: theme.to_string(),
                 auto_sync_minutes,
+                sync_mode: sync_mode.to_string(),
             })?;
         Ok(preferences.into())
     }

@@ -5,6 +5,7 @@ export type PreferencesUpdate = {
   locale: string | null;
   theme: string;
   autoSyncMinutes: number;
+  syncMode: string;
 };
 
 export const preferencesGateway = {

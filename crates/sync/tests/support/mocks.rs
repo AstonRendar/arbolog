@@ -7,6 +7,7 @@ use arbolog_sync::domain::port::{
     PushOutcome, RepositoryCatalog, RepositoryHost, RepositoryStatus, ResolvedConflict, Revision,
     VersionControl, VersionControlError,
 };
+use arbolog_sync::domain::service::PendingChange;
 use arbolog_sync::domain::value_object::{
     AccessToken, BranchName, CommitId, CommitMessage, DeviceAuthorization, DeviceName,
     HostedRepository, RefreshToken, RemoteUrl, RepositoryName, Timestamp, TrackedPath, UnixTime,
@@ -25,6 +26,7 @@ mock! {
         fn current_branch(&self, dir: &WorkingDirectory) -> Result<BranchName, VersionControlError>;
         fn remote(&self, dir: &WorkingDirectory) -> Result<Option<RemoteUrl>, VersionControlError>;
         fn set_remote(&self, dir: &WorkingDirectory, url: &RemoteUrl) -> Result<(), VersionControlError>;
+        fn pending_changes(&self, dir: &WorkingDirectory) -> Result<Vec<PendingChange>, VersionControlError>;
         fn commit_all(&self, dir: &WorkingDirectory, message: &CommitMessage) -> Result<Option<CommitId>, VersionControlError>;
         fn fetch(&self, dir: &WorkingDirectory, url: &RemoteUrl, branch: &BranchName, credentials: &Credentials) -> Result<(), VersionControlError>;
         fn fetch_branches(&self, dir: &WorkingDirectory, url: &RemoteUrl, credentials: &Credentials) -> Result<(), VersionControlError>;

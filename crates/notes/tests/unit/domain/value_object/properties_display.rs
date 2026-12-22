@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::PropertiesDisplay;
+use arbolog_notes::domain::value_object::PropertiesDisplay;
 
 #[test]
 fn reads_obsidian_setting_names() {

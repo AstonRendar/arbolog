@@ -35,7 +35,7 @@ pub enum InvalidWorkspacesError {
 }
 
 /// Obsidian's `.obsidian/workspaces.json`: named layouts of the main area. The side panels
-/// and every key Jade does not manage are kept as they are.
+/// and every key Arbolog does not manage are kept as they are.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Workspaces {
     document: Vec<(String, Data)>,

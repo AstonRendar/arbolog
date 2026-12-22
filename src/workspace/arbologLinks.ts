@@ -1,19 +1,19 @@
-/** What a `jade://` link asks for, like Obsidian's `obsidian://` URIs. */
-export type JadeLink =
+/** What an `arbolog://` link asks for, like Obsidian's `obsidian://` URIs. */
+export type ArbologLink =
   | { action: "open"; vault: VaultRef; file: string | null }
   | { action: "search"; vault: VaultRef; query: string };
 
 /** A vault by its folder name or by its absolute path. */
 export type VaultRef = { name: string } | { path: string } | null;
 
-export function parseJadeLink(url: string): JadeLink | null {
+export function parseArbologLink(url: string): ArbologLink | null {
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
     return null;
   }
-  if (parsed.protocol !== "jade:") {
+  if (parsed.protocol !== "arbolog:") {
     return null;
   }
   const action = parsed.hostname || parsed.pathname.replace(/^\/+/, "");

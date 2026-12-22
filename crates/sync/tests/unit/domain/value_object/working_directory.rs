@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::WorkingDirectory;
+use arbolog_sync::domain::value_object::WorkingDirectory;
 
 #[test]
 fn accepts_absolute_paths() {

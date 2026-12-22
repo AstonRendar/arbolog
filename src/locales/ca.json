@@ -1,6 +1,6 @@
 {
   "welcome": {
-    "title": "Benvingut a Jade",
+    "title": "Benvingut a Arbolog",
     "subtitle": "Les teves notes, versionades amb Git.",
     "openFolder": "Obrir carpeta",
     "cloneRepository": "Clonar repositori",
@@ -79,7 +79,7 @@
     "not_found": "No es troba «{{path}}».",
     "invalid_move": "Una carpeta no es pot moure dins d'ella mateixa.",
     "empty_query": "Escriu alguna cosa per cercar.",
-    "invalid_url": "«{{url}}» no és una adreça de repositori que Jade pugui fer servir.",
+    "invalid_url": "«{{url}}» no és una adreça de repositori que Arbolog pugui fer servir.",
     "invalid_token": "El testimoni no és vàlid.",
     "invalid_preference": "Aquest ajust no és vàlid.",
     "not_a_repository": "Aquesta caixa encara no està versionada.",
@@ -176,7 +176,7 @@
       "signIn": "Inicia la sessió amb GitHub",
       "signedIn": "Sessió iniciada amb GitHub",
       "signOut": "Tanca la sessió",
-      "enterCode": "Obre GitHub i introdueix aquest codi perquè Jade pugui accedir a les teves notes:",
+      "enterCode": "Obre GitHub i introdueix aquest codi perquè Arbolog pugui accedir a les teves notes:",
       "copyCode": "Copia el codi",
       "openGitHub": "Obre GitHub",
       "waiting": "S’està esperant GitHub…"
@@ -185,7 +185,7 @@
       "title": "Els teus repositoris",
       "loading": "S’estan carregant els repositoris…",
       "filter": "Filtra els repositoris",
-      "none": "Jade encara no pot accedir a cap repositori. Tria a GitHub quins pot fer servir.",
+      "none": "Arbolog encara no pot accedir a cap repositori. Tria a GitHub quins pot fer servir.",
       "private": "Privat",
       "manage": "Tria repositoris a GitHub",
       "reload": "Torna a carregar"

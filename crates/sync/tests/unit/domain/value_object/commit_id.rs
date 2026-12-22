@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::CommitId;
+use arbolog_sync::domain::value_object::CommitId;
 
 #[test]
 fn accepts_sha1_ids_and_normalises_them_to_lowercase() {

@@ -1,12 +1,15 @@
-use jade_notes::domain::value_object::SearchQuery;
+use arbolog_notes::domain::value_object::SearchQuery;
 
 #[test]
 fn matches_lines_ignoring_case() {
     // Arrange
-    let query = SearchQuery::parse("JADE").expect("valid");
+    let query = SearchQuery::parse("ARBOLOG").expect("valid");
 
     // Act
-    let matches = (query.matches("Notes about jade"), query.matches("Obsidian"));
+    let matches = (
+        query.matches("Notes about arbolog"),
+        query.matches("Obsidian"),
+    );
 
     // Assert
     assert_eq!(matches, (true, false));
@@ -16,10 +19,10 @@ fn matches_lines_ignoring_case() {
 fn trims_the_query() {
     // Arrange
     // Act
-    let query = SearchQuery::parse("  jade  ").expect("valid");
+    let query = SearchQuery::parse("  arbolog  ").expect("valid");
 
     // Assert
-    assert_eq!(query.as_str(), "jade");
+    assert_eq!(query.as_str(), "arbolog");
 }
 
 #[test]

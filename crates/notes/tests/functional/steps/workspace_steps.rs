@@ -1,13 +1,13 @@
-use cucumber::{then, when};
-use jade_notes::application::delete_workspace::{DeleteWorkspace, DeleteWorkspaceRequest};
-use jade_notes::application::list_workspaces::{ListWorkspaces, ListWorkspacesRequest};
-use jade_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
-use jade_notes::application::save_workspace::{
+use arbolog_notes::application::delete_workspace::{DeleteWorkspace, DeleteWorkspaceRequest};
+use arbolog_notes::application::list_workspaces::{ListWorkspaces, ListWorkspacesRequest};
+use arbolog_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
+use arbolog_notes::application::save_workspace::{
     SaveWorkspace, SaveWorkspaceRequest, WorkspacePaneRequest,
 };
-use jade_notes::domain::model::WorkspaceLayout;
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::domain::model::WorkspaceLayout;
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::{then, when};
 
 use crate::world::NotesWorld;
 

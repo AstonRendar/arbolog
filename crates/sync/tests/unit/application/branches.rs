@@ -1,10 +1,12 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::list_branches::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::list_branches::{
     BranchList, ListBranches, ListBranchesError, ListBranchesRequest,
 };
-use jade_sync::application::switch_branch::{SwitchBranch, SwitchBranchError, SwitchBranchRequest};
-use jade_sync::domain::port::{CredentialStoreError, VersionControlError};
-use jade_sync::domain::value_object::{BranchName, DeviceName};
+use arbolog_sync::application::switch_branch::{
+    SwitchBranch, SwitchBranchError, SwitchBranchRequest,
+};
+use arbolog_sync::domain::port::{CredentialStoreError, VersionControlError};
+use arbolog_sync::domain::value_object::{BranchName, DeviceName};
 use mockall::predicate::eq;
 
 use crate::support::mocks::{MockCredentialStore, MockDeviceInfo, MockVersionControl};

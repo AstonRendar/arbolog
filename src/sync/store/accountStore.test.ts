@@ -56,7 +56,7 @@ describe("GitHub account", () => {
     expect(useAccount.getState().kind).toBe("personal_token");
   });
 
-  it("polls GitHub at its interval until the user authorizes Jade", async () => {
+  it("polls GitHub at its interval until the user authorizes Arbolog", async () => {
     // Arrange
     polls = [{ status: "pending" }, { status: "signedIn" }];
 

@@ -1,4 +1,4 @@
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::domain::model::{GitHubSession, StoredCredential};
 use crate::domain::port::{

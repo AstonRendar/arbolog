@@ -61,7 +61,7 @@ impl Appearance {
         })
     }
 
-    /// The settings as Obsidian wrote them; values Jade cannot use fall back to the defaults.
+    /// The settings as Obsidian wrote them; values Arbolog cannot use fall back to the defaults.
     pub fn from_settings(settings: &Data) -> Self {
         let font_size = settings
             .get(FONT_SIZE)

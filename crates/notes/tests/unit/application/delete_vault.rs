@@ -1,7 +1,7 @@
-use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::domain::value_object::VaultRoot;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::domain::value_object::VaultRoot;
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
 use crate::support::mocks::MockNoteRepository;

@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::DeviceName;
+use arbolog_sync::domain::value_object::DeviceName;
 
 #[test]
 fn trims_surrounding_whitespace() {

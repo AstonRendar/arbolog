@@ -1,15 +1,15 @@
-use cucumber::{given, then, when};
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::complete_sign_in::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::complete_sign_in::{
     CompleteSignIn, CompleteSignInError, CompleteSignInRequest, SignInProgress,
 };
-use jade_sync::application::describe_credentials::{CredentialKind, DescribeCredentials};
-use jade_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
-use jade_sync::application::renewing_credential_store::RenewingCredentialStore;
-use jade_sync::application::start_sign_in::StartSignIn;
-use jade_sync::domain::model::{GitHubSession, GrantedTokens, StoredCredential};
-use jade_sync::domain::port::{AuthorizationPoll, Clock, CredentialRepository, CredentialStore};
-use jade_sync::domain::value_object::{AccessToken, HostedRepository, RefreshToken, RemoteUrl};
+use arbolog_sync::application::describe_credentials::{CredentialKind, DescribeCredentials};
+use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
+use arbolog_sync::application::renewing_credential_store::RenewingCredentialStore;
+use arbolog_sync::application::start_sign_in::StartSignIn;
+use arbolog_sync::domain::model::{GitHubSession, GrantedTokens, StoredCredential};
+use arbolog_sync::domain::port::{AuthorizationPoll, Clock, CredentialRepository, CredentialStore};
+use arbolog_sync::domain::value_object::{AccessToken, HostedRepository, RefreshToken, RemoteUrl};
+use cucumber::{given, then, when};
 
 use crate::doubles::FixedClock;
 use crate::world::SyncWorld;
@@ -65,7 +65,7 @@ fn github_refuses_to_refresh(world: &mut SyncWorld) {
     *world.github.refreshed.lock().expect("refreshed") = None;
 }
 
-#[given(expr = "the Jade GitHub App was given {string} and {string}")]
+#[given(expr = "the Arbolog GitHub App was given {string} and {string}")]
 fn app_given_repositories(world: &mut SyncWorld, first: String, second: String) {
     world.github.repositories = vec![repository(&first), repository(&second)];
 }

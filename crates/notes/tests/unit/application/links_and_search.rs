@@ -1,13 +1,15 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
-use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
-use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest, ResolvedLink};
-use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
-use jade_notes::domain::model::FileMetadata;
-use jade_notes::domain::port::NoteRepositoryError;
-use jade_notes::domain::service::Backlink;
-use jade_notes::domain::value_object::Data;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use arbolog_notes::application::list_outgoing_links::{
+    ListOutgoingLinks, ListOutgoingLinksRequest,
+};
+use arbolog_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest, ResolvedLink};
+use arbolog_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
+use arbolog_notes::domain::model::FileMetadata;
+use arbolog_notes::domain::port::NoteRepositoryError;
+use arbolog_notes::domain::service::Backlink;
+use arbolog_notes::domain::value_object::Data;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::{NoteMother, VAULT};
@@ -131,13 +133,13 @@ fn rejects_blank_search_queries() {
 fn searches_every_note() {
     // Arrange
     let mut repository = MockNoteRepository::new();
-    given_notes(&mut repository, vec![NoteMother::note("a.md", "jade")]);
+    given_notes(&mut repository, vec![NoteMother::note("a.md", "arbolog")]);
 
     // Act
     let hits = SearchNotes::new(repository, MockDataFormat::new())
         .execute(SearchNotesRequest {
             vault_root: VAULT.to_string(),
-            query: "jade".to_string(),
+            query: "arbolog".to_string(),
             order: SearchOrder::FileName,
         })
         .expect("search succeeds");
@@ -152,8 +154,8 @@ fn skips_excluded_notes() {
     let mut repository = MockNoteRepository::new();
     repository.expect_notes().return_once(|_| {
         Ok(vec![
-            NoteMother::note("Archive/a.md", "jade"),
-            NoteMother::note("b.md", "jade"),
+            NoteMother::note("Archive/a.md", "arbolog"),
+            NoteMother::note("b.md", "arbolog"),
         ])
     });
     repository
@@ -171,7 +173,7 @@ fn skips_excluded_notes() {
     let hits = SearchNotes::new(repository, format)
         .execute(SearchNotesRequest {
             vault_root: VAULT.to_string(),
-            query: "jade".to_string(),
+            query: "arbolog".to_string(),
             order: SearchOrder::FileName,
         })
         .expect("search succeeds");
@@ -201,9 +203,9 @@ fn sorts_the_hits_by_name_or_by_modified_and_created_time() {
         given_notes(
             &mut repository,
             vec![
-                NoteMother::note("b/Beta.md", "jade"),
-                NoteMother::note("alpha.md", "jade"),
-                NoteMother::note("Gamma.md", "jade"),
+                NoteMother::note("b/Beta.md", "arbolog"),
+                NoteMother::note("alpha.md", "arbolog"),
+                NoteMother::note("Gamma.md", "arbolog"),
             ],
         );
         repository.expect_metadata().returning(|_, path| {
@@ -221,7 +223,7 @@ fn sorts_the_hits_by_name_or_by_modified_and_created_time() {
         SearchNotes::new(repository, MockDataFormat::new())
             .execute(SearchNotesRequest {
                 vault_root: VAULT.to_string(),
-                query: "jade".to_string(),
+                query: "arbolog".to_string(),
                 order,
             })
             .expect("search succeeds")
@@ -244,7 +246,10 @@ fn sorts_the_hits_by_name_or_by_modified_and_created_time() {
     );
 }
 
-fn given_notes(repository: &mut MockNoteRepository, notes: Vec<jade_notes::domain::model::Note>) {
+fn given_notes(
+    repository: &mut MockNoteRepository,
+    notes: Vec<arbolog_notes::domain::model::Note>,
+) {
     repository.expect_notes().return_once(move |_| Ok(notes));
     repository
         .expect_read_text()
@@ -253,13 +258,13 @@ fn given_notes(repository: &mut MockNoteRepository, notes: Vec<jade_notes::domai
 
 fn given_note_paths(
     repository: &mut MockNoteRepository,
-    notes: Vec<jade_notes::domain::model::Note>,
+    notes: Vec<arbolog_notes::domain::model::Note>,
 ) {
     let entries: Vec<_> = notes
         .into_iter()
-        .map(|note| jade_notes::domain::model::VaultEntry {
+        .map(|note| arbolog_notes::domain::model::VaultEntry {
             path: note.path().as_vault_path().clone(),
-            kind: jade_notes::domain::model::EntryKind::Note,
+            kind: arbolog_notes::domain::model::EntryKind::Note,
         })
         .collect();
     repository.expect_list().return_once(move |_| Ok(entries));

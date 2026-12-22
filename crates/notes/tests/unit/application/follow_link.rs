@@ -1,10 +1,10 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest, FollowedLink};
-use jade_notes::domain::model::{EntryKind, VaultEntry};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::follow_link::{FollowLink, FollowLinkRequest, FollowedLink};
+use arbolog_notes::domain::model::{EntryKind, VaultEntry};
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::value_object::Data;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::{NoteMother, VAULT};

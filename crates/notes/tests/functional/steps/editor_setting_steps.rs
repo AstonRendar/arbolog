@@ -1,10 +1,10 @@
-use cucumber::{then, when};
-use jade_notes::application::read_editor_settings::{
+use arbolog_notes::application::read_editor_settings::{
     ReadEditorSettings, ReadEditorSettingsRequest,
 };
-use jade_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::{then, when};
 
 use crate::world::NotesWorld;
 

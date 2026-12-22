@@ -22,7 +22,7 @@ describe("applyAppearance", () => {
       text: style.getPropertyValue("--font-text"),
       monospace: style.getPropertyValue("--font-monospace"),
       accent: style.getPropertyValue("--accent"),
-      snippets: document.getElementById("jade-css-snippets")?.textContent,
+      snippets: document.getElementById("arbolog-css-snippets")?.textContent,
     };
     undo();
 
@@ -36,6 +36,6 @@ describe("applyAppearance", () => {
     });
     expect(style.getPropertyValue("--font-text-size")).toBe("");
     expect(style.getPropertyValue("--accent")).toBe("");
-    expect(document.getElementById("jade-css-snippets")).toBeNull();
+    expect(document.getElementById("arbolog-css-snippets")).toBeNull();
   });
 });

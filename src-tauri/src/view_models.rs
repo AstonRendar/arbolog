@@ -1,40 +1,40 @@
-use jade_notes::application::find_outgoing_mentions::OutgoingMention;
-use jade_notes::application::follow_link::FollowedLink;
-use jade_notes::application::list_properties::PropertySummary;
-use jade_notes::application::list_tags::TagSummary;
-use jade_notes::application::list_workspaces::WorkspaceList;
-use jade_notes::application::open_vault::VaultInfo;
-use jade_notes::application::query_base::QueryBaseResponse;
-use jade_notes::application::read_appearance::AppearanceSettings;
-use jade_notes::application::read_canvas::CanvasContent;
-use jade_notes::application::read_hotkeys::CommandHotkeys;
-use jade_notes::application::read_properties::NoteProperties;
-use jade_notes::application::resolve_files::ResolvedFile;
-use jade_notes::application::resolve_links::ResolvedLink;
-use jade_notes::application::save_attachment::SavedAttachment;
-use jade_notes::application::save_canvas::{CanvasEdgeRequest, CanvasNodeRequest};
-use jade_notes::application::save_workspace::WorkspacePaneRequest;
-use jade_notes::application::search_notes::SearchOrder;
-use jade_notes::application::set_hotkeys::HotkeyRequest;
-use jade_notes::domain::model::{Bookmark, Snapshot};
-use jade_notes::domain::model::{CanvasEdge, CanvasNode, CanvasNodeKind};
-use jade_notes::domain::model::{
+use arbolog_notes::application::find_outgoing_mentions::OutgoingMention;
+use arbolog_notes::application::follow_link::FollowedLink;
+use arbolog_notes::application::list_properties::PropertySummary;
+use arbolog_notes::application::list_tags::TagSummary;
+use arbolog_notes::application::list_workspaces::WorkspaceList;
+use arbolog_notes::application::open_vault::VaultInfo;
+use arbolog_notes::application::query_base::QueryBaseResponse;
+use arbolog_notes::application::read_appearance::AppearanceSettings;
+use arbolog_notes::application::read_canvas::CanvasContent;
+use arbolog_notes::application::read_hotkeys::CommandHotkeys;
+use arbolog_notes::application::read_properties::NoteProperties;
+use arbolog_notes::application::resolve_files::ResolvedFile;
+use arbolog_notes::application::resolve_links::ResolvedLink;
+use arbolog_notes::application::save_attachment::SavedAttachment;
+use arbolog_notes::application::save_canvas::{CanvasEdgeRequest, CanvasNodeRequest};
+use arbolog_notes::application::save_workspace::WorkspacePaneRequest;
+use arbolog_notes::application::search_notes::SearchOrder;
+use arbolog_notes::application::set_hotkeys::HotkeyRequest;
+use arbolog_notes::domain::model::{Bookmark, Snapshot};
+use arbolog_notes::domain::model::{CanvasEdge, CanvasNode, CanvasNodeKind};
+use arbolog_notes::domain::model::{
     Cell, EntryKind, FilterSettings, SortSetting, TableColumn, TableRow, VaultEntry, ViewEdit,
     ViewSettings,
 };
-use jade_notes::domain::model::{SplitDirection, WorkspaceLayout};
-use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
-use jade_notes::domain::value_object::{
+use arbolog_notes::domain::model::{SplitDirection, WorkspaceLayout};
+use arbolog_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
+use arbolog_notes::domain::value_object::{
     Data, EditorSettings, FilesAndLinks, Hotkey, NewFileLocation, PropertyType,
 };
-use jade_preferences::domain::model::Preferences;
-use jade_sync::application::complete_sign_in::SignInProgress;
-use jade_sync::application::describe_credentials::CredentialKind;
-use jade_sync::application::get_repository_status::RepositoryState;
-use jade_sync::application::list_branches::BranchList;
-use jade_sync::application::synchronize_vault::SyncReport;
-use jade_sync::domain::port::Revision;
-use jade_sync::domain::value_object::{DeviceAuthorization, HostedRepository};
+use arbolog_preferences::domain::model::Preferences;
+use arbolog_sync::application::complete_sign_in::SignInProgress;
+use arbolog_sync::application::describe_credentials::CredentialKind;
+use arbolog_sync::application::get_repository_status::RepositoryState;
+use arbolog_sync::application::list_branches::BranchList;
+use arbolog_sync::application::synchronize_vault::SyncReport;
+use arbolog_sync::domain::port::Revision;
+use arbolog_sync::domain::value_object::{DeviceAuthorization, HostedRepository};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 

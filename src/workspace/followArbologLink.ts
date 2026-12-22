@@ -4,11 +4,11 @@ import { useSearch } from "../notes/store/searchStore";
 import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import type { ErrorView } from "../shared/bindings/ErrorView";
-import { findVault, parseJadeLink } from "./jadeLinks";
+import { findVault, parseArbologLink } from "./arbologLinks";
 
-/** Opens the vault, note or search a `jade://` link names; unknown links are ignored. */
-export async function followJadeLink(url: string): Promise<void> {
-  const link = parseJadeLink(url);
+/** Opens the vault, note or search an `arbolog://` link names; unknown links are ignored. */
+export async function followArbologLink(url: string): Promise<void> {
+  const link = parseArbologLink(url);
   if (link === null) {
     return;
   }

@@ -1,11 +1,11 @@
+use arbolog_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
+use arbolog_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
+use arbolog_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
+use arbolog_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
+use arbolog_notes::domain::model::Bookmark;
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::{then, when};
-use jade_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
-use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
-use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
-use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
-use jade_notes::domain::model::Bookmark;
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
 

@@ -1,54 +1,54 @@
-# Jade
+# Arbolog
 
-**Markdown notes that live in a Git repository.** · [Website](https://astonrendar.github.io/jade/) · [Documentation](https://astonrendar.github.io/jade-docs/)
+**Markdown notes that live in a Git repository.** · [Website](https://astonrendar.github.io/arbolog/) · [Documentation](https://astonrendar.github.io/arbolog-docs/)
 
-Jade is a notes app in the spirit of Obsidian: a folder of Markdown files, linked
+Arbolog is a notes app in the spirit of Obsidian: a folder of Markdown files, linked
 together with `[[wikilinks]]`. The difference is where your notes live and how they
-travel between devices: every vault is a Git repository, usually on GitHub, and Jade
+travel between devices: every vault is a Git repository, usually on GitHub, and Arbolog
 commits, pulls and pushes for you. You get full version history and sync across devices
 without needing to know Git — and without a proprietary sync service.
 
-> **Status: early preview.** Jade works end to end on macOS, Linux and Android (vaults,
+> **Status: early preview.** Arbolog works end to end on macOS, Linux and Android (vaults,
 > editor, links, search, history, sync, sign in with GitHub, properties and Bases). Windows builds are
 > available but less tested; iOS is on the way.
 
-## Why Jade
+## Why Arbolog
 
 - **Git is the core, not a plugin.** Changes are saved automatically and synchronised
   in the background. Every note has its own history, and any earlier version can be
   viewed or restored.
-- **Nothing is ever lost.** If two devices edit the same note, Jade keeps both versions:
+- **Nothing is ever lost.** If two devices edit the same note, Arbolog keeps both versions:
   yours stays in place and the other one is saved next to it as
   `Note (conflict 2026-11-21 2245).md`. No `<<<<<<<` markers, no rewritten history, no
   force pushes.
 - **Compatible with Obsidian.** Same file format and link syntax (`[[Note]]`,
   `[[Note|alias]]`, `[[Note#Heading]]`, `![[image.png]]`). A vault opens in both apps.
 - **Your storage, your rules.** Any Git host reachable over HTTPS works. On GitHub, sign in
-  with the Jade Notes Sync app and choose exactly which repositories Jade may reach; its
+  with the Arbolog Notes Sync app and choose exactly which repositories Arbolog may reach; its
   tokens expire and are renewed for you. Any other host takes a token, kept in the operating
   system's credential store.
 - **Multilingual.** English, Spanish, Simplified Chinese and Catalan.
 
 ## Documentation
 
-The [user documentation](https://astonrendar.github.io/jade-docs/) explains everything Jade
+The [user documentation](https://astonrendar.github.io/arbolog-docs/) explains everything Arbolog
 does and how to use it: vaults, sync and conflicts, the editor, links, properties, Bases,
-canvas, search, settings and more. It is itself a Jade vault, kept in
-[AstonRendar/jade-docs](https://github.com/AstonRendar/jade-docs).
+canvas, search, settings and more. It is itself an Arbolog vault, kept in
+[AstonRendar/arbolog-docs](https://github.com/AstonRendar/arbolog-docs).
 
 ## Install
 
 Download the installer for your system from the
-[latest release](https://github.com/AstonRendar/jade/releases/latest).
+[latest release](https://github.com/AstonRendar/arbolog/releases/latest).
 
 | System | File | How to install |
 |---|---|---|
-| macOS (Apple silicon and Intel) | `Jade_<version>_universal.dmg` | Open the `.dmg` and drag Jade to Applications. The app is not signed yet: the first time, run `xattr -cr /Applications/Jade.app` in Terminal, then open it. |
-| Ubuntu / Debian | `Jade_<version>_amd64.deb` | `sudo apt install ./Jade_<version>_amd64.deb` |
-| Fedora / openSUSE | `Jade-<version>-1.x86_64.rpm` | `sudo dnf install ./Jade-*.rpm` (or `zypper install`) |
-| Other Linux | `Jade_<version>_amd64.AppImage` | `chmod +x Jade_*.AppImage` and run it. |
-| Windows | `Jade_<version>_x64_en-US.msi` or `Jade_<version>_x64-setup.exe` | Run the installer. SmartScreen may warn that the publisher is unknown: choose *More info → Run anyway*. |
-| Android (arm64) | `Jade_<version>_android_arm64.apk` | Open the `.apk` on the phone and allow installing from that source. |
+| macOS (Apple silicon and Intel) | `Arbolog_<version>_universal.dmg` | Open the `.dmg` and drag Arbolog to Applications. The app is not signed yet: the first time, run `xattr -cr /Applications/Arbolog.app` in Terminal, then open it. |
+| Ubuntu / Debian | `Arbolog_<version>_amd64.deb` | `sudo apt install ./Arbolog_<version>_amd64.deb` |
+| Fedora / openSUSE | `Arbolog-<version>-1.x86_64.rpm` | `sudo dnf install ./Arbolog-*.rpm` (or `zypper install`) |
+| Other Linux | `Arbolog_<version>_amd64.AppImage` | `chmod +x Arbolog_*.AppImage` and run it. |
+| Windows | `Arbolog_<version>_x64_en-US.msi` or `Arbolog_<version>_x64-setup.exe` | Run the installer. SmartScreen may warn that the publisher is unknown: choose *More info → Run anyway*. |
+| Android (arm64) | `Arbolog_<version>_android_arm64.apk` | Open the `.apk` on the phone and allow installing from that source. |
 
 Installers are not signed yet, which is why each system asks for confirmation the
 first time.
@@ -65,9 +65,9 @@ One codebase, built with [Tauri 2](https://tauri.app). Development priority:
 
 ## Signing in with GitHub
 
-In Settings, or when cloning, choose **Sign in with GitHub**. Jade shows a short code: open
-GitHub, enter it and authorise *Jade Notes Sync*. Then pick which repositories Jade may use
-(**Choose repositories on GitHub**); only those appear when cloning, and Jade can reach no
+In Settings, or when cloning, choose **Sign in with GitHub**. Arbolog shows a short code: open
+GitHub, enter it and authorise *Arbolog Notes Sync*. Then pick which repositories Arbolog may use
+(**Choose repositories on GitHub**); only those appear when cloning, and Arbolog can reach no
 other. You can change the selection or revoke access at any time from GitHub's settings.
 
 ## How synchronisation works
@@ -108,8 +108,8 @@ Requirements: Node 20+, Rust stable ([rustup](https://rustup.rs)), and the
 [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your platform.
 
 ```bash
-git clone https://github.com/AstonRendar/jade.git
-cd jade
+git clone https://github.com/AstonRendar/arbolog.git
+cd arbolog
 make install   # frontend dependencies
 make dev       # run the desktop app
 ```
@@ -131,13 +131,13 @@ edits are saved first. On Android the list shows every vault kept in the app; on
 the recent ones. *Manage vaults…* goes back to the welcome screen to open, create, clone
 or delete vaults.
 
-## Links into Jade
+## Links into Arbolog
 
-Other apps can open Jade with `jade://` links, like Obsidian's `obsidian://` ones:
+Other apps can open Arbolog with `arbolog://` links, like Obsidian's `obsidian://` ones:
 
-- `jade://open?vault=Notes&file=Projects/Plan` opens the note *Plan* of the vault in the
-  folder *Notes* (one Jade has opened before); `path=/full/path/to/vault` names it by path.
-- `jade://search?vault=Notes&query=tag:%23todo` searches it.
+- `arbolog://open?vault=Notes&file=Projects/Plan` opens the note *Plan* of the vault in the
+  folder *Notes* (one Arbolog has opened before); `path=/full/path/to/vault` names it by path.
+- `arbolog://search?vault=Notes&query=tag:%23todo` searches it.
 
 ## Development
 

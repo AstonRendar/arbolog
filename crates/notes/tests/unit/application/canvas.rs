@@ -1,15 +1,15 @@
 use std::sync::{Arc, Mutex};
 
-use jade_notes::application::create_canvas::{CreateCanvas, CreateCanvasRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
-use jade_notes::application::save_canvas::{
+use arbolog_notes::application::create_canvas::{CreateCanvas, CreateCanvasRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
+use arbolog_notes::application::save_canvas::{
     CanvasEdgeRequest, CanvasNodeRequest, SaveCanvas, SaveCanvasRequest,
 };
-use jade_notes::domain::model::CanvasNodeKind;
-use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
-use jade_notes::domain::value_object::Data;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::domain::model::CanvasNodeKind;
+use arbolog_notes::domain::port::{DataFormatError, NoteRepositoryError};
+use arbolog_notes::domain::value_object::Data;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;

@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::AccessToken;
+use arbolog_sync::domain::value_object::AccessToken;
 
 #[test]
 fn exposes_the_secret_on_demand() {

@@ -1,11 +1,11 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::list_note_history::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::list_note_history::{
     ListNoteHistory, ListNoteHistoryError, ListNoteHistoryRequest,
 };
-use jade_sync::application::read_note_revision::{
+use arbolog_sync::application::read_note_revision::{
     ReadNoteRevision, ReadNoteRevisionError, ReadNoteRevisionRequest,
 };
-use jade_sync::domain::port::Revision;
+use arbolog_sync::domain::port::Revision;
 use mockall::predicate::eq;
 
 use crate::support::mocks::MockVersionControl;

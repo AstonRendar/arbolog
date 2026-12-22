@@ -1,7 +1,7 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
-use jade_notes::domain::port::NoteRepositoryError;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
+use arbolog_notes::domain::port::NoteRepositoryError;
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
 use crate::support::mocks::MockNoteRepository;
@@ -104,7 +104,10 @@ fn given_target_exists(repository: &mut MockNoteRepository, exists: bool) {
         .returning(move |_, _| Ok(exists));
 }
 
-fn given_notes(repository: &mut MockNoteRepository, notes: Vec<jade_notes::domain::model::Note>) {
+fn given_notes(
+    repository: &mut MockNoteRepository,
+    notes: Vec<arbolog_notes::domain::model::Note>,
+) {
     repository.expect_notes().return_once(move |_| Ok(notes));
 }
 

@@ -1,5 +1,5 @@
-use jade_preferences::domain::model::Preferences;
-use jade_preferences::domain::value_object::{AutoSyncMinutes, Locale, Theme};
+use arbolog_preferences::domain::model::Preferences;
+use arbolog_preferences::domain::value_object::{AutoSyncMinutes, Locale, Theme};
 
 #[test]
 fn follows_the_system_by_default() {

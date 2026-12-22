@@ -23,7 +23,7 @@ describe("fold memory", () => {
   it("forgets a note with nothing folded and ignores values that are not lines", () => {
     // Arrange
     writeFolds("/vaults/work", "a.md", [1]);
-    localStorage.setItem("jade:folds:/vaults/work:b.md", '[2, "x", 1.5]');
+    localStorage.setItem("arbolog:folds:/vaults/work:b.md", '[2, "x", 1.5]');
 
     // Act
     writeFolds("/vaults/work", "a.md", []);

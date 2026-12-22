@@ -1,9 +1,9 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
-use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
-use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
-use jade_notes::domain::model::{EntryKind, VaultEntry};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use arbolog_notes::application::read_note::{ReadNote, ReadNoteRequest};
+use arbolog_notes::application::save_note::{SaveNote, SaveNoteRequest};
+use arbolog_notes::domain::model::{EntryKind, VaultEntry};
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
 use crate::support::mocks::MockNoteRepository;

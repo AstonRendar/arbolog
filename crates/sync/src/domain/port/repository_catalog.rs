@@ -1,7 +1,7 @@
 use super::HostingError;
 use crate::domain::value_object::{AccessToken, HostedRepository};
 
-/// The repositories an account has let the Jade GitHub App reach.
+/// The repositories an account has let the Arbolog GitHub App reach.
 pub trait RepositoryCatalog {
     fn repositories(&self, token: &AccessToken) -> Result<Vec<HostedRepository>, HostingError>;
 }

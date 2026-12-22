@@ -1,11 +1,11 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::query_base::{
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::query_base::{
     BaseSource, QueryBase, QueryBaseRequest, QueryBaseResponse, ViewSummary,
 };
-use jade_notes::domain::model::{Cell, EntryKind, VaultEntry};
-use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
-use jade_notes::domain::value_object::{Data, VaultPath};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::domain::model::{Cell, EntryKind, VaultEntry};
+use arbolog_notes::domain::port::{DataFormatError, NoteRepositoryError};
+use arbolog_notes::domain::value_object::{Data, VaultPath};
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{FixedClock, MockDataFormat, MockNoteRepository, NOW};
 use crate::support::mothers::{FileRecordMother, NoteMother, VAULT};

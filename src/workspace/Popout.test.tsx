@@ -89,7 +89,7 @@ describe("pop-out windows", () => {
   it("shows only its file and leaves the main window's tabs alone", async () => {
     // Arrange
     localStorage.setItem(
-      "jade:tabs:/vaults/work",
+      "arbolog:tabs:/vaults/work",
       JSON.stringify({ panes: [{ tabs: ["ideas.md"], selected: "ideas.md" }] }),
     );
     const i18n = await createI18n("en");
@@ -108,7 +108,7 @@ describe("pop-out windows", () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(useVault.getState().tabs).toEqual(["plan.md"]));
     expect(document.title).toBe("plan");
-    expect(localStorage.getItem("jade:tabs:/vaults/work")).toContain(
+    expect(localStorage.getItem("arbolog:tabs:/vaults/work")).toContain(
       "ideas.md",
     );
     expect(commands).not.toContain("sync_get_status");

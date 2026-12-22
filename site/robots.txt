@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://astonrendar.github.io/jade/sitemap.xml
+Sitemap: https://astonrendar.github.io/arbolog/sitemap.xml

@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{AttachmentFolder, VaultPath};
+use arbolog_notes::domain::value_object::{AttachmentFolder, VaultPath};
 
 fn folder_for(setting: Option<&str>, note: &str) -> Option<String> {
     AttachmentFolder::from_setting(setting)

@@ -145,13 +145,13 @@ export function shellCommands(
       run: () => useVault.getState().cycleTab(-1),
     },
     {
-      id: "jade:sync",
+      id: "arbolog:sync",
       label: "commands.sync",
       hotkey: "Mod+S",
       run: () => void reportingErrors(() => useSync.getState().synchronize()),
     },
     {
-      id: "jade:choose-branch",
+      id: "arbolog:choose-branch",
       label: "commands.chooseBranch",
       run: actions.chooseBranch,
     },
@@ -176,7 +176,7 @@ export function shellCommands(
       run: actions.openSettings,
     },
     {
-      id: "jade:open-hotkeys",
+      id: "arbolog:open-hotkeys",
       label: "hotkeys.title",
       run: actions.openHotkeys,
     },

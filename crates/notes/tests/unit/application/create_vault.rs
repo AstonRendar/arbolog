@@ -1,8 +1,8 @@
-use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::application::open_vault::VaultInfo;
-use jade_notes::domain::value_object::VaultRoot;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::create_vault::{CreateVault, CreateVaultRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::open_vault::VaultInfo;
+use arbolog_notes::domain::value_object::VaultRoot;
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
 use crate::support::mocks::MockNoteRepository;

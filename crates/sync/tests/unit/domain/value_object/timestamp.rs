@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::Timestamp;
+use arbolog_sync::domain::value_object::Timestamp;
 
 #[test]
 fn accepts_a_valid_date_and_time() {

@@ -1,5 +1,5 @@
-use jade_sync::domain::port::CredentialStore;
-use jade_sync::infrastructure::InMemoryCredentialStore;
+use arbolog_sync::domain::port::CredentialStore;
+use arbolog_sync::infrastructure::InMemoryCredentialStore;
 
 use crate::support::mothers::SyncMother;
 

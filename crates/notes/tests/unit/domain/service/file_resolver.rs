@@ -1,5 +1,5 @@
-use jade_notes::domain::service::FileResolver;
-use jade_notes::domain::value_object::VaultPath;
+use arbolog_notes::domain::service::FileResolver;
+use arbolog_notes::domain::value_object::VaultPath;
 
 fn files(paths: &[&str]) -> Vec<VaultPath> {
     paths

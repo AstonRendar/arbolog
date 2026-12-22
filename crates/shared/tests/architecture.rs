@@ -5,8 +5,12 @@ use std::path::{Path, PathBuf};
 
 const LAYERS: [&str; 3] = ["domain", "application", "infrastructure"];
 const PURE_LAYERS: [&str; 2] = ["domain", "application"];
-const ALLOWED_PURE_DEPENDENCIES: [&str; 4] =
-    ["jade_shared", "regex", "thiserror", "unicode_normalization"];
+const ALLOWED_PURE_DEPENDENCIES: [&str; 4] = [
+    "arbolog_shared",
+    "regex",
+    "thiserror",
+    "unicode_normalization",
+];
 const FORBIDDEN_STD_PATHS: [&str; 6] = [
     "std::fs",
     "std::net",
@@ -178,7 +182,7 @@ fn every_workspace_crate_respects_the_architecture() {
 #[test]
 fn accepts_a_crate_with_the_three_layers_and_allowed_dependencies() {
     // Arrange
-    let fixture = given_a_crate_depending_on(&["jade-shared", "thiserror", "git2"]);
+    let fixture = given_a_crate_depending_on(&["arbolog-shared", "thiserror", "git2"]);
     given_a_file(
         &fixture,
         "src/domain/mod.rs",

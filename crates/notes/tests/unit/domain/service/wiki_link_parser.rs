@@ -1,5 +1,5 @@
-use jade_notes::domain::service::WikiLinkParser;
-use jade_notes::domain::value_object::WikiLink;
+use arbolog_notes::domain::service::WikiLinkParser;
+use arbolog_notes::domain::value_object::WikiLink;
 
 #[test]
 fn parses_a_plain_link() {

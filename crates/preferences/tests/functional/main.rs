@@ -1,16 +1,16 @@
 #![allow(clippy::expect_used)]
 
-use cucumber::{given, then, when, World};
-use jade_preferences::application::error::PreferencesError;
-use jade_preferences::application::get_preferences::GetPreferences;
-use jade_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
-use jade_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
-use jade_preferences::application::update_preferences::{
+use arbolog_preferences::application::error::PreferencesError;
+use arbolog_preferences::application::get_preferences::GetPreferences;
+use arbolog_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
+use arbolog_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
+use arbolog_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
 };
-use jade_preferences::domain::model::Preferences;
-use jade_preferences::infrastructure::JsonFilePreferencesRepository;
-use jade_shared::application::use_case::UseCase;
+use arbolog_preferences::domain::model::Preferences;
+use arbolog_preferences::infrastructure::JsonFilePreferencesRepository;
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::{given, then, when, World};
 use tempfile::TempDir;
 
 #[derive(Debug, World)]

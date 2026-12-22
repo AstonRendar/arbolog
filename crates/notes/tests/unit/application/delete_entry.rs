@@ -1,8 +1,8 @@
-use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::domain::port::{NoteRepositoryError, SystemTrashError};
-use jade_notes::domain::value_object::Data;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::domain::port::{NoteRepositoryError, SystemTrashError};
+use arbolog_notes::domain::value_object::Data;
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository, MockSystemTrash};

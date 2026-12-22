@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::{ConflictCopyName, TrackedPath};
+use arbolog_sync::domain::value_object::{ConflictCopyName, TrackedPath};
 
 use crate::support::mothers::{TimestampMother, TrackedPathMother};
 
@@ -17,7 +17,7 @@ fn inserts_the_conflict_suffix_before_the_extension() {
 #[test]
 fn keeps_the_copy_in_the_same_folder() {
     // Arrange
-    let original = TrackedPathMother::of("projects/jade/plan.md");
+    let original = TrackedPathMother::of("projects/arbolog/plan.md");
 
     // Act
     let copy = ConflictCopyName::for_conflict(&original, &TimestampMother::any(), nothing_taken);
@@ -25,7 +25,7 @@ fn keeps_the_copy_in_the_same_folder() {
     // Assert
     assert_eq!(
         copy.path().as_str(),
-        "projects/jade/plan (conflict 2026-11-21 2245).md"
+        "projects/arbolog/plan (conflict 2026-11-21 2245).md"
     );
 }
 

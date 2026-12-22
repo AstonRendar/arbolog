@@ -1,5 +1,5 @@
-use jade_notes::domain::model::{FileMetadata, FileRecord};
-use jade_notes::domain::value_object::{Data, VaultPath};
+use arbolog_notes::domain::model::{FileMetadata, FileRecord};
+use arbolog_notes::domain::value_object::{Data, VaultPath};
 
 pub const MODIFIED_MS: i64 = 1_767_225_600_000;
 

@@ -1,19 +1,21 @@
-use cucumber::gherkin::Step;
-use cucumber::{then, when};
-use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
-use jade_notes::application::find_outgoing_mentions::{
+use arbolog_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use arbolog_notes::application::find_outgoing_mentions::{
     FindOutgoingMentions, FindOutgoingMentionsRequest,
 };
-use jade_notes::application::find_unlinked_mentions::{
+use arbolog_notes::application::find_unlinked_mentions::{
     FindUnlinkedMentions, FindUnlinkedMentionsRequest,
 };
-use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
-use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
-use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
-use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
-use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::follow_link::{FollowLink, FollowLinkRequest};
+use arbolog_notes::application::link_mention::{LinkMention, LinkMentionRequest};
+use arbolog_notes::application::list_outgoing_links::{
+    ListOutgoingLinks, ListOutgoingLinksRequest,
+};
+use arbolog_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
+use arbolog_notes::application::write_link::{WriteLink, WriteLinkRequest};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::gherkin::Step;
+use cucumber::{then, when};
 
 use crate::world::NotesWorld;
 
@@ -120,7 +122,7 @@ pub fn table_rows(step: &Step) -> Vec<Vec<String>> {
         .collect()
 }
 
-fn followed(world: &NotesWorld) -> &jade_notes::application::follow_link::FollowedLink {
+fn followed(world: &NotesWorld) -> &arbolog_notes::application::follow_link::FollowedLink {
     world.followed.as_ref().expect("a link was followed")
 }
 

@@ -1,15 +1,15 @@
-use jade_notes::domain::service::TagParser;
+use arbolog_notes::domain::service::TagParser;
 
 #[test]
 fn finds_tags_and_nested_tags_in_the_text() {
     // Arrange
-    let body = "#idea about #project/jade, see #año-2026\n";
+    let body = "#idea about #project/arbolog, see #año-2026\n";
 
     // Act
     let tags = TagParser.parse(body);
 
     // Assert
-    assert_eq!(tags, vec!["idea", "project/jade", "año-2026"]);
+    assert_eq!(tags, vec!["idea", "project/arbolog", "año-2026"]);
 }
 
 #[test]

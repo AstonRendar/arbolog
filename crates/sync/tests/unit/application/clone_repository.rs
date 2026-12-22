@@ -1,8 +1,8 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::clone_repository::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::clone_repository::{
     CloneRepository, CloneRepositoryError, CloneRepositoryRequest,
 };
-use jade_sync::domain::port::Credentials;
+use arbolog_sync::domain::port::Credentials;
 use mockall::predicate::eq;
 
 use crate::support::mocks::{MockCredentialStore, MockVersionControl};

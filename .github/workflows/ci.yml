@@ -94,7 +94,7 @@ jobs:
           export CC_aarch64_linux_android="$bin/aarch64-linux-android24-clang"
           export AR_aarch64_linux_android="$bin/llvm-ar"
           export RANLIB_aarch64_linux_android="$bin/llvm-ranlib"
-          cargo check -p jade --lib --target aarch64-linux-android
+          cargo check -p arbolog --lib --target aarch64-linux-android
 
   macos:
     name: macos

@@ -1,5 +1,5 @@
-use jade_notes::domain::service::FileCatalog;
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::service::FileCatalog;
+use arbolog_notes::domain::value_object::Data;
 
 use crate::support::mothers::{FileRecordMother, NoteMother};
 

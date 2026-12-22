@@ -1,6 +1,6 @@
 use super::RemoteUrl;
 
-/// A repository the signed-in account has given Jade access to.
+/// A repository the signed-in account has given Arbolog access to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostedRepository {
     full_name: String,

@@ -1,9 +1,9 @@
-use jade_sync::domain::value_object::TrackedPath;
+use arbolog_sync::domain::value_object::TrackedPath;
 
 #[test]
 fn accepts_relative_slash_separated_paths() {
     // Arrange
-    let raw = "projects/jade/plan.md";
+    let raw = "projects/arbolog/plan.md";
 
     // Act
     let path = TrackedPath::parse(raw).expect("valid");

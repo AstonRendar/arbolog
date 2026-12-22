@@ -1,11 +1,11 @@
 use std::sync::{Arc, Mutex};
 
-use jade_notes::application::error::NotesError;
-use jade_notes::application::read_hotkeys::{CommandHotkeys, ReadHotkeys, ReadHotkeysRequest};
-use jade_notes::application::set_hotkeys::{HotkeyRequest, SetHotkeys, SetHotkeysRequest};
-use jade_notes::domain::port::DataFormatError;
-use jade_notes::domain::value_object::{Data, Hotkey};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::read_hotkeys::{CommandHotkeys, ReadHotkeys, ReadHotkeysRequest};
+use arbolog_notes::application::set_hotkeys::{HotkeyRequest, SetHotkeys, SetHotkeysRequest};
+use arbolog_notes::domain::port::DataFormatError;
+use arbolog_notes::domain::value_object::{Data, Hotkey};
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;

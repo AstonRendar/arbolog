@@ -1,10 +1,10 @@
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::list_tags::{ListTags, ListTagsRequest};
+use arbolog_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::gherkin::Step;
 use cucumber::{then, when};
-use jade_notes::application::error::NotesError;
-use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
-use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest, SearchOrder};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use super::link_steps::table_rows;
 use crate::world::NotesWorld;

@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::Timestamp;
+use arbolog_sync::domain::value_object::Timestamp;
 
 pub struct TimestampMother;
 

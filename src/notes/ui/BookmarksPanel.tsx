@@ -70,7 +70,7 @@ function BookmarkList({
   );
 }
 
-const DRAG_TYPE = "application/x-jade-bookmark";
+const DRAG_TYPE = "application/x-arbolog-bookmark";
 
 function BookmarkItem({
   item,

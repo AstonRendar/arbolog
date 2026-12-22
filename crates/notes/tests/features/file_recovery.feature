@@ -1,5 +1,5 @@
 Feature: File recovery
-  Jade keeps local snapshots of the notes it saves, outside the vault, to browse and restore them.
+  Arbolog keeps local snapshots of the notes it saves, outside the vault, to browse and restore them.
 
   Scenario: A note is snapshotted at most every five minutes, only when it changed
     Given an empty vault

@@ -1,6 +1,6 @@
 import type { Pane, SplitDirection } from "./panes";
 
-const PREFIX = "jade:tabs:";
+const PREFIX = "arbolog:tabs:";
 
 let remembering = true;
 

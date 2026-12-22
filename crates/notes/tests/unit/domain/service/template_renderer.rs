@@ -1,5 +1,5 @@
-use jade_notes::domain::service::TemplateRenderer;
-use jade_notes::domain::value_object::CalendarDate;
+use arbolog_notes::domain::service::TemplateRenderer;
+use arbolog_notes::domain::value_object::CalendarDate;
 
 #[test]
 fn fills_title_date_and_time_with_optional_formats() {

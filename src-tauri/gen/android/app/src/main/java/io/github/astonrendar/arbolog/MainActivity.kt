@@ -1,4 +1,4 @@
-package io.github.astonrendar.jade
+package io.github.astonrendar.arbolog
 
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -11,7 +11,7 @@ import androidx.core.view.WindowInsetsCompat
 class MainActivity : TauriActivity() {
   private val responsiveWifi by lazy {
     val wifi = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
-    wifi.createWifiLock(responsiveWifiMode(), "jade:sync").apply { setReferenceCounted(false) }
+    wifi.createWifiLock(responsiveWifiMode(), "arbolog:sync").apply { setReferenceCounted(false) }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {

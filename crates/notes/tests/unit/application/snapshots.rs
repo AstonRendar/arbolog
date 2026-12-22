@@ -1,10 +1,10 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
-use jade_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
-use jade_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
-use jade_notes::domain::model::Snapshot;
-use jade_notes::domain::port::SnapshotStoreError;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
+use arbolog_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
+use arbolog_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
+use arbolog_notes::domain::model::Snapshot;
+use arbolog_notes::domain::port::SnapshotStoreError;
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
 use crate::support::mocks::{FixedClock, MockSnapshotStore, NOW};

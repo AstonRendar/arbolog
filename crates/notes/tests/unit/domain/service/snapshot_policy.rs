@@ -1,4 +1,4 @@
-use jade_notes::domain::service::SnapshotPolicy;
+use arbolog_notes::domain::service::SnapshotPolicy;
 
 const MINUTE: i64 = 60_000;
 const DAY: i64 = 24 * 60 * MINUTE;

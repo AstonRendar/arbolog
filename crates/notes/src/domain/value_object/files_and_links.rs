@@ -28,7 +28,7 @@ pub enum NewFileLocation {
     Folder(VaultPath),
 }
 
-/// How links Jade writes point at their target: Obsidian's `newLinkFormat`.
+/// How links Arbolog writes point at their target: Obsidian's `newLinkFormat`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum LinkFormat {
     Shortest,

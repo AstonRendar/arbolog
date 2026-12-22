@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::ExcludedFiles;
+use arbolog_notes::domain::value_object::ExcludedFiles;
 
 #[test]
 fn excludes_paths_by_prefix_or_regular_expression_like_obsidian() {

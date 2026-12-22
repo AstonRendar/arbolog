@@ -1,9 +1,9 @@
+use arbolog_notes::application::read_hotkeys::{ReadHotkeys, ReadHotkeysRequest};
+use arbolog_notes::application::set_hotkeys::{HotkeyRequest, SetHotkeys, SetHotkeysRequest};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::gherkin::Step;
 use cucumber::{then, when};
-use jade_notes::application::read_hotkeys::{ReadHotkeys, ReadHotkeysRequest};
-use jade_notes::application::set_hotkeys::{HotkeyRequest, SetHotkeys, SetHotkeysRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use super::link_steps::table_rows;
 use crate::world::NotesWorld;

@@ -1,4 +1,4 @@
-use jade_notes::domain::service::Frontmatter;
+use arbolog_notes::domain::service::Frontmatter;
 
 #[test]
 fn splits_the_yaml_block_from_the_body() {

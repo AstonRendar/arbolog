@@ -1,4 +1,4 @@
-use jade_notes::domain::service::LinkResolver;
+use arbolog_notes::domain::service::LinkResolver;
 
 use crate::support::mothers::NoteMother;
 

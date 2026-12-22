@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{Data, PropertyType};
+use arbolog_notes::domain::value_object::{Data, PropertyType};
 
 fn text(value: &str) -> Data {
     Data::Text(value.to_string())

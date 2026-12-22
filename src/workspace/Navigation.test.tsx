@@ -35,7 +35,7 @@ describe("navigation, history, sync and settings", () => {
     resetStores();
     calls = [];
     pinned = ["global-search:open"];
-    searchHits = [{ path: "ideas.md", line: 1, text: "Notes about jade" }];
+    searchHits = [{ path: "ideas.md", line: 1, text: "Notes about arbolog" }];
     preferences = {
       locale: "en",
       theme: "system",
@@ -83,7 +83,7 @@ describe("navigation, history, sync and settings", () => {
 
   it("runs commands from the palette, pinned first and then recent", async () => {
     // Arrange
-    preferences = { ...preferences, recentCommands: ["jade:sync"] };
+    preferences = { ...preferences, recentCommands: ["arbolog:sync"] };
     await openVault();
 
     // Act
@@ -160,8 +160,8 @@ describe("navigation, history, sync and settings", () => {
     // Assert
     await waitFor(() =>
       expect(called("notes_set_pinned_commands")).toEqual([
-        { ids: ["global-search:open", "jade:sync"] },
-        { ids: ["jade:sync"] },
+        { ids: ["global-search:open", "arbolog:sync"] },
+        { ids: ["arbolog:sync"] },
       ]),
     );
     expect(
@@ -434,7 +434,7 @@ describe("navigation, history, sync and settings", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "plan" }),
     ).toBeInTheDocument();
-    await screen.findByText("Notes about jade");
+    await screen.findByText("Notes about arbolog");
   });
 
   it("opens a note in a new tab from its context menu", async () => {
@@ -463,16 +463,16 @@ describe("navigation, history, sync and settings", () => {
     await userEvent.keyboard("{Control>}{Shift>}f{/Shift}{/Control}");
     await userEvent.type(
       screen.getByRole("searchbox", { name: "Search files and text…" }),
-      "jade",
+      "arbolog",
     );
     await userEvent.click(
-      await screen.findByRole("button", { name: /Notes about jade/ }),
+      await screen.findByRole("button", { name: /Notes about arbolog/ }),
     );
 
     // Assert
     await waitFor(() => expect(useVault.getState().selected).toBe("ideas.md"));
     expect(called("notes_search")).toContainEqual({
-      query: "jade",
+      query: "arbolog",
       order: "fileName",
     });
   });
@@ -483,9 +483,9 @@ describe("navigation, history, sync and settings", () => {
     await userEvent.keyboard("{Control>}{Shift>}f{/Shift}{/Control}");
     await userEvent.type(
       screen.getByRole("searchbox", { name: "Search files and text…" }),
-      "jade",
+      "arbolog",
     );
-    await screen.findByRole("button", { name: /Notes about jade/ });
+    await screen.findByRole("button", { name: /Notes about arbolog/ });
 
     // Act
     await userEvent.selectOptions(
@@ -496,7 +496,7 @@ describe("navigation, history, sync and settings", () => {
     // Assert
     await waitFor(() =>
       expect(called("notes_search")).toContainEqual({
-        query: "jade",
+        query: "arbolog",
         order: "modifiedNewest",
       }),
     );
@@ -536,7 +536,7 @@ describe("navigation, history, sync and settings", () => {
       {
         path: "ideas.md",
         line: 4,
-        text: "A very long introduction that goes on and on before the word jade appears",
+        text: "A very long introduction that goes on and on before the word arbolog appears",
       },
     ];
     await openVault();
@@ -545,13 +545,13 @@ describe("navigation, history, sync and settings", () => {
     // Act
     await userEvent.type(
       screen.getByRole("searchbox", { name: "Search files and text…" }),
-      "jade",
+      "arbolog",
     );
 
     // Assert
     expect(screen.getByText("Searching…")).toBeInTheDocument();
     const hit = await screen.findByRole("button", { name: /appears/ });
-    expect(hit.textContent).toBe("… and on before the word jade appears");
+    expect(hit.textContent).toBe("… and on before the word arbolog appears");
   });
 
   it("goes back to the tree from the search panel", async () => {
@@ -864,7 +864,7 @@ describe("navigation, history, sync and settings", () => {
         return [];
       case "notes_read_note":
         return args.path === "ideas.md"
-          ? "Notes about jade"
+          ? "Notes about arbolog"
           : "current content";
       case "notes_query_base":
         return {

@@ -12,7 +12,7 @@ import { RepositoryPicker } from "./RepositoryPicker";
 
 type Call = { command: string; args: Record<string, unknown> };
 
-const MANAGE_URL = "https://github.example.com/apps/jade/installations/new";
+const MANAGE_URL = "https://github.example.com/apps/arbolog/installations/new";
 
 describe("signing in with GitHub", () => {
   let calls: Call[];
@@ -122,7 +122,7 @@ describe("signing in with GitHub", () => {
     ).toBeInTheDocument();
   });
 
-  it("lists the repositories Jade may reach and picks one", async () => {
+  it("lists the repositories Arbolog may reach and picks one", async () => {
     // Arrange
     const picked: string[] = [];
     await renderWith(
@@ -143,7 +143,7 @@ describe("signing in with GitHub", () => {
     expect(picked).toEqual(["https://git.example.com/team/recipes.git"]);
   });
 
-  it("sends the user to GitHub when Jade may reach no repository", async () => {
+  it("sends the user to GitHub when Arbolog may reach no repository", async () => {
     // Arrange
     listing = { repositories: [], manageUrl: MANAGE_URL };
     await renderWith(<RepositoryPicker selected="" onPick={() => {}} />);
@@ -157,7 +157,7 @@ describe("signing in with GitHub", () => {
 
     // Assert
     expect(
-      screen.getByText(/Jade cannot reach any repository yet/),
+      screen.getByText(/Arbolog cannot reach any repository yet/),
     ).toBeInTheDocument();
     expect(called("plugin:opener|open_url")).toEqual([
       expect.objectContaining({ url: MANAGE_URL }),

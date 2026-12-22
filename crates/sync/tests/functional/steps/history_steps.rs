@@ -1,9 +1,9 @@
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
+use arbolog_sync::application::read_note_revision::{ReadNoteRevision, ReadNoteRevisionRequest};
+use arbolog_sync::domain::port::Revision;
+use arbolog_sync::infrastructure::Git2VersionControl;
 use cucumber::{then, when};
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
-use jade_sync::application::read_note_revision::{ReadNoteRevision, ReadNoteRevisionRequest};
-use jade_sync::domain::port::Revision;
-use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::world::SyncWorld;
 

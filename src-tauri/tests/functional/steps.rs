@@ -1,12 +1,12 @@
-use cucumber::{given, then, when};
-use jade_lib::view_models::{
+use arbolog_lib::view_models::{
     BaseTableView, CellView, ConflictCopyView, EmbeddedBaseView, FilterSettingsView,
     PropertyTypeView, PropertyValueView, PropertyView, ViewEditView, ViewSettingsView,
 };
+use cucumber::{given, then, when};
 
 use crate::world::AppWorld;
-use jade_lib::view_models::NewBookmarkView;
-use jade_lib::view_models::TemplateInsertionView;
+use arbolog_lib::view_models::NewBookmarkView;
+use arbolog_lib::view_models::TemplateInsertionView;
 
 #[given(expr = "a folder {string} with the note {string}")]
 fn a_folder_with_a_note(world: &mut AppWorld, folder: String, note: String) {
@@ -254,7 +254,7 @@ fn a_note_reads(world: &mut AppWorld, path: String, device: String, content: Str
 fn searching_finds(world: &mut AppWorld, query: String, device: String, path: String) {
     let hits = world
         .app(&device)
-        .search(&query, jade_lib::view_models::SearchOrderView::FileName)
+        .search(&query, arbolog_lib::view_models::SearchOrderView::FileName)
         .expect("search runs");
     assert!(hits.iter().any(|hit| hit.path == path));
 }
@@ -833,7 +833,7 @@ fn github_will_authorize(world: &mut AppWorld, pending: usize) {
     world.github.authorize_after(pending);
 }
 
-#[given(expr = "the Jade GitHub App was given the repository {string}")]
+#[given(expr = "the Arbolog GitHub App was given the repository {string}")]
 fn app_was_given(world: &mut AppWorld, full_name: String) {
     world.github.give_access_to(&full_name);
 }

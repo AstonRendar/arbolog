@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::BranchName;
+use arbolog_sync::domain::value_object::BranchName;
 
 #[test]
 fn accepts_conventional_branch_names() {

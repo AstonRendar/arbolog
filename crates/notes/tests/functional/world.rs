@@ -1,16 +1,16 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::find_outgoing_mentions::OutgoingMention;
-use jade_notes::application::follow_link::FollowedLink;
-use jade_notes::application::list_properties::PropertySummary;
-use jade_notes::application::list_tags::TagSummary;
-use jade_notes::application::open_dated_note::DatedNote;
-use jade_notes::application::open_vault::VaultInfo;
-use jade_notes::application::query_base::QueryBaseResponse;
-use jade_notes::application::resolve_links::ResolvedLink;
-use jade_notes::domain::model::WorkspaceLayout;
-use jade_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
-use jade_notes::domain::value_object::Data;
-use jade_notes::infrastructure::FsSnapshotStore;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::find_outgoing_mentions::OutgoingMention;
+use arbolog_notes::application::follow_link::FollowedLink;
+use arbolog_notes::application::list_properties::PropertySummary;
+use arbolog_notes::application::list_tags::TagSummary;
+use arbolog_notes::application::open_dated_note::DatedNote;
+use arbolog_notes::application::open_vault::VaultInfo;
+use arbolog_notes::application::query_base::QueryBaseResponse;
+use arbolog_notes::application::resolve_links::ResolvedLink;
+use arbolog_notes::domain::model::WorkspaceLayout;
+use arbolog_notes::domain::service::{Backlink, LinkGraph, Mention, SearchHit};
+use arbolog_notes::domain::value_object::Data;
+use arbolog_notes::infrastructure::FsSnapshotStore;
 use tempfile::TempDir;
 
 #[derive(Debug, cucumber::World)]

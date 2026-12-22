@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{
+use arbolog_notes::domain::value_object::{
     Data, FilesAndLinks, LinkFormat, NewFileLocation, TrashOption, VaultPath,
 };
 

@@ -1,8 +1,8 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::list_authorized_repositories::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::list_authorized_repositories::{
     ListAuthorizedRepositories, ListAuthorizedRepositoriesError,
 };
-use jade_sync::domain::port::HostingError;
+use arbolog_sync::domain::port::HostingError;
 use mockall::predicate::eq;
 
 use crate::support::mocks::{MockCredentialStore, MockRepositoryCatalog};

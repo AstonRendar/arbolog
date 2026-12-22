@@ -1,7 +1,7 @@
-use jade_notes::domain::model::{
+use arbolog_notes::domain::model::{
     Canvas, CanvasEdge, CanvasNode, CanvasNodeKind, InvalidCanvasError,
 };
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::value_object::Data;
 
 #[test]
 fn reads_every_kind_of_node_and_the_edges() {

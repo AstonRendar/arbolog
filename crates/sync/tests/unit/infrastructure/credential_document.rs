@@ -1,5 +1,5 @@
-use jade_sync::domain::model::{GitHubSession, StoredCredential};
-use jade_sync::infrastructure::{decode_credential, encode_credential};
+use arbolog_sync::domain::model::{GitHubSession, StoredCredential};
+use arbolog_sync::infrastructure::{decode_credential, encode_credential};
 
 use crate::support::mothers::{SessionMother, SyncMother};
 

@@ -1,5 +1,5 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::init_repository::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::init_repository::{
     InitRepository, InitRepositoryError, InitRepositoryRequest,
 };
 use mockall::predicate::eq;

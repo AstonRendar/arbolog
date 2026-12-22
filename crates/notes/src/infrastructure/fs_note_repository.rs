@@ -7,7 +7,7 @@ use crate::domain::model::{EntryKind, FileMetadata, Note, VaultEntry};
 use crate::domain::port::{NoteRepository, NoteRepositoryError};
 use crate::domain::value_object::{NotePath, VaultPath, VaultRoot};
 
-const TEMPORARY_SUFFIX: &str = ".jade-tmp";
+const TEMPORARY_SUFFIX: &str = ".arbolog-tmp";
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FsNoteRepository;

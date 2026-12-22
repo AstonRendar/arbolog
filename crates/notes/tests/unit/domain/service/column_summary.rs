@@ -1,5 +1,5 @@
-use jade_notes::domain::model::{Cell, Summary};
-use jade_notes::domain::service::ColumnSummary;
+use arbolog_notes::domain::model::{Cell, Summary};
+use arbolog_notes::domain::service::ColumnSummary;
 
 fn numbers() -> Vec<Cell> {
     vec![

@@ -1,15 +1,15 @@
-use jade_preferences::application::error::PreferencesError;
-use jade_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
-use jade_preferences::application::get_preferences::GetPreferences;
-use jade_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
-use jade_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
-use jade_preferences::application::update_preferences::{
+use arbolog_preferences::application::error::PreferencesError;
+use arbolog_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
+use arbolog_preferences::application::get_preferences::GetPreferences;
+use arbolog_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
+use arbolog_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
+use arbolog_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
 };
-use jade_preferences::domain::model::Preferences;
-use jade_preferences::domain::port::PreferencesStorageError;
-use jade_preferences::domain::value_object::Theme;
-use jade_shared::application::use_case::UseCase;
+use arbolog_preferences::domain::model::Preferences;
+use arbolog_preferences::domain::port::PreferencesStorageError;
+use arbolog_preferences::domain::value_object::Theme;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::MockPreferencesRepository;
 

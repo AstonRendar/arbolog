@@ -1,10 +1,10 @@
-use cucumber::{then, when};
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::get_repository_status::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::get_repository_status::{
     GetRepositoryStatus, GetRepositoryStatusRequest, RepositoryState,
 };
-use jade_sync::domain::port::RepositoryStatus;
-use jade_sync::infrastructure::Git2VersionControl;
+use arbolog_sync::domain::port::RepositoryStatus;
+use arbolog_sync::infrastructure::Git2VersionControl;
+use cucumber::{then, when};
 
 use crate::world::SyncWorld;
 

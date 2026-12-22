@@ -89,7 +89,7 @@ Feature: Application flows across contexts
 
   Scenario: Signing in with GitHub through the app
     Given GitHub will authorize the sign-in after 1 pending poll
-    And the Jade GitHub App was given the repository "team/vault"
+    And the Arbolog GitHub App was given the repository "team/vault"
     When the app on "laptop" starts signing in with GitHub
     Then the app on "laptop" shows the code "WDJB-MJHT"
     And polling the sign-in on "laptop" answers "pending"

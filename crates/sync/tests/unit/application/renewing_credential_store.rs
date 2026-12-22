@@ -1,6 +1,6 @@
-use jade_sync::application::renewing_credential_store::RenewingCredentialStore;
-use jade_sync::domain::model::{GitHubSession, StoredCredential};
-use jade_sync::domain::port::{CredentialStore, CredentialStoreError, HostingError};
+use arbolog_sync::application::renewing_credential_store::RenewingCredentialStore;
+use arbolog_sync::domain::model::{GitHubSession, StoredCredential};
+use arbolog_sync::domain::port::{CredentialStore, CredentialStoreError, HostingError};
 use mockall::predicate::eq;
 
 use crate::support::mocks::{MockAuthorizationServer, MockClock, MockCredentialRepository};
@@ -165,7 +165,7 @@ fn exposes_its_repository() {
     given_stored(&mut ports.repository, None);
 
     // Act
-    let stored = jade_sync::domain::port::CredentialRepository::load(store(ports).repository());
+    let stored = arbolog_sync::domain::port::CredentialRepository::load(store(ports).repository());
 
     // Assert
     assert_eq!(stored, Ok(None));

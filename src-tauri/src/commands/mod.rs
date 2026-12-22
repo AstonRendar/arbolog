@@ -6,26 +6,26 @@ pub mod sync;
 
 use std::sync::Arc;
 
-use jade_notes::infrastructure::OsTrash;
-use jade_sync::infrastructure::{
+use arbolog_notes::infrastructure::OsTrash;
+use arbolog_sync::infrastructure::{
     GitHubClient, HostnameDeviceInfo, KeyringCredentialRepository, SystemClock,
 };
 
 use tauri::{AppHandle, Manager};
 
 use crate::errors::ErrorView;
-use crate::wiring::Jade;
+use crate::wiring::Arbolog;
 
-pub type AppJade =
-    Jade<KeyringCredentialRepository, SystemClock, HostnameDeviceInfo, OsTrash, GitHubClient>;
+pub type AppArbolog =
+    Arbolog<KeyringCredentialRepository, SystemClock, HostnameDeviceInfo, OsTrash, GitHubClient>;
 
-pub async fn blocking<T, F>(jade: &Arc<AppJade>, task: F) -> Result<T, ErrorView>
+pub async fn blocking<T, F>(arbolog: &Arc<AppArbolog>, task: F) -> Result<T, ErrorView>
 where
     T: Send + 'static,
-    F: FnOnce(&AppJade) -> Result<T, ErrorView> + Send + 'static,
+    F: FnOnce(&AppArbolog) -> Result<T, ErrorView> + Send + 'static,
 {
-    let jade = Arc::clone(jade);
-    tauri::async_runtime::spawn_blocking(move || task(&jade))
+    let arbolog = Arc::clone(arbolog);
+    tauri::async_runtime::spawn_blocking(move || task(&arbolog))
         .await
         .map_err(|error| ErrorView::unexpected(error.to_string()))?
 }

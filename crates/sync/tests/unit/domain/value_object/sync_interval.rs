@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::SyncInterval;
+use arbolog_sync::domain::value_object::SyncInterval;
 
 #[test]
 fn defaults_to_five_minutes() {

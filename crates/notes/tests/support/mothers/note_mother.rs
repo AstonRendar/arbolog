@@ -1,5 +1,5 @@
-use jade_notes::domain::model::Note;
-use jade_notes::domain::value_object::{NotePath, VaultPath, VaultRoot};
+use arbolog_notes::domain::model::Note;
+use arbolog_notes::domain::value_object::{NotePath, VaultPath, VaultRoot};
 
 pub const VAULT: &str = abs!("/vaults/notes");
 

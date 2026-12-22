@@ -1,6 +1,6 @@
-use jade_notes::domain::model::{Base, BaseTable, CardLayout, Cell, FileRecord, TableColumn};
-use jade_notes::domain::service::BaseQuery;
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::model::{Base, BaseTable, CardLayout, Cell, FileRecord, TableColumn};
+use arbolog_notes::domain::service::BaseQuery;
+use arbolog_notes::domain::value_object::Data;
 
 use crate::support::mothers::FileRecordMother;
 

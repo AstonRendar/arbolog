@@ -1,19 +1,19 @@
+use arbolog_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
+use arbolog_notes::application::create_note::{CreateNote, CreateNoteRequest};
+use arbolog_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use arbolog_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
+use arbolog_notes::application::merge_note::{MergeNote, MergeNoteRequest};
+use arbolog_notes::application::open_vault::{OpenVault, OpenVaultRequest};
+use arbolog_notes::application::read_note::{ReadNote, ReadNoteRequest};
+use arbolog_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
+use arbolog_notes::application::save_note::{SaveNote, SaveNoteRequest};
+use arbolog_notes::domain::model::{EntryKind, VaultEntry};
+use arbolog_notes::domain::value_object::VaultPath;
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::{given, then, when};
-use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
-use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
-use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
-use jade_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
-use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
-use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
-use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
-use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
-use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
-use jade_notes::domain::model::{EntryKind, VaultEntry};
-use jade_notes::domain::value_object::VaultPath;
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use crate::doubles::NoSystemTrash;
 use crate::world::NotesWorld;
@@ -254,13 +254,13 @@ fn creating_again_fails(world: &mut NotesWorld) {
 fn create_vault(
     world: &NotesWorld,
     name: &str,
-) -> Result<jade_notes::application::open_vault::VaultInfo, NotesError> {
+) -> Result<arbolog_notes::application::open_vault::VaultInfo, NotesError> {
     let parent = std::path::Path::new(&world.root())
         .join("vaults")
         .display()
         .to_string();
-    jade_notes::application::create_vault::CreateVault::new(FsNoteRepository).execute(
-        jade_notes::application::create_vault::CreateVaultRequest {
+    arbolog_notes::application::create_vault::CreateVault::new(FsNoteRepository).execute(
+        arbolog_notes::application::create_vault::CreateVaultRequest {
             parent,
             name: name.to_string(),
         },
@@ -270,15 +270,16 @@ fn create_vault(
 #[when(expr = "the vault {string} is deleted")]
 fn the_vault_is_deleted(world: &mut NotesWorld, name: String) {
     let container = vaults_folder(world);
-    let result = jade_notes::application::delete_vault::DeleteVault::new(FsNoteRepository).execute(
-        jade_notes::application::delete_vault::DeleteVaultRequest {
-            vault_root: std::path::Path::new(&container)
-                .join(name)
-                .display()
-                .to_string(),
-            container,
-        },
-    );
+    let result = arbolog_notes::application::delete_vault::DeleteVault::new(FsNoteRepository)
+        .execute(
+            arbolog_notes::application::delete_vault::DeleteVaultRequest {
+                vault_root: std::path::Path::new(&container)
+                    .join(name)
+                    .display()
+                    .to_string(),
+                container,
+            },
+        );
     world.record(result);
 }
 

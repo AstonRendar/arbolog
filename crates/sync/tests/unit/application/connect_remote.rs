@@ -1,5 +1,5 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::connect_remote::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::connect_remote::{
     ConnectRemote, ConnectRemoteError, ConnectRemoteRequest,
 };
 use mockall::predicate::eq;

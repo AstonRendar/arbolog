@@ -1,7 +1,7 @@
-use jade_notes::domain::model::{
+use arbolog_notes::domain::model::{
     BaseDocument, FilterSettings, SortSetting, ViewEdit, ViewSettings,
 };
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::value_object::Data;
 
 fn text(value: &str) -> Data {
     Data::Text(value.to_string())

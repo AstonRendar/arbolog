@@ -12,7 +12,7 @@ use crate::domain::value_object::{
     AccessToken, DeviceAuthorization, HostedRepository, RefreshToken, RemoteUrl,
 };
 
-const USER_AGENT: &str = "Jade";
+const USER_AGENT: &str = "Arbolog";
 const TIMEOUT: Duration = Duration::from_secs(30);
 const PAGE_SIZE: usize = 100;
 const DEVICE_GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
@@ -32,7 +32,7 @@ impl Default for GitHubEndpoints {
     }
 }
 
-/// The Jade GitHub App seen from the device: its OAuth device flow and the repositories
+/// The Arbolog GitHub App seen from the device: its OAuth device flow and the repositories
 /// its installations reach.
 #[derive(Debug, Clone)]
 pub struct GitHubClient {

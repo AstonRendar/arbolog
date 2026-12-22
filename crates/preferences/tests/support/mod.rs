@@ -1,5 +1,5 @@
-use jade_preferences::domain::model::Preferences;
-use jade_preferences::domain::port::{PreferencesRepository, PreferencesStorageError};
+use arbolog_preferences::domain::model::Preferences;
+use arbolog_preferences::domain::port::{PreferencesRepository, PreferencesStorageError};
 use mockall::mock;
 
 mock! {

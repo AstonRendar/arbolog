@@ -40,7 +40,7 @@ pub enum ViewEdit {
     Delete,
 }
 
-/// A `.base` file as written, so views can be changed without losing the keys Jade does not edit.
+/// A `.base` file as written, so views can be changed without losing the keys Arbolog does not edit.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BaseDocument {
     entries: Vec<(String, Data)>,

@@ -1,6 +1,6 @@
-use jade_notes::domain::model::Note;
-use jade_notes::domain::service::{NoteSearch, SearchHit, SearchableNote};
-use jade_notes::domain::value_object::{Data, SearchQuery};
+use arbolog_notes::domain::model::Note;
+use arbolog_notes::domain::service::{NoteSearch, SearchHit, SearchableNote};
+use arbolog_notes::domain::value_object::{Data, SearchQuery};
 
 use crate::support::mothers::NoteMother;
 
@@ -8,19 +8,19 @@ use crate::support::mothers::NoteMother;
 fn finds_matching_lines_in_every_note() {
     // Arrange
     let notes = vec![
-        note("a.md", "Jade notes\nnothing"),
-        note("b.md", "other\n  more about JADE  "),
+        note("a.md", "Arbolog notes\nnothing"),
+        note("b.md", "other\n  more about ARBOLOG  "),
     ];
 
     // Act
-    let hits = NoteSearch::default().search(&query("jade"), &notes);
+    let hits = NoteSearch::default().search(&query("arbolog"), &notes);
 
     // Assert
     assert_eq!(
         hits,
         vec![
-            hit("a.md", 1, "Jade notes"),
-            hit("b.md", 2, "more about JADE")
+            hit("a.md", 1, "Arbolog notes"),
+            hit("b.md", 2, "more about ARBOLOG")
         ]
     );
 }
@@ -28,7 +28,7 @@ fn finds_matching_lines_in_every_note() {
 #[test]
 fn matches_note_titles_even_without_content_hits() {
     // Arrange
-    let notes = vec![note("projects/Jade roadmap.md", "nothing here")];
+    let notes = vec![note("projects/Arbolog roadmap.md", "nothing here")];
 
     // Act
     let hits = NoteSearch::default().search(&query("roadmap"), &notes);
@@ -36,17 +36,17 @@ fn matches_note_titles_even_without_content_hits() {
     // Assert
     assert_eq!(
         hits,
-        vec![hit("projects/Jade roadmap.md", 0, "Jade roadmap")]
+        vec![hit("projects/Arbolog roadmap.md", 0, "Arbolog roadmap")]
     );
 }
 
 #[test]
 fn stops_at_the_result_limit() {
     // Arrange
-    let notes = vec![note("a.md", "jade\njade\njade")];
+    let notes = vec![note("a.md", "arbolog\narbolog\narbolog")];
 
     // Act
-    let hits = NoteSearch::with_limit(2).search(&query("jade"), &notes);
+    let hits = NoteSearch::with_limit(2).search(&query("arbolog"), &notes);
 
     // Assert
     assert_eq!(hits.len(), 2);
@@ -56,17 +56,17 @@ fn stops_at_the_result_limit() {
 fn combines_terms_with_and_or_negation_and_groups() {
     // Arrange
     let notes = vec![
-        note("a.md", "jade notes"),
-        note("b.md", "jade draft"),
+        note("a.md", "arbolog notes"),
+        note("b.md", "arbolog draft"),
         note("c.md", "obsidian notes"),
     ];
 
     // Act
     let found = [
-        "jade -draft",
-        "jade OR obsidian",
+        "arbolog -draft",
+        "arbolog OR obsidian",
         "(draft OR obsidian) -notes",
-        "\"jade notes\"",
+        "\"arbolog notes\"",
         "/^obs.*s$/",
     ]
     .map(|raw| paths(&NoteSearch::default().search(&query(raw), &notes)));

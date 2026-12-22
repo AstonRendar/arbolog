@@ -11,7 +11,7 @@ pub enum AuthorizationPoll {
     Expired,
 }
 
-/// GitHub's OAuth device flow for the Jade GitHub App.
+/// GitHub's OAuth device flow for the Arbolog GitHub App.
 pub trait AuthorizationServer {
     fn request_device_code(&self) -> Result<DeviceAuthorization, HostingError>;
     fn poll(&self, device_code: &str) -> Result<AuthorizationPoll, HostingError>;

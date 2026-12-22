@@ -1,4 +1,4 @@
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use super::canvas_file::{self, canvas_path};
 use super::error::{vault_root, NotesError};

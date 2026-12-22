@@ -1,4 +1,4 @@
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::domain::port::{RepositoryStatus, VersionControl, VersionControlError};
 use crate::domain::value_object::{InvalidWorkingDirectoryError, WorkingDirectory};

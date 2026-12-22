@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::{HostedRepository, RemoteUrl};
+use arbolog_sync::domain::value_object::{HostedRepository, RemoteUrl};
 
 #[test]
 fn describes_a_repository_the_account_can_reach() {

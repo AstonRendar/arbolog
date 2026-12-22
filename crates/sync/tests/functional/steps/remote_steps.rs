@@ -1,8 +1,8 @@
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
+use arbolog_sync::application::init_repository::{InitRepository, InitRepositoryRequest};
+use arbolog_sync::infrastructure::Git2VersionControl;
 use cucumber::{given, then};
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
-use jade_sync::application::init_repository::{InitRepository, InitRepositoryRequest};
-use jade_sync::infrastructure::Git2VersionControl;
 
 use crate::world::SyncWorld;
 

@@ -1,15 +1,15 @@
 use std::sync::{Arc, Mutex};
 
-use jade_notes::application::error::NotesError;
-use jade_notes::application::read_properties_display::{
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::read_properties_display::{
     ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
 };
-use jade_notes::application::set_properties_display::{
+use arbolog_notes::application::set_properties_display::{
     SetPropertiesDisplay, SetPropertiesDisplayRequest,
 };
-use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
-use jade_notes::domain::value_object::{Data, PropertiesDisplay};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::domain::port::{DataFormatError, NoteRepositoryError};
+use arbolog_notes::domain::value_object::{Data, PropertiesDisplay};
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;

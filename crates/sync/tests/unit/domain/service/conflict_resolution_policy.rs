@@ -1,4 +1,4 @@
-use jade_sync::domain::service::{ConflictResolution, ConflictResolutionPolicy, FileChange};
+use arbolog_sync::domain::service::{ConflictResolution, ConflictResolutionPolicy, FileChange};
 
 #[test]
 fn keeps_local_and_copies_remote_when_both_sides_modified_the_file() {

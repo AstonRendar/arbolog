@@ -1,4 +1,4 @@
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use super::list_branches::{refresh_remote_branches, ListBranchesError};
 use crate::domain::port::{

@@ -1,4 +1,4 @@
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use super::canvas_file::{self, canvas_path};
 use super::error::{vault_root, NotesError};
@@ -39,7 +39,7 @@ pub struct CanvasEdgeRequest {
     pub color: Option<String>,
 }
 
-/// Writes a canvas's nodes and edges, keeping what Jade does not know about each of them.
+/// Writes a canvas's nodes and edges, keeping what Arbolog does not know about each of them.
 pub struct SaveCanvas<R, F> {
     repository: R,
     format: F,

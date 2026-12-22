@@ -1,13 +1,13 @@
 use std::sync::{Arc, Mutex};
 
-use jade_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
-use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
-use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
-use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
-use jade_notes::domain::value_object::Data;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
+use arbolog_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
+use arbolog_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
+use arbolog_notes::domain::port::{DataFormatError, NoteRepositoryError};
+use arbolog_notes::domain::value_object::Data;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;
@@ -131,7 +131,7 @@ fn leaves_a_malformed_bookmarks_file_untouched_and_reports_storage_failures() {
 
     // Act
     let from_malformed = AddBookmark::new(malformed, given_the_documents_are_understood())
-        .execute(add("search", "jade", None));
+        .execute(add("search", "arbolog", None));
     let from_unreadable =
         ListBookmarks::new(unreadable, MockDataFormat::new()).execute(ListBookmarksRequest {
             vault_root: VAULT.to_string(),

@@ -1,11 +1,11 @@
-use cucumber::{then, when};
-use jade_notes::application::create_canvas::{CreateCanvas, CreateCanvasRequest};
-use jade_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
-use jade_notes::application::save_canvas::{
+use arbolog_notes::application::create_canvas::{CreateCanvas, CreateCanvasRequest};
+use arbolog_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
+use arbolog_notes::application::save_canvas::{
     CanvasEdgeRequest, CanvasNodeRequest, SaveCanvas, SaveCanvasRequest,
 };
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::{then, when};
 
 use crate::world::NotesWorld;
 

@@ -1,18 +1,18 @@
 use std::sync::{Arc, Mutex};
 
-use jade_notes::application::delete_workspace::{DeleteWorkspace, DeleteWorkspaceRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::application::list_workspaces::{
+use arbolog_notes::application::delete_workspace::{DeleteWorkspace, DeleteWorkspaceRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::list_workspaces::{
     ListWorkspaces, ListWorkspacesRequest, WorkspaceList,
 };
-use jade_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
-use jade_notes::application::save_workspace::{
+use arbolog_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
+use arbolog_notes::application::save_workspace::{
     SaveWorkspace, SaveWorkspaceRequest, WorkspacePaneRequest,
 };
-use jade_notes::domain::model::{SplitDirection, WorkspaceLayout, WorkspacePane};
-use jade_notes::domain::port::NoteRepositoryError;
-use jade_notes::domain::value_object::Data;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::domain::model::{SplitDirection, WorkspaceLayout, WorkspacePane};
+use arbolog_notes::domain::port::NoteRepositoryError;
+use arbolog_notes::domain::value_object::Data;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;

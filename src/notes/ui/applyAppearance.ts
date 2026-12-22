@@ -1,6 +1,6 @@
 import type { AppearanceView } from "../../shared/bindings/AppearanceView";
 
-const SNIPPETS_ELEMENT = "jade-css-snippets";
+const SNIPPETS_ELEMENT = "arbolog-css-snippets";
 const ACCENT_VARIABLES = ["--accent", "--accent-text", "--hover", "--selected"];
 const FONT_VARIABLES: [keyof AppearanceView, string, string][] = [
   ["interfaceFont", "--font-interface", "system-ui, sans-serif"],

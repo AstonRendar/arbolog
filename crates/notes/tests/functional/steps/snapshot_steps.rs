@@ -1,9 +1,9 @@
+use arbolog_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
+use arbolog_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
+use arbolog_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::gherkin::Step;
 use cucumber::{then, when};
-use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
-use jade_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
-use jade_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
-use jade_shared::application::use_case::UseCase;
 
 use super::link_steps::table_rows;
 use crate::doubles::FixedClock;

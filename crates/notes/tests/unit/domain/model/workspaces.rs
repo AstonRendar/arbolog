@@ -1,7 +1,7 @@
-use jade_notes::domain::model::{
+use arbolog_notes::domain::model::{
     InvalidWorkspacesError, SplitDirection, WorkspaceLayout, WorkspacePane, Workspaces,
 };
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::value_object::Data;
 
 #[test]
 fn reads_the_layouts_obsidian_saved() {

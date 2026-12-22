@@ -1,4 +1,4 @@
-use jade_sync::domain::model::{GitHubSession, GrantedTokens, Renewal};
+use arbolog_sync::domain::model::{GitHubSession, GrantedTokens, Renewal};
 
 use crate::support::mothers::{SessionMother, EIGHT_HOURS, SIX_MONTHS};
 

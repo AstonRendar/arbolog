@@ -1,8 +1,10 @@
+use arbolog_notes::application::read_files_and_links::{
+    ReadFilesAndLinks, ReadFilesAndLinksRequest,
+};
+use arbolog_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::{then, when};
-use jade_notes::application::read_files_and_links::{ReadFilesAndLinks, ReadFilesAndLinksRequest};
-use jade_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
 

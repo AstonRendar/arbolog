@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{NotePath, VaultPath};
+use arbolog_notes::domain::value_object::{NotePath, VaultPath};
 
 #[test]
 fn accepts_markdown_files_in_any_case() {

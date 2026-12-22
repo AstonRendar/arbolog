@@ -1,4 +1,4 @@
-const PREFIX = "jade:folds:";
+const PREFIX = "arbolog:folds:";
 
 function keyOf(vault: string, path: string): string {
   return `${PREFIX}${vault}:${path}`;

@@ -2,7 +2,7 @@ Feature: Note properties
   Background:
     Given an empty vault
 
-  Scenario: Properties written by Jade are read back unchanged
+  Scenario: Properties written by Arbolog are read back unchanged
     When the properties of "body" are set to:
       | key     | value             |
       | tipo    | personaje         |

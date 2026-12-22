@@ -1,5 +1,5 @@
-use jade_notes::domain::service::YamlWriter;
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::service::YamlWriter;
+use arbolog_notes::domain::value_object::Data;
 
 fn text(value: &str) -> Data {
     Data::Text(value.to_string())

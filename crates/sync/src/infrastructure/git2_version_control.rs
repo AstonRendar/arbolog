@@ -22,8 +22,8 @@ use crate::domain::value_object::{
 
 const ORIGIN: &str = "origin";
 const MAX_FILE_SIZE_BYTES: u64 = 100 * 1024 * 1024;
-const FALLBACK_AUTHOR_NAME: &str = "Jade";
-const FALLBACK_AUTHOR_EMAIL: &str = "jade@localhost";
+const FALLBACK_AUTHOR_NAME: &str = "Arbolog";
+const FALLBACK_AUTHOR_EMAIL: &str = "arbolog@localhost";
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Git2VersionControl;

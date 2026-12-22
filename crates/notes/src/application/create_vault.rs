@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
 use super::open_vault::VaultInfo;

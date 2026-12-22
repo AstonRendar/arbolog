@@ -6,7 +6,7 @@ members = ["crates/*", "src-tauri"]
 version = "0.7.0"
 edition = "2021"
 license = "GPL-3.0-only"
-repository = "https://github.com/AstonRendar/jade"
+repository = "https://github.com/AstonRendar/arbolog"
 
 [workspace.dependencies]
 regex = "1"
@@ -25,7 +25,7 @@ mockall = "0.13"
 cucumber = "0.23"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 git2 = { version = "0.21", default-features = false, features = ["https", "vendored-libgit2", "vendored-openssl"] }
-jade-shared = { path = "crates/shared" }
+arbolog-shared = { path = "crates/shared" }
 
 [workspace.lints.clippy]
 unwrap_used = "deny"

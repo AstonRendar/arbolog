@@ -9,7 +9,7 @@ import { Notifications } from "../shared/ui/Notifications";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { deepLinkGateway } from "../shared/gateway/deepLinkGateway";
 import { AppShell } from "./AppShell";
-import { followJadeLink } from "./followJadeLink";
+import { followArbologLink } from "./followArbologLink";
 import { usePlatform } from "./platformStore";
 import { WelcomeScreen } from "./WelcomeScreen";
 
@@ -23,7 +23,7 @@ export function Workspace({ i18n }: { i18n: i18n }) {
     void reportingErrors(() => usePlatform.getState().load());
   }, []);
 
-  useEffect(() => followJadeLinks(), []);
+  useEffect(() => followArbologLinks(), []);
 
   useEffect(() => {
     void i18n.changeLanguage(locale ?? resolveLocale(navigator.languages));
@@ -39,10 +39,10 @@ export function Workspace({ i18n }: { i18n: i18n }) {
   );
 }
 
-function followJadeLinks(): () => void {
+function followArbologLinks(): () => void {
   const follow = (urls: string[]) => {
     for (const url of urls) {
-      void reportingErrors(() => followJadeLink(url));
+      void reportingErrors(() => followArbologLink(url));
     }
   };
   let stop: (() => void) | null = null;

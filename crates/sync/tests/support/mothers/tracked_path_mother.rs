@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::TrackedPath;
+use arbolog_sync::domain::value_object::TrackedPath;
 
 pub struct TrackedPathMother;
 

@@ -1,8 +1,8 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::get_repository_status::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::get_repository_status::{
     GetRepositoryStatus, GetRepositoryStatusRequest, RepositoryState,
 };
-use jade_sync::domain::port::RepositoryStatus;
+use arbolog_sync::domain::port::RepositoryStatus;
 
 use crate::support::mocks::MockVersionControl;
 use crate::support::mothers::{SyncMother, VAULT_DIR};

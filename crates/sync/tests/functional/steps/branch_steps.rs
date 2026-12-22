@@ -1,9 +1,11 @@
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::list_branches::{ListBranches, ListBranchesRequest};
+use arbolog_sync::application::switch_branch::{
+    SwitchBranch, SwitchBranchError, SwitchBranchRequest,
+};
+use arbolog_sync::domain::port::VersionControlError;
+use arbolog_sync::infrastructure::{Git2VersionControl, InMemoryCredentialStore};
 use cucumber::{given, then, when};
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::list_branches::{ListBranches, ListBranchesRequest};
-use jade_sync::application::switch_branch::{SwitchBranch, SwitchBranchError, SwitchBranchRequest};
-use jade_sync::domain::port::VersionControlError;
-use jade_sync::infrastructure::{Git2VersionControl, InMemoryCredentialStore};
 
 use crate::doubles::NamedDevice;
 use crate::world::SyncWorld;

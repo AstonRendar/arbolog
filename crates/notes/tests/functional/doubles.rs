@@ -1,5 +1,5 @@
-use jade_notes::domain::port::{Clock, SystemTrash, SystemTrashError};
-use jade_notes::domain::value_object::{VaultPath, VaultRoot};
+use arbolog_notes::domain::port::{Clock, SystemTrash, SystemTrashError};
+use arbolog_notes::domain::value_object::{VaultPath, VaultRoot};
 
 pub const NOW: i64 = 1_796_571_000_000;
 

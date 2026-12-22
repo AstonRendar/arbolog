@@ -1,10 +1,10 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
-use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
-use jade_notes::domain::model::{EntryKind, VaultEntry};
-use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
-use jade_notes::domain::value_object::{Data, VaultPath};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
+use arbolog_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
+use arbolog_notes::domain::model::{EntryKind, VaultEntry};
+use arbolog_notes::domain::port::{DataFormatError, NoteRepositoryError};
+use arbolog_notes::domain::value_object::{Data, VaultPath};
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;

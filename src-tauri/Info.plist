@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Jade records audio notes into your vault.</string>
+  <string>Arbolog records audio notes into your vault.</string>
 </dict>
 </plist>

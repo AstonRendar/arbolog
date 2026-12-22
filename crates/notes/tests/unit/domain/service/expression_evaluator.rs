@@ -1,6 +1,6 @@
-use jade_notes::domain::model::FileRecord;
-use jade_notes::domain::service::{parse_date, ExpressionEvaluator, Scope, Value};
-use jade_notes::domain::value_object::{Data, Expression};
+use arbolog_notes::domain::model::FileRecord;
+use arbolog_notes::domain::service::{parse_date, ExpressionEvaluator, Scope, Value};
+use arbolog_notes::domain::value_object::{Data, Expression};
 
 use crate::support::mocks::NOW;
 use crate::support::mothers::{FileRecordMother, MODIFIED_MS};

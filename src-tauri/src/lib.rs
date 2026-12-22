@@ -10,16 +10,16 @@ pub mod wiring;
 
 use std::sync::Arc;
 
-use jade_notes::infrastructure::OsTrash;
-use jade_sync::infrastructure::{
+use arbolog_notes::infrastructure::OsTrash;
+use arbolog_sync::infrastructure::{
     GitHubClient, GitHubEndpoints, HostnameDeviceInfo, KeyringCredentialRepository, SystemClock,
 };
 use tauri::Manager;
 
-use crate::commands::{app as app_commands, editor, notes, preferences, sync, AppJade};
+use crate::commands::{app as app_commands, editor, notes, preferences, sync, AppArbolog};
 use crate::flush::FlushCoordinator;
 use crate::watcher::VaultWatcher;
-use crate::wiring::Jade;
+use crate::wiring::Arbolog;
 
 const PREFERENCES_FILE: &str = "preferences.json";
 const SNAPSHOTS_FOLDER: &str = "snapshots";
@@ -32,12 +32,12 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .setup(|app| {
             #[cfg(any(target_os = "linux", windows))]
-            register_jade_links(app);
+            register_arbolog_links(app);
             #[cfg(target_os = "android")]
-            jade_sync::infrastructure::SystemCertificates::trust_android_store();
+            arbolog_sync::infrastructure::SystemCertificates::trust_android_store();
             let preferences_file = app.path().app_config_dir()?.join(PREFERENCES_FILE);
             let snapshots_folder = app.path().app_data_dir()?.join(SNAPSHOTS_FOLDER);
-            let jade: Arc<AppJade> = Arc::new(Jade::new(
+            let arbolog: Arc<AppArbolog> = Arc::new(Arbolog::new(
                 preferences_file,
                 snapshots_folder,
                 KeyringCredentialRepository::new(&app.config().identifier),
@@ -46,11 +46,11 @@ pub fn run() {
                 OsTrash,
                 GitHubClient::new(github_app::CLIENT_ID, GitHubEndpoints::default()),
             ));
-            app.manage(Arc::clone(&jade));
+            app.manage(Arc::clone(&arbolog));
             let flush = Arc::new(FlushCoordinator::default());
             app.manage(Arc::clone(&flush));
             app.manage(VaultWatcher::default());
-            scheduler::spawn(app.handle().clone(), jade, flush);
+            scheduler::spawn(app.handle().clone(), arbolog, flush);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -146,15 +146,15 @@ pub fn run() {
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
-        eprintln!("Jade failed to start: {error}");
+        eprintln!("Arbolog failed to start: {error}");
         std::process::exit(1);
     }
 }
 
 #[cfg(any(target_os = "linux", windows))]
-fn register_jade_links(app: &tauri::App) {
+fn register_arbolog_links(app: &tauri::App) {
     use tauri_plugin_deep_link::DeepLinkExt;
     if let Err(error) = app.deep_link().register_all() {
-        eprintln!("jade:// links not registered: {error}");
+        eprintln!("arbolog:// links not registered: {error}");
     }
 }

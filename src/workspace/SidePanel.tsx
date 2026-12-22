@@ -34,7 +34,7 @@ const TABS: Array<{ tab: Tab; icon: string }> = [
   { tab: "history", icon: "◷" },
 ];
 
-const TAB_KEY = "jade:side-panel-tab";
+const TAB_KEY = "arbolog:side-panel-tab";
 
 function rememberedTab(): Tab {
   const stored = localStorage.getItem(TAB_KEY);

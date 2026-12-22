@@ -1,4 +1,4 @@
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use super::bookmarks_file;
 use super::error::{vault_root, NotesError};

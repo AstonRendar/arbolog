@@ -81,7 +81,7 @@ pub enum InvalidCanvasError {
     UnknownSide(String),
 }
 
-/// A JSON Canvas file (`.canvas`); keys Jade does not know are kept, per node and edge id.
+/// A JSON Canvas file (`.canvas`); keys Arbolog does not know are kept, per node and edge id.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Canvas {
     document: Vec<(String, Data)>,

@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::{CommitMessage, DeviceName};
+use arbolog_sync::domain::value_object::{CommitMessage, DeviceName};
 
 #[test]
 fn keeps_a_meaningful_message() {

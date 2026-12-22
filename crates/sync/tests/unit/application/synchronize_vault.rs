@@ -1,14 +1,14 @@
 use std::collections::BTreeSet;
 
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::synchronize_vault::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::synchronize_vault::{
     ConflictCopy, SyncReport, SynchronizeVault, SynchronizeVaultError, SynchronizeVaultRequest,
 };
-use jade_sync::domain::port::{
+use arbolog_sync::domain::port::{
     Conflict, Credentials, MergeOutcome, PushOutcome, ResolvedConflict, VersionControlError,
 };
-use jade_sync::domain::service::{ConflictResolution, FileChange};
-use jade_sync::domain::value_object::{DeviceName, TrackedPath};
+use arbolog_sync::domain::service::{ConflictResolution, FileChange};
+use arbolog_sync::domain::value_object::{DeviceName, TrackedPath};
 use mockall::predicate::eq;
 use mockall::Sequence;
 

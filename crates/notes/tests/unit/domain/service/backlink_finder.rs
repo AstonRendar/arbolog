@@ -1,5 +1,5 @@
-use jade_notes::domain::model::Note;
-use jade_notes::domain::service::{Backlink, BacklinkFinder};
+use arbolog_notes::domain::model::Note;
+use arbolog_notes::domain::service::{Backlink, BacklinkFinder};
 
 use crate::support::mothers::NoteMother;
 

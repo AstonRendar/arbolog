@@ -1,6 +1,6 @@
-use jade_sync::domain::model::StoredCredential;
-use jade_sync::domain::port::CredentialRepository;
-use jade_sync::infrastructure::InMemoryCredentialRepository;
+use arbolog_sync::domain::model::StoredCredential;
+use arbolog_sync::domain::port::CredentialRepository;
+use arbolog_sync::infrastructure::InMemoryCredentialRepository;
 
 use crate::support::mothers::SessionMother;
 

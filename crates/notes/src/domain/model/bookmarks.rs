@@ -39,7 +39,7 @@ pub enum InvalidBookmarksError {
     IntoItself,
 }
 
-/// Obsidian's `.obsidian/bookmarks.json`; fields Jade does not know are kept as they are.
+/// Obsidian's `.obsidian/bookmarks.json`; fields Arbolog does not know are kept as they are.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Bookmarks {
     document: Vec<(String, Data)>,

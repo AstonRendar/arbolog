@@ -1,5 +1,5 @@
-use jade_notes::domain::service::LinkWriter;
-use jade_notes::domain::value_object::{LinkFormat, VaultPath};
+use arbolog_notes::domain::service::LinkWriter;
+use arbolog_notes::domain::value_object::{LinkFormat, VaultPath};
 
 #[test]
 fn writes_the_shortest_wikilink_that_resolves() {

@@ -1,13 +1,15 @@
 use std::sync::{Arc, Mutex};
 
-use jade_notes::application::error::NotesError;
-use jade_notes::application::read_files_and_links::{ReadFilesAndLinks, ReadFilesAndLinksRequest};
-use jade_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
-use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
-use jade_notes::domain::model::{EntryKind, VaultEntry};
-use jade_notes::domain::port::{DataFormatError, NoteRepositoryError};
-use jade_notes::domain::value_object::{Data, LinkFormat, TrashOption, VaultPath};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::read_files_and_links::{
+    ReadFilesAndLinks, ReadFilesAndLinksRequest,
+};
+use arbolog_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
+use arbolog_notes::application::write_link::{WriteLink, WriteLinkRequest};
+use arbolog_notes::domain::model::{EntryKind, VaultEntry};
+use arbolog_notes::domain::port::{DataFormatError, NoteRepositoryError};
+use arbolog_notes::domain::value_object::{Data, LinkFormat, TrashOption, VaultPath};
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;

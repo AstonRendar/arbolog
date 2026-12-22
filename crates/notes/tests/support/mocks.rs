@@ -1,9 +1,9 @@
-use jade_notes::domain::model::{FileMetadata, Note, Snapshot, VaultEntry};
-use jade_notes::domain::port::{
+use arbolog_notes::domain::model::{FileMetadata, Note, Snapshot, VaultEntry};
+use arbolog_notes::domain::port::{
     DataFormat, DataFormatError, NoteRepository, NoteRepositoryError, SnapshotStore,
     SnapshotStoreError, SystemTrash, SystemTrashError,
 };
-use jade_notes::domain::value_object::{Data, NotePath, VaultPath, VaultRoot};
+use arbolog_notes::domain::value_object::{Data, NotePath, VaultPath, VaultRoot};
 use mockall::mock;
 
 mock! {
@@ -61,7 +61,7 @@ pub const NOW: i64 = 1_796_571_000_000;
 
 pub struct FixedClock(pub i64);
 
-impl jade_notes::domain::port::Clock for FixedClock {
+impl arbolog_notes::domain::port::Clock for FixedClock {
     fn now(&self) -> i64 {
         self.0
     }

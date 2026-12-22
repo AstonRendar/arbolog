@@ -1,13 +1,13 @@
 use std::fs;
 
-use cucumber::{given, then, when};
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::clone_repository::{CloneRepository, CloneRepositoryRequest};
-use jade_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
-use jade_sync::application::init_repository::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::clone_repository::{CloneRepository, CloneRepositoryRequest};
+use arbolog_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
+use arbolog_sync::application::init_repository::{
     InitRepository, InitRepositoryError, InitRepositoryRequest,
 };
-use jade_sync::infrastructure::{Git2VersionControl, InMemoryCredentialStore};
+use arbolog_sync::infrastructure::{Git2VersionControl, InMemoryCredentialStore};
+use cucumber::{given, then, when};
 
 use crate::world::SyncWorld;
 

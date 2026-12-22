@@ -1,4 +1,4 @@
-use jade_shared::application::use_case::UseCase;
+use arbolog_shared::application::use_case::UseCase;
 
 use super::error::{vault_root, NotesError};
 use super::obsidian_settings::{self, APPEARANCE_SETTINGS};
@@ -15,7 +15,7 @@ pub struct SetAppearanceRequest {
     pub enabled_snippets: Vec<String>,
 }
 
-/// Writes the appearance keys Jade manages into `.obsidian/appearance.json`, keeping the others.
+/// Writes the appearance keys Arbolog manages into `.obsidian/appearance.json`, keeping the others.
 pub struct SetAppearance<R, F> {
     repository: R,
     format: F,

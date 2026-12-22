@@ -1,8 +1,8 @@
+use arbolog_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
+use arbolog_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::{then, when};
-use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
-use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
 

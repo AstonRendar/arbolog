@@ -1,4 +1,4 @@
-use jade_preferences::domain::value_object::{
+use arbolog_preferences::domain::value_object::{
     AutoSyncMinutes, Locale, RecentCommands, RecentVaults, Theme,
 };
 

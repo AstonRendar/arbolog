@@ -1,4 +1,4 @@
-use jade_sync::infrastructure::HostnameDeviceInfo;
+use arbolog_sync::infrastructure::HostnameDeviceInfo;
 
 #[test]
 fn drops_the_local_network_suffix() {

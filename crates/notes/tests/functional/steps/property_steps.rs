@@ -1,20 +1,20 @@
-use cucumber::gherkin::Step;
-use cucumber::{then, when};
-use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
-use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
-use jade_notes::application::read_properties_display::{
+use arbolog_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
+use arbolog_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
+use arbolog_notes::application::read_properties_display::{
     ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
 };
-use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
-use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
-use jade_notes::application::set_properties_display::{
+use arbolog_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
+use arbolog_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
+use arbolog_notes::application::set_properties_display::{
     SetPropertiesDisplay, SetPropertiesDisplayRequest,
 };
-use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
-use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
-use jade_notes::domain::value_object::{Data, PropertyType};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
+use arbolog_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
+use arbolog_notes::domain::value_object::{Data, PropertyType};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::gherkin::Step;
+use cucumber::{then, when};
 
 use super::link_steps::table_rows;
 use crate::world::NotesWorld;

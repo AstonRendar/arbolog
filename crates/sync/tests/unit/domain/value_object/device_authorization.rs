@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::DeviceAuthorization;
+use arbolog_sync::domain::value_object::DeviceAuthorization;
 
 #[test]
 fn keeps_what_the_user_needs_to_sign_in() {

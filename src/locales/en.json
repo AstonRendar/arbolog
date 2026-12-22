@@ -1,6 +1,6 @@
 {
   "welcome": {
-    "title": "Welcome to Jade",
+    "title": "Welcome to Arbolog",
     "subtitle": "Your notes, versioned with Git.",
     "openFolder": "Open folder",
     "cloneRepository": "Clone repository",
@@ -79,7 +79,7 @@
     "not_found": "“{{path}}” was not found.",
     "invalid_move": "A folder cannot be moved inside itself.",
     "empty_query": "Type something to search.",
-    "invalid_url": "“{{url}}” is not a repository address Jade can use.",
+    "invalid_url": "“{{url}}” is not a repository address Arbolog can use.",
     "invalid_token": "The token is not valid.",
     "invalid_preference": "That setting is not valid.",
     "not_a_repository": "This vault is not versioned yet.",
@@ -176,7 +176,7 @@
       "signIn": "Sign in with GitHub",
       "signedIn": "Signed in with GitHub",
       "signOut": "Sign out",
-      "enterCode": "Open GitHub and enter this code to let Jade reach your notes:",
+      "enterCode": "Open GitHub and enter this code to let Arbolog reach your notes:",
       "copyCode": "Copy code",
       "openGitHub": "Open GitHub",
       "waiting": "Waiting for GitHub…"
@@ -185,7 +185,7 @@
       "title": "Your repositories",
       "loading": "Loading repositories…",
       "filter": "Filter repositories",
-      "none": "Jade cannot reach any repository yet. Choose which ones it may use on GitHub.",
+      "none": "Arbolog cannot reach any repository yet. Choose which ones it may use on GitHub.",
       "private": "Private",
       "manage": "Choose repositories on GitHub",
       "reload": "Reload"

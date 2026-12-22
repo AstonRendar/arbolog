@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Jade",
+  "productName": "Arbolog",
   "version": "0.7.0",
-  "identifier": "io.github.astonrendar.jade",
+  "identifier": "io.github.astonrendar.arbolog",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Jade",
+        "title": "Arbolog",
         "width": 1200,
         "height": 800,
         "minWidth": 480,
@@ -43,11 +43,11 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["jade"]
+        "schemes": ["arbolog"]
       },
       "mobile": [
         {
-          "scheme": ["jade"],
+          "scheme": ["arbolog"],
           "appLink": false
         }
       ]

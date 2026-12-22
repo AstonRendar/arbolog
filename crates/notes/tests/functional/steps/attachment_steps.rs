@@ -1,8 +1,8 @@
+use arbolog_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
+use arbolog_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::{then, when};
-use jade_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
-use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
 

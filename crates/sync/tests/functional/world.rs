@@ -2,22 +2,22 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::complete_sign_in::{CompleteSignInError, SignInProgress};
-use jade_sync::application::get_repository_status::RepositoryState;
-use jade_sync::application::init_repository::InitRepositoryError;
-use jade_sync::application::synchronize_vault::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::complete_sign_in::{CompleteSignInError, SignInProgress};
+use arbolog_sync::application::get_repository_status::RepositoryState;
+use arbolog_sync::application::init_repository::InitRepositoryError;
+use arbolog_sync::application::synchronize_vault::{
     SyncReport, SynchronizeVault, SynchronizeVaultRequest,
 };
-use jade_sync::domain::port::Revision;
-use jade_sync::infrastructure::{
+use arbolog_sync::domain::port::Revision;
+use arbolog_sync::infrastructure::{
     Git2VersionControl, InMemoryCredentialRepository, InMemoryCredentialStore,
 };
 use tempfile::TempDir;
 
 use crate::doubles::{FixedClock, NamedDevice, ScriptedGitHub};
-use jade_sync::application::list_branches::BranchList;
-use jade_sync::application::switch_branch::SwitchBranchError;
+use arbolog_sync::application::list_branches::BranchList;
+use arbolog_sync::application::switch_branch::SwitchBranchError;
 
 #[derive(Debug, cucumber::World)]
 #[world(init = Self::new)]

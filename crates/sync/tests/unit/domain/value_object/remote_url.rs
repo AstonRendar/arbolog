@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::RemoteUrl;
+use arbolog_sync::domain::value_object::RemoteUrl;
 
 #[test]
 fn uses_https_urls_as_they_are() {

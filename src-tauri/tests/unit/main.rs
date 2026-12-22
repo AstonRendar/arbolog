@@ -1,10 +1,10 @@
 use std::path::Path;
 
-use jade_lib::errors::{ErrorCode, ErrorView};
-use jade_lib::watcher::visible_relative;
-use jade_notes::application::error::NotesError;
-use jade_sync::application::synchronize_vault::SynchronizeVaultError;
-use jade_sync::domain::port::VersionControlError;
+use arbolog_lib::errors::{ErrorCode, ErrorView};
+use arbolog_lib::watcher::visible_relative;
+use arbolog_notes::application::error::NotesError;
+use arbolog_sync::application::synchronize_vault::SynchronizeVaultError;
+use arbolog_sync::domain::port::VersionControlError;
 
 #[test]
 fn reports_changed_notes_relative_to_the_vault() {
@@ -69,7 +69,7 @@ fn maps_errors_to_codes_without_user_facing_text() {
 #[test]
 fn carries_the_affected_path_as_a_parameter() {
     // Arrange
-    let path = jade_notes::domain::value_object::VaultPath::parse("ideas.md").expect("valid");
+    let path = arbolog_notes::domain::value_object::VaultPath::parse("ideas.md").expect("valid");
 
     // Act
     let error: ErrorView = NotesError::AlreadyExists(path).into();
@@ -84,7 +84,7 @@ fn carries_the_affected_path_as_a_parameter() {
 #[test]
 fn maps_every_version_control_failure() {
     // Arrange
-    let path = jade_sync::domain::value_object::TrackedPath::parse("big.bin").expect("valid");
+    let path = arbolog_sync::domain::value_object::TrackedPath::parse("big.bin").expect("valid");
     let errors = vec![
         VersionControlError::NotARepository,
         VersionControlError::AuthenticationRequired,
@@ -93,7 +93,7 @@ fn maps_every_version_control_failure() {
         VersionControlError::FileTooLarge(path.clone()),
         VersionControlError::PathNotFound(path),
         VersionControlError::BranchNotFound(
-            jade_sync::domain::value_object::BranchName::parse("develop").expect("valid"),
+            arbolog_sync::domain::value_object::BranchName::parse("develop").expect("valid"),
         ),
         VersionControlError::Backend("boom".to_string()),
     ];
@@ -123,7 +123,7 @@ fn maps_every_version_control_failure() {
 #[test]
 fn maps_every_notes_failure() {
     // Arrange
-    let path = jade_notes::domain::value_object::VaultPath::parse("a.md").expect("valid");
+    let path = arbolog_notes::domain::value_object::VaultPath::parse("a.md").expect("valid");
     let errors = vec![
         NotesError::InvalidVaultRoot("x".to_string()),
         NotesError::InvalidPath("x".to_string()),
@@ -158,8 +158,8 @@ fn maps_every_notes_failure() {
 #[test]
 fn maps_preferences_and_credential_failures() {
     // Arrange
-    use jade_preferences::application::error::PreferencesError;
-    use jade_sync::domain::port::CredentialStoreError;
+    use arbolog_preferences::application::error::PreferencesError;
+    use arbolog_sync::domain::port::CredentialStoreError;
     let errors: Vec<ErrorView> = vec![
         PreferencesError::InvalidLocale("fr".to_string()).into(),
         PreferencesError::InvalidAutoSync(9999).into(),
@@ -187,9 +187,9 @@ fn maps_preferences_and_credential_failures() {
 #[test]
 fn maps_every_sign_in_failure() {
     // Arrange
-    use jade_sync::application::complete_sign_in::CompleteSignInError;
-    use jade_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
-    use jade_sync::domain::port::{CredentialStoreError, HostingError};
+    use arbolog_sync::application::complete_sign_in::CompleteSignInError;
+    use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
+    use arbolog_sync::domain::port::{CredentialStoreError, HostingError};
     let errors: Vec<ErrorView> = vec![
         CompleteSignInError::Denied.into(),
         CompleteSignInError::Expired.into(),
@@ -225,7 +225,7 @@ fn maps_every_sign_in_failure() {
 #[test]
 fn a_flush_request_completes_when_the_editor_acknowledges_it() {
     // Arrange
-    let coordinator = std::sync::Arc::new(jade_lib::flush::FlushCoordinator::default());
+    let coordinator = std::sync::Arc::new(arbolog_lib::flush::FlushCoordinator::default());
     let acknowledger = std::sync::Arc::clone(&coordinator);
 
     // Act
@@ -244,7 +244,7 @@ fn a_flush_request_completes_when_the_editor_acknowledges_it() {
 #[test]
 fn a_flush_request_gives_up_when_nobody_answers() {
     // Arrange
-    let coordinator = jade_lib::flush::FlushCoordinator::default();
+    let coordinator = arbolog_lib::flush::FlushCoordinator::default();
 
     // Act
     let acknowledged = coordinator.request(|_| {}, 1, std::time::Duration::from_millis(20));
@@ -256,7 +256,7 @@ fn a_flush_request_gives_up_when_nobody_answers() {
 #[test]
 fn a_flush_request_waits_for_every_window() {
     // Arrange
-    let coordinator = std::sync::Arc::new(jade_lib::flush::FlushCoordinator::default());
+    let coordinator = std::sync::Arc::new(arbolog_lib::flush::FlushCoordinator::default());
     let acknowledger = std::sync::Arc::clone(&coordinator);
 
     // Act
@@ -283,7 +283,7 @@ fn a_flush_request_waits_for_every_window() {
 #[test]
 fn acknowledging_an_unknown_request_is_harmless() {
     // Arrange
-    let coordinator = jade_lib::flush::FlushCoordinator::default();
+    let coordinator = arbolog_lib::flush::FlushCoordinator::default();
 
     // Act
     coordinator.acknowledge(42);
@@ -295,11 +295,11 @@ fn acknowledging_an_unknown_request_is_harmless() {
 #[test]
 fn desktop_opens_any_folder_and_mobile_keeps_vaults_in_app_storage() {
     // Arrange
-    let data = std::path::Path::new("/data/jade");
+    let data = std::path::Path::new("/data/arbolog");
 
     // Act
-    let desktop = jade_lib::platform::capabilities(false, data);
-    let mobile = jade_lib::platform::capabilities(true, data);
+    let desktop = arbolog_lib::platform::capabilities(false, data);
+    let mobile = arbolog_lib::platform::capabilities(true, data);
 
     // Assert
     assert!(desktop.can_open_folders);

@@ -1,6 +1,6 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::VAULT;

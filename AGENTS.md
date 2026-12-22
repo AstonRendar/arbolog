@@ -1,4 +1,4 @@
-# AGENTS.md — Jade
+# AGENTS.md — Arbolog
 
 Guide for any agent (or human) working on this repository. It records decisions already
 made. Do not change a decision here without the maintainer's approval; if a task seems to
@@ -10,7 +10,7 @@ translations in `locales/`.
 
 ## 1. Product
 
-Jade is a Markdown notes app (an Obsidian-style vault) whose storage and sync are a
+Arbolog is a Markdown notes app (an Obsidian-style vault) whose storage and sync are a
 **Git repository**, typically on GitHub. One codebase ships to Linux, macOS, Windows,
 Android and iOS. Platform priority: **macOS desktop, Ubuntu desktop, Android**; Windows
 and iOS come later.
@@ -25,7 +25,7 @@ Non-goals (do not implement unless the maintainer asks): plugin system, Obsidian
 Publish and Obsidian Sync; pull requests, issues, Actions or any GitHub feature beyond
 the repository itself; real-time collaboration; proprietary sync services.
 
-Licence: **GPL-3.0-only**. Public repository: `AstonRendar/jade`.
+Licence: **GPL-3.0-only**. Public repository: `AstonRendar/arbolog`.
 
 ## 2. Workflow
 
@@ -45,8 +45,8 @@ For every task, in this order:
 6. **Documentation** — if the change affects architecture, data flow, conventions or
    the command contract, update `AGENTS.md` and `README.md`.
    If it changes anything a user can see or do, update the user documentation too: it lives
-   in the separate repository `AstonRendar/jade-docs` (a Jade vault, published with Quartz
-   at `https://astonrendar.github.io/jade-docs/`), changed through its own pull request.
+   in the separate repository `AstonRendar/arbolog-docs` (an Arbolog vault, published with Quartz
+   at `https://astonrendar.github.io/arbolog-docs/`), changed through its own pull request.
 7. **Commits** — small, ordered and self-contained: tests pass at every commit (e.g. value
    object, then port, then use case, then adapter, then entry point). Commit often.
    Short messages in English following Conventional Commits; anything that is code
@@ -71,7 +71,7 @@ Pending work is tracked as GitHub issues, never as `TODO` comments in the code.
 | Device name | `gethostname` (infrastructure only: `DeviceInfo` adapter) |
 | System trash | `trash` (infrastructure only, desktop: `OsTrash` adapter) — decision of 2026-12-08 |
 | Native dialogs | `tauri-plugin-dialog` (folder picker) |
-| `jade://` links | `tauri-plugin-deep-link` (decision of 2026-12-07): the `jade` scheme on desktop and mobile, registered at startup on Linux and Windows |
+| `arbolog://` links | `tauri-plugin-deep-link` (decision of 2026-12-07): the `arbolog` scheme on desktop and mobile, registered at startup on Linux and Windows |
 | Vault files in the WebView | Tauri's asset protocol (`protocol-asset`); the open vault is added to its scope when it is opened, created or cloned |
 | Errors | `thiserror` |
 | HTTP | `reqwest` 0.12 (blocking, `rustls-tls` with the bundled web roots and `ring`, so it needs no platform verifier on Android) — only when an adapter needs HTTP (decision of 2026-11-22); used by `GitHubClient` |
@@ -160,7 +160,7 @@ kernel plus controllers:
 - wires cross-context reactions and the auto-sync scheduler.
 
 Inside it:
-- `wiring.rs` — the `Jade` facade: holds the open vault and the exclusive lock shared
+- `wiring.rs` — the `Arbolog` facade: holds the open vault and the exclusive lock shared
   by note writes and sync, runs the use cases of every context and returns view models
   or `ErrorView`. It is generic over the credential store, clock, device and system trash so it can be
   tested with real repositories and in-memory doubles. Cross-context reactions live
@@ -181,7 +181,7 @@ It contains no business logic.
 ### 4.4 Repository layout
 
 ```
-jade/
+arbolog/
 ├─ AGENTS.md  CLAUDE.md  LICENSE  README.md  Makefile
 ├─ Cargo.toml                    # workspace
 ├─ crates/
@@ -261,7 +261,7 @@ jade/
   area — splits flattened into panes, each tabs group with its files, current tab and `stacked`
   flag; side panels and unknown keys kept), `Canvas` (a JSON Canvas `.canvas` file: text, file,
   link and group nodes with position, size and colour, and edges between them, optionally from
-  and to a side; ids are unique and edges join existing nodes; keys Jade does not know are kept
+  and to a side; ids are unique and edges join existing nodes; keys Arbolog does not know are kept
   per node and edge id), `FileRecord` (a vault file with its metadata and, for
   notes, properties, tags and link targets), `Base` (global filters, formulas, display
   names and views; an empty base gets one table of file names), `BaseTable` (columns
@@ -516,7 +516,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   turns the event into an Obsidian hotkey (`hotkeyOf`: `Mod` is ⌘ on macOS and Ctrl elsewhere,
   letters and digits by physical key) and runs the command bound to it (`commandFor`: the vault's
   `hotkeys.json` entry if any, else the command's default `hotkey`; events the editor already
-  handled are skipped). `HotkeysDialog` (Settings → Hotkeys, `jade:open-hotkeys`) records, removes
+  handled are skipped). `HotkeysDialog` (Settings → Hotkeys, `arbolog:open-hotkeys`) records, removes
   and restores hotkeys per command and marks the ones two commands share.
 - Tabs and split panes: `useVault.panes` holds the panes side by side (`direction`: `row` or
   `column` for all of them), each with its own tabs and selected file; `selected` and `tabs`
@@ -529,7 +529,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   split right or down, stack or unstack; also `workspace:split-vertical` and
   `workspace:split-horizontal`); closing a pane's last tab closes the pane. A stacked pane shows
   all its tabs side by side, each with its title and its own editor. The layout is
-  remembered per vault in `localStorage` (`jade:tabs:<vault>`) without the missing files.
+  remembered per vault in `localStorage` (`arbolog:tabs:<vault>`) without the missing files.
 - Canvas (`.canvas` files, `CanvasBoard`; `canvas:new-file` and the tree's New canvas): text cards
   rendered as Markdown and edited with a double click, notes (`EmbeddedNote`) and images, web pages,
   groups and edges drawn as SVG curves with arrows and labels. Drag the background or scroll to
@@ -558,7 +558,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   open in two panes shares its draft and is saved once; `flushEditors` (before syncs, renames,
   merges and branch switches) and `reloadEditors` cover every pane.
 - Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`
-  with Obsidian's command ids where Obsidian has one (`jade:` otherwise). With no query it
+  with Obsidian's command ids where Obsidian has one (`arbolog:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with
   `fuzzyMatch`. Editor commands reach the open note through `useEditorCommands`.
   `random-note` opens another note of the vault at random (`openRandomNote`).
@@ -604,9 +604,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   source); footnote references scroll to their definition.
 - Right-to-left text: each editor line (`perLineTextDirection`, `unicode-bidi: plaintext`)
   and each preview block takes the direction of its own text.
-- `jade://` links, like Obsidian's URIs: `jade://open?vault=<folder name>&file=<note>` (or
-  `path=<absolute vault path>`) and `jade://search?vault=…&query=…`. `deepLinkGateway` hands the
-  links the system opens to `followJadeLink`, which finds the vault (`findVault`: the open one,
+- `arbolog://` links, like Obsidian's URIs: `arbolog://open?vault=<folder name>&file=<note>` (or
+  `path=<absolute vault path>`) and `arbolog://search?vault=…&query=…`. `deepLinkGateway` hands the
+  links the system opens to `followArbologLink`, which finds the vault (`findVault`: the open one,
   then recent ones by folder name), opens it, then the note (`notes_resolve_files`) or the search.
 - Files and links (Settings → Files and links, `FilesAndLinksDialog`, `useFilesAndLinks`): the
   vault's new-note location, link format, wikilinks or Markdown links, attachment folder,
@@ -614,7 +614,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Appearance (Settings → Appearance, `AppearanceDialog`, `useAppearance`): `applyAppearance` sets
   `--font-text-size` (note text in the editor and preview, 16 px by default as in Obsidian),
   `--font-text`, `--font-monospace`, `--font-interface` and the accent variables on the root, and
-  puts the enabled snippets' CSS in a `<style id="jade-css-snippets">`; closing the vault undoes it.
+  puts the enabled snippets' CSS in a `<style id="arbolog-css-snippets">`; closing the vault undoes it.
 - Spellcheck, Vim keys and live preview follow the vault's `.obsidian/app.json` (`useEditorSettings`,
   Settings dialog): the editor reconfigures a compartment for the `spellcheck` attribute, another,
   first in the extension list, for `vim()`, and another for `livePreview`, which hides headings'
@@ -654,10 +654,10 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   outline marks the heading of that section (`headingAt`, `aria-current`) or, inside a folded
   heading, the folded one. Headings with subsections fold in the outline (`outlineRows`),
   for the open note only. The side panel opens on the tab chosen last (`localStorage`,
-  `jade:side-panel-tab`).
+  `arbolog:side-panel-tab`).
 - Folding: chevrons in the editor gutter fold headings and lists (`foldKeymap`, palette
   commands `editor:toggle-fold`, `editor:fold-all`, `editor:unfold-all`). Folded lines
-  are remembered per note in `localStorage` (`jade:folds:<vault>:<path>`).
+  are remembered per note in `localStorage` (`arbolog:folds:<vault>:<path>`).
 - Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
   `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits
@@ -727,13 +727,13 @@ Auto-save to disk 600 ms after the last keystroke.
   `spellcheck`, `vimMode`, `livePreview`, `newFileLocation`, `newFileFolderPath`, `newLinkFormat`,
   `useMarkdownLinks`, `attachmentFolderPath`, `userIgnoreFilters`, `trashOption`) and `command-palette.json` (`pinned` only), in the format Obsidian
   writes. Approved on 2026-12-07 but not used yet: the remaining keys of `app.json`;
-  `.jade/` is reserved for future per-vault data.
-- Repositories opened or created by Jade get `core.precomposeunicode=true` and
+  `.arbolog/` is reserved for future per-vault data.
+- Repositories opened or created by Arbolog get `core.precomposeunicode=true` and
   `core.autocrlf=false`. File contents are never rewritten.
 - Files larger than 100 MB block the commit with `file_too_large` (GitHub limit).
-- Commit author: the repository/global Git identity; fallback `Jade <jade@localhost>`.
+- Commit author: the repository/global Git identity; fallback `Arbolog <arbolog@localhost>`.
 - Authentication: HTTPS with a token (username `x-access-token`): the access token of a session
-  of the **Jade Notes Sync** GitHub App (`jade-notes-sync`, client ID in
+  of the **Arbolog Notes Sync** GitHub App (`arbolog-notes-sync`, client ID in
   `src-tauri/src/github_app.rs`; device flow on, expiring user tokens, webhook off, repository
   permission *Contents: read and write* only), signed in with the device flow — no client secret,
   GitHub does not ask for one to refresh device flow tokens —, or a token pasted in Settings. The
@@ -845,10 +845,10 @@ tests never send files to the real trash).
   artifacts for testing. Installers are not signed yet; the README explains how to open
   them. iOS is built locally until signing is set up.
 - `pages.yml`: on push to `main` touching `site/` → publishes the static landing page in
-  `site/` to GitHub Pages (`https://astonrendar.github.io/jade/`).
-- The user documentation is not in this repository: `AstonRendar/jade-docs` holds it as a
+  `site/` to GitHub Pages (`https://astonrendar.github.io/arbolog/`).
+- The user documentation is not in this repository: `AstonRendar/arbolog-docs` holds it as a
   vault of Markdown notes, and its own workflow builds it with the Quartz GitHub Action and
-  publishes it to `https://astonrendar.github.io/jade-docs/`. The README and the landing page
+  publishes it to `https://astonrendar.github.io/arbolog-docs/`. The README and the landing page
   link to it.
 
 ## 11. Roadmap
@@ -892,13 +892,13 @@ operators, footnotes view.
 **Phase 7 — Workflow.** Tabs and split panes, command palette, configurable hotkeys,
 slash commands, templates, daily notes, unique note creator, note composer, random note,
 word count, file recovery snapshots, workspaces, slides, audio recorder, export to PDF,
-settings parity (files and links, appearance, CSS snippets), `jade://` links, web viewer.
+settings parity (files and links, appearance, CSS snippets), `arbolog://` links, web viewer.
 
 Phases 4–7 aim at parity with Obsidian's built-in features (decision of 2026-11-23).
 Community plugins, Obsidian Publish and Obsidian Sync are out of scope.
 
 **Phase 8 — Sign in with GitHub.** GitHub App with device flow (decision of
-2026-11-22, option C): the user picks which repositories Jade may access, tokens expire
+2026-11-22, option C): the user picks which repositories Arbolog may access, tokens expire
 and are refreshed automatically, and the clone form lists those repositories. A pasted token
 (ideally fine-grained and limited to the vault repository) still works.
 
@@ -928,4 +928,4 @@ generated Android project lives in `src-tauri/gen/android` and is committed.
 
 App icons are generated from the SVG sources in `src-tauri/icons/source/` with
 `npx tauri icon src-tauri/icons/source/icons.json` (desktop, Android adaptive icon and
-iOS); `public/jade.svg` is the same gem for the welcome screen and favicon.
+iOS); `public/arbolog.svg` is the same mark (a tree stump seen from above) for the welcome screen and favicon.

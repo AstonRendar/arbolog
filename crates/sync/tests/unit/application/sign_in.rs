@@ -1,11 +1,11 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::complete_sign_in::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::complete_sign_in::{
     CompleteSignIn, CompleteSignInError, CompleteSignInRequest, SignInProgress,
 };
-use jade_sync::application::describe_credentials::{CredentialKind, DescribeCredentials};
-use jade_sync::application::start_sign_in::StartSignIn;
-use jade_sync::domain::model::{GitHubSession, StoredCredential};
-use jade_sync::domain::port::{AuthorizationPoll, CredentialStoreError, HostingError};
+use arbolog_sync::application::describe_credentials::{CredentialKind, DescribeCredentials};
+use arbolog_sync::application::start_sign_in::StartSignIn;
+use arbolog_sync::domain::model::{GitHubSession, StoredCredential};
+use arbolog_sync::domain::port::{AuthorizationPoll, CredentialStoreError, HostingError};
 use mockall::predicate::eq;
 
 use crate::support::mocks::{MockAuthorizationServer, MockClock, MockCredentialRepository};
@@ -76,7 +76,7 @@ fn slows_down_when_github_asks_for_it() {
 }
 
 #[test]
-fn saves_the_session_once_the_user_authorizes_jade() {
+fn saves_the_session_once_the_user_authorizes_arbolog() {
     // Arrange
     let server = github_answering(AuthorizationPoll::Granted(SessionMother::granted(
         "ghu_new", "ghr_new",

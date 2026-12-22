@@ -3,10 +3,10 @@ use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use jade_sync::domain::port::{
+use arbolog_sync::domain::port::{
     AuthorizationPoll, AuthorizationServer, HostingError, RepositoryCatalog,
 };
-use jade_sync::infrastructure::{GitHubClient, GitHubEndpoints};
+use arbolog_sync::infrastructure::{GitHubClient, GitHubEndpoints};
 
 use crate::support::mothers::SessionMother;
 

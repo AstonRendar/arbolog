@@ -1,9 +1,9 @@
-use cucumber::{then, when};
-use jade_notes::application::open_dated_note::{
+use arbolog_notes::application::open_dated_note::{
     OpenDatedNote, OpenDatedNoteRequest, DAILY_NOTE, UNIQUE_NOTE,
 };
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::{then, when};
 
 use crate::world::NotesWorld;
 

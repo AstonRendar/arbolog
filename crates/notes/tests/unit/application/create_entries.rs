@@ -1,12 +1,12 @@
-use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
-use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
-use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
-use jade_notes::application::error::NotesError;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::create_base::{CreateBase, CreateBaseRequest};
+use arbolog_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
+use arbolog_notes::application::create_note::{CreateNote, CreateNoteRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_shared::application::use_case::UseCase;
 use mockall::predicate::eq;
 
-use jade_notes::domain::port::NoteRepositoryError;
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::port::NoteRepositoryError;
+use arbolog_notes::domain::value_object::Data;
 
 use crate::support::mocks::{MockDataFormat, MockNoteRepository};
 use crate::support::mothers::{NoteMother, VAULT};

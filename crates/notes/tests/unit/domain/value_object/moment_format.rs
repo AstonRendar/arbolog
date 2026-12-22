@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{CalendarDate, InvalidDateError, MomentFormat};
+use arbolog_notes::domain::value_object::{CalendarDate, InvalidDateError, MomentFormat};
 
 fn date(raw: &str) -> CalendarDate {
     CalendarDate::parse(raw).expect("valid date")

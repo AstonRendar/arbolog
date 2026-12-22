@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useSearch } from "../notes/store/searchStore";
 import { useVault } from "../notes/store/vaultStore";
 import { resetStores } from "../shared/testing/resetStores";
-import { followJadeLink } from "./followJadeLink";
+import { followArbologLink } from "./followArbologLink";
 
-describe("followJadeLink", () => {
+describe("followArbologLink", () => {
   let opened: string[];
 
   beforeEach(() => {
@@ -46,7 +46,7 @@ describe("followJadeLink", () => {
 
   it("opens the named vault and the note", async () => {
     // Act
-    await followJadeLink("jade://open?vault=work&file=plan");
+    await followArbologLink("arbolog://open?vault=work&file=plan");
 
     // Assert
     expect(opened).toEqual(["/vaults/work"]);
@@ -55,10 +55,10 @@ describe("followJadeLink", () => {
 
   it("searches in the open vault without reopening it", async () => {
     // Arrange
-    await followJadeLink("jade://open?vault=work");
+    await followArbologLink("arbolog://open?vault=work");
 
     // Act
-    await followJadeLink("jade://search?vault=work&query=tag%3A%23todo");
+    await followArbologLink("arbolog://search?vault=work&query=tag%3A%23todo");
 
     // Assert
     expect(opened).toEqual(["/vaults/work"]);
@@ -70,8 +70,10 @@ describe("followJadeLink", () => {
 
   it("reports unknown vaults and missing notes", async () => {
     // Act
-    const unknownVault = followJadeLink("jade://open?vault=nowhere");
-    const missingNote = followJadeLink("jade://open?vault=home&file=gone");
+    const unknownVault = followArbologLink("arbolog://open?vault=nowhere");
+    const missingNote = followArbologLink(
+      "arbolog://open?vault=home&file=gone",
+    );
 
     // Assert
     await expect(unknownVault).rejects.toEqual({

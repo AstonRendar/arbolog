@@ -1,4 +1,4 @@
-use jade_sync::domain::service::SyncRetryPolicy;
+use arbolog_sync::domain::service::SyncRetryPolicy;
 
 #[test]
 fn allows_three_attempts_by_default() {

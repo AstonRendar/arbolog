@@ -1,5 +1,5 @@
+use arbolog_sync::infrastructure::SystemClock;
 use chrono::NaiveDate;
-use jade_sync::infrastructure::SystemClock;
 
 #[test]
 fn keeps_the_local_date_and_minute() {
@@ -27,10 +27,10 @@ fn keeps_the_local_date_and_minute() {
 #[test]
 fn reads_the_seconds_since_the_unix_epoch() {
     // Arrange
-    let clock = jade_sync::infrastructure::SystemClock;
+    let clock = arbolog_sync::infrastructure::SystemClock;
 
     // Act
-    let now = jade_sync::domain::port::Clock::unix_time(&clock);
+    let now = arbolog_sync::domain::port::Clock::unix_time(&clock);
 
     // Assert
     assert!(now.seconds() > 1_700_000_000);

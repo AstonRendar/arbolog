@@ -2,16 +2,16 @@ use std::collections::HashMap;
 use std::fmt;
 use std::path::PathBuf;
 
-use jade_lib::errors::ErrorView;
-use jade_lib::view_models::{FollowedLinkView, SignInView, SyncReportView, VaultView};
-use jade_lib::wiring::Jade;
-use jade_sync::infrastructure::InMemoryCredentialRepository;
+use arbolog_lib::errors::ErrorView;
+use arbolog_lib::view_models::{FollowedLinkView, SignInView, SyncReportView, VaultView};
+use arbolog_lib::wiring::Arbolog;
+use arbolog_sync::infrastructure::InMemoryCredentialRepository;
 use tempfile::TempDir;
 
 use crate::doubles::{FixedClock, NamedDevice, NoSystemTrash, ScriptedGitHub};
 
 pub type TestApp =
-    Jade<InMemoryCredentialRepository, FixedClock, NamedDevice, NoSystemTrash, ScriptedGitHub>;
+    Arbolog<InMemoryCredentialRepository, FixedClock, NamedDevice, NoSystemTrash, ScriptedGitHub>;
 
 #[derive(cucumber::World)]
 #[world(init = Self::new)]
@@ -71,7 +71,7 @@ impl AppWorld {
         let snapshots = self.path(&format!("data/{device}/snapshots"));
         let github = self.github.clone();
         self.apps.entry(device.to_string()).or_insert_with(|| {
-            Jade::new(
+            Arbolog::new(
                 preferences,
                 snapshots,
                 InMemoryCredentialRepository::default(),

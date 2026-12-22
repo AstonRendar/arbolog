@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { findVault, parseJadeLink } from "./jadeLinks";
+import { findVault, parseArbologLink } from "./arbologLinks";
 
-describe("jade:// links", () => {
+describe("arbolog:// links", () => {
   it("reads open and search links like Obsidian's", () => {
     // Arrange
     const urls = [
-      "jade://open?vault=work&file=projects%2FMy%20plan",
-      "jade://open?path=%2Fvaults%2Fwork",
-      "jade://search?vault=work&query=tag%3A%23todo",
-      "jade://open",
-      "jade://unknown?vault=work",
+      "arbolog://open?vault=work&file=projects%2FMy%20plan",
+      "arbolog://open?path=%2Fvaults%2Fwork",
+      "arbolog://search?vault=work&query=tag%3A%23todo",
+      "arbolog://open",
+      "arbolog://unknown?vault=work",
       "https://example.com/open",
       "not a url",
     ];
 
     // Act
-    const links = urls.map(parseJadeLink);
+    const links = urls.map(parseArbologLink);
 
     // Assert
     expect(links).toEqual([

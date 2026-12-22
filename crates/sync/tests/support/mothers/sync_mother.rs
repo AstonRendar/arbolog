@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::{
+use arbolog_sync::domain::value_object::{
     AccessToken, BranchName, CommitId, RemoteUrl, WorkingDirectory,
 };
 

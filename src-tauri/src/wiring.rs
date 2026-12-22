@@ -1,124 +1,130 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
-use jade_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
-use jade_notes::application::add_note_to_base::{AddNoteToBase, AddNoteToBaseRequest};
-use jade_notes::application::build_graph::{BuildGraph, BuildGraphRequest};
-use jade_notes::application::create_base::{CreateBase, CreateBaseRequest};
-use jade_notes::application::create_canvas::{CreateCanvas, CreateCanvasRequest};
-use jade_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
-use jade_notes::application::create_note::{CreateNote, CreateNoteRequest};
-use jade_notes::application::create_vault::{CreateVault, CreateVaultRequest};
-use jade_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
-use jade_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
-use jade_notes::application::delete_workspace::{DeleteWorkspace, DeleteWorkspaceRequest};
-use jade_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
-use jade_notes::application::error::NotesError;
-use jade_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
-use jade_notes::application::find_outgoing_mentions::{
+use arbolog_notes::application::add_bookmark::{AddBookmark, AddBookmarkRequest};
+use arbolog_notes::application::add_note_to_base::{AddNoteToBase, AddNoteToBaseRequest};
+use arbolog_notes::application::build_graph::{BuildGraph, BuildGraphRequest};
+use arbolog_notes::application::create_base::{CreateBase, CreateBaseRequest};
+use arbolog_notes::application::create_canvas::{CreateCanvas, CreateCanvasRequest};
+use arbolog_notes::application::create_folder::{CreateFolder, CreateFolderRequest};
+use arbolog_notes::application::create_note::{CreateNote, CreateNoteRequest};
+use arbolog_notes::application::create_vault::{CreateVault, CreateVaultRequest};
+use arbolog_notes::application::delete_entry::{DeleteEntry, DeleteEntryRequest};
+use arbolog_notes::application::delete_vault::{DeleteVault, DeleteVaultRequest};
+use arbolog_notes::application::delete_workspace::{DeleteWorkspace, DeleteWorkspaceRequest};
+use arbolog_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::find_backlinks::{FindBacklinks, FindBacklinksRequest};
+use arbolog_notes::application::find_outgoing_mentions::{
     FindOutgoingMentions, FindOutgoingMentionsRequest,
 };
-use jade_notes::application::find_unlinked_mentions::{
+use arbolog_notes::application::find_unlinked_mentions::{
     FindUnlinkedMentions, FindUnlinkedMentionsRequest,
 };
-use jade_notes::application::follow_link::{FollowLink, FollowLinkRequest};
-use jade_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
-use jade_notes::application::link_mention::{LinkMention, LinkMentionRequest};
-use jade_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
-use jade_notes::application::list_outgoing_links::{ListOutgoingLinks, ListOutgoingLinksRequest};
-use jade_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
-use jade_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
-use jade_notes::application::list_tags::{ListTags, ListTagsRequest};
-use jade_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
-use jade_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
-use jade_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
-use jade_notes::application::list_workspaces::{ListWorkspaces, ListWorkspacesRequest};
-use jade_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
-use jade_notes::application::merge_note::{MergeNote, MergeNoteRequest};
-use jade_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
-use jade_notes::application::open_dated_note::{
+use arbolog_notes::application::follow_link::{FollowLink, FollowLinkRequest};
+use arbolog_notes::application::insert_template::{InsertTemplate, InsertTemplateRequest};
+use arbolog_notes::application::link_mention::{LinkMention, LinkMentionRequest};
+use arbolog_notes::application::list_bookmarks::{ListBookmarks, ListBookmarksRequest};
+use arbolog_notes::application::list_outgoing_links::{
+    ListOutgoingLinks, ListOutgoingLinksRequest,
+};
+use arbolog_notes::application::list_properties::{ListProperties, ListPropertiesRequest};
+use arbolog_notes::application::list_snapshots::{ListSnapshots, ListSnapshotsRequest};
+use arbolog_notes::application::list_tags::{ListTags, ListTagsRequest};
+use arbolog_notes::application::list_templates::{ListTemplates, ListTemplatesRequest};
+use arbolog_notes::application::list_vault_entries::{ListVaultEntries, ListVaultEntriesRequest};
+use arbolog_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
+use arbolog_notes::application::list_workspaces::{ListWorkspaces, ListWorkspacesRequest};
+use arbolog_notes::application::load_workspace::{LoadWorkspace, LoadWorkspaceRequest};
+use arbolog_notes::application::merge_note::{MergeNote, MergeNoteRequest};
+use arbolog_notes::application::move_bookmark::{MoveBookmark, MoveBookmarkRequest};
+use arbolog_notes::application::open_dated_note::{
     DatedNoteKind, OpenDatedNote, OpenDatedNoteRequest, DAILY_NOTE, UNIQUE_NOTE,
 };
-use jade_notes::application::open_vault::{OpenVault, OpenVaultRequest};
-use jade_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
-use jade_notes::application::read_appearance::{ReadAppearance, ReadAppearanceRequest};
-use jade_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
-use jade_notes::application::read_editor_settings::{
+use arbolog_notes::application::open_vault::{OpenVault, OpenVaultRequest};
+use arbolog_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
+use arbolog_notes::application::read_appearance::{ReadAppearance, ReadAppearanceRequest};
+use arbolog_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
+use arbolog_notes::application::read_editor_settings::{
     ReadEditorSettings, ReadEditorSettingsRequest,
 };
-use jade_notes::application::read_files_and_links::{ReadFilesAndLinks, ReadFilesAndLinksRequest};
-use jade_notes::application::read_hotkeys::{ReadHotkeys, ReadHotkeysRequest};
-use jade_notes::application::read_note::{ReadNote, ReadNoteRequest};
-use jade_notes::application::read_pinned_commands::{
+use arbolog_notes::application::read_files_and_links::{
+    ReadFilesAndLinks, ReadFilesAndLinksRequest,
+};
+use arbolog_notes::application::read_hotkeys::{ReadHotkeys, ReadHotkeysRequest};
+use arbolog_notes::application::read_note::{ReadNote, ReadNoteRequest};
+use arbolog_notes::application::read_pinned_commands::{
     ReadPinnedCommands, ReadPinnedCommandsRequest,
 };
-use jade_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
-use jade_notes::application::read_properties_display::{
+use arbolog_notes::application::read_properties::{ReadProperties, ReadPropertiesRequest};
+use arbolog_notes::application::read_properties_display::{
     ReadPropertiesDisplay, ReadPropertiesDisplayRequest,
 };
-use jade_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
-use jade_notes::application::read_snippet::{ReadSnippet, ReadSnippetRequest};
-use jade_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
-use jade_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
-use jade_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
-use jade_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
-use jade_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
-use jade_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
-use jade_notes::application::save_canvas::{SaveCanvas, SaveCanvasRequest};
-use jade_notes::application::save_note::{SaveNote, SaveNoteRequest};
-use jade_notes::application::save_workspace::{SaveWorkspace, SaveWorkspaceRequest};
-use jade_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
-use jade_notes::application::set_appearance::{SetAppearance, SetAppearanceRequest};
-use jade_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
-use jade_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
-use jade_notes::application::set_hotkeys::{SetHotkeys, SetHotkeysRequest};
-use jade_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
-use jade_notes::application::set_pinned_commands::{SetPinnedCommands, SetPinnedCommandsRequest};
-use jade_notes::application::set_properties_display::{
+use arbolog_notes::application::read_snapshot::{ReadSnapshot, ReadSnapshotRequest};
+use arbolog_notes::application::read_snippet::{ReadSnippet, ReadSnippetRequest};
+use arbolog_notes::application::remove_bookmark::{RemoveBookmark, RemoveBookmarkRequest};
+use arbolog_notes::application::rename_entry::{RenameEntry, RenameEntryRequest};
+use arbolog_notes::application::rename_property::{RenameProperty, RenamePropertyRequest};
+use arbolog_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
+use arbolog_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
+use arbolog_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
+use arbolog_notes::application::save_canvas::{SaveCanvas, SaveCanvasRequest};
+use arbolog_notes::application::save_note::{SaveNote, SaveNoteRequest};
+use arbolog_notes::application::save_workspace::{SaveWorkspace, SaveWorkspaceRequest};
+use arbolog_notes::application::search_notes::{SearchNotes, SearchNotesRequest};
+use arbolog_notes::application::set_appearance::{SetAppearance, SetAppearanceRequest};
+use arbolog_notes::application::set_editor_setting::{SetEditorSetting, SetEditorSettingRequest};
+use arbolog_notes::application::set_files_and_links::{SetFilesAndLinks, SetFilesAndLinksRequest};
+use arbolog_notes::application::set_hotkeys::{SetHotkeys, SetHotkeysRequest};
+use arbolog_notes::application::set_note_property::{SetNoteProperty, SetNotePropertyRequest};
+use arbolog_notes::application::set_pinned_commands::{
+    SetPinnedCommands, SetPinnedCommandsRequest,
+};
+use arbolog_notes::application::set_properties_display::{
     SetPropertiesDisplay, SetPropertiesDisplayRequest,
 };
-use jade_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
-use jade_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
-use jade_notes::application::write_link::{WriteLink, WriteLinkRequest};
-use jade_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
-use jade_notes::domain::port::SystemTrash;
-use jade_notes::infrastructure::{
+use arbolog_notes::application::set_property_type::{SetPropertyType, SetPropertyTypeRequest};
+use arbolog_notes::application::take_snapshot::{TakeSnapshot, TakeSnapshotRequest};
+use arbolog_notes::application::write_link::{WriteLink, WriteLinkRequest};
+use arbolog_notes::application::write_properties::{WriteProperties, WritePropertiesRequest};
+use arbolog_notes::domain::port::SystemTrash;
+use arbolog_notes::infrastructure::{
     FsNoteRepository, FsSnapshotStore, SystemClock as NotesClock, YamlDataFormat,
 };
-use jade_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
-use jade_preferences::application::get_preferences::GetPreferences;
-use jade_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
-use jade_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
-use jade_preferences::application::update_preferences::{
+use arbolog_preferences::application::forget_vault::{ForgetVault, ForgetVaultRequest};
+use arbolog_preferences::application::get_preferences::GetPreferences;
+use arbolog_preferences::application::remember_command::{RememberCommand, RememberCommandRequest};
+use arbolog_preferences::application::remember_vault::{RememberVault, RememberVaultRequest};
+use arbolog_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
 };
-use jade_preferences::infrastructure::JsonFilePreferencesRepository;
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::check_access_token::CheckAccessToken;
-use jade_sync::application::clone_repository::{CloneRepository, CloneRepositoryRequest};
-use jade_sync::application::complete_sign_in::{
+use arbolog_preferences::infrastructure::JsonFilePreferencesRepository;
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::check_access_token::CheckAccessToken;
+use arbolog_sync::application::clone_repository::{CloneRepository, CloneRepositoryRequest};
+use arbolog_sync::application::complete_sign_in::{
     CompleteSignIn, CompleteSignInRequest, SignInProgress,
 };
-use jade_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
-use jade_sync::application::describe_credentials::DescribeCredentials;
-use jade_sync::application::get_repository_status::{
+use arbolog_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
+use arbolog_sync::application::describe_credentials::DescribeCredentials;
+use arbolog_sync::application::get_repository_status::{
     GetRepositoryStatus, GetRepositoryStatusRequest,
 };
-use jade_sync::application::init_repository::{InitRepository, InitRepositoryRequest};
-use jade_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
-use jade_sync::application::list_branches::{ListBranches, ListBranchesRequest};
-use jade_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
-use jade_sync::application::read_note_revision::{ReadNoteRevision, ReadNoteRevisionRequest};
-use jade_sync::application::renewing_credential_store::RenewingCredentialStore;
-use jade_sync::application::start_sign_in::StartSignIn;
-use jade_sync::application::store_access_token::{StoreAccessToken, StoreAccessTokenRequest};
-use jade_sync::application::switch_branch::{SwitchBranch, SwitchBranchRequest};
-use jade_sync::application::synchronize_vault::{SynchronizeVault, SynchronizeVaultRequest};
-use jade_sync::domain::port::{
+use arbolog_sync::application::init_repository::{InitRepository, InitRepositoryRequest};
+use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
+use arbolog_sync::application::list_branches::{ListBranches, ListBranchesRequest};
+use arbolog_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
+use arbolog_sync::application::read_note_revision::{ReadNoteRevision, ReadNoteRevisionRequest};
+use arbolog_sync::application::renewing_credential_store::RenewingCredentialStore;
+use arbolog_sync::application::start_sign_in::StartSignIn;
+use arbolog_sync::application::store_access_token::{StoreAccessToken, StoreAccessTokenRequest};
+use arbolog_sync::application::switch_branch::{SwitchBranch, SwitchBranchRequest};
+use arbolog_sync::application::synchronize_vault::{SynchronizeVault, SynchronizeVaultRequest};
+use arbolog_sync::domain::port::{
     AuthorizationServer, Clock, CredentialRepository, DeviceInfo, RepositoryCatalog,
 };
-use jade_sync::domain::value_object::RemoteUrl;
-use jade_sync::infrastructure::Git2VersionControl;
+use arbolog_sync::domain::value_object::RemoteUrl;
+use arbolog_sync::infrastructure::Git2VersionControl;
 
 use crate::errors::{ErrorCode, ErrorView};
 use crate::view_models::{
@@ -134,7 +140,7 @@ use crate::view_models::{
 
 const HISTORY_LIMIT: usize = 100;
 
-pub struct Jade<C, K, D, T, G> {
+pub struct Arbolog<C, K, D, T, G> {
     preferences: JsonFilePreferencesRepository,
     snapshots: FsSnapshotStore,
     credentials: RenewingCredentialStore<C, G, K>,
@@ -147,7 +153,7 @@ pub struct Jade<C, K, D, T, G> {
     exclusive: Mutex<()>,
 }
 
-impl<C, K, D, T, G> Jade<C, K, D, T, G>
+impl<C, K, D, T, G> Arbolog<C, K, D, T, G>
 where
     C: CredentialRepository,
     K: Clock + Clone,

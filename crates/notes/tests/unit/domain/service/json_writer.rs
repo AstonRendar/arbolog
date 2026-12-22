@@ -1,5 +1,5 @@
-use jade_notes::domain::service::JsonWriter;
-use jade_notes::domain::value_object::Data;
+use arbolog_notes::domain::service::JsonWriter;
+use arbolog_notes::domain::value_object::Data;
 
 #[test]
 fn writes_indented_json_like_obsidian() {

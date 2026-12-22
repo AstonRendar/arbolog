@@ -350,7 +350,9 @@ describe("NoteView", () => {
 
     // Act
     fireEvent.click(markers()[0] as HTMLElement);
-    const stored = localStorage.getItem("jade:folds:/vaults/work:sections.md");
+    const stored = localStorage.getItem(
+      "arbolog:folds:/vaults/work:sections.md",
+    );
     cleanup();
     await renderNote("sections.md");
 

@@ -1,5 +1,5 @@
-use jade_notes::domain::model::Note;
-use jade_notes::domain::service::MentionFinder;
+use arbolog_notes::domain::model::Note;
+use arbolog_notes::domain::service::MentionFinder;
 
 use crate::support::mothers::NoteMother;
 

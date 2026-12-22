@@ -44,6 +44,6 @@ fn reported_conflict_copy(world: &mut SyncWorld, copy: String) {
     assert_eq!(copies, vec![copy.as_str()]);
 }
 
-fn last_report(world: &SyncWorld) -> &jade_sync::application::synchronize_vault::SyncReport {
+fn last_report(world: &SyncWorld) -> &arbolog_sync::application::synchronize_vault::SyncReport {
     world.last_report.as_ref().expect("a sync ran")
 }

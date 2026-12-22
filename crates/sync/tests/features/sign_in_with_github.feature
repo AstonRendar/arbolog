@@ -1,5 +1,5 @@
 Feature: Sign in with GitHub
-  The device signs in through the Jade GitHub App with the device flow. Its access
+  The device signs in through the Arbolog GitHub App with the device flow. Its access
   token expires and is refreshed before Git needs it.
 
   Scenario: Signing in stores a GitHub session
@@ -30,8 +30,8 @@ Feature: Sign in with GitHub
     Then Git has no access token
     And the device is not signed in
 
-  Scenario: Listing the repositories Jade may reach
+  Scenario: Listing the repositories Arbolog may reach
     Given the device has a GitHub session that expires in 8 hours
-    And the Jade GitHub App was given "team/zeta" and "team/alpha"
+    And the Arbolog GitHub App was given "team/zeta" and "team/alpha"
     When the device lists the repositories it may reach
     Then the repositories are "team/alpha, team/zeta"

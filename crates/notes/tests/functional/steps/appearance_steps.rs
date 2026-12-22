@@ -1,9 +1,9 @@
+use arbolog_notes::application::read_appearance::{ReadAppearance, ReadAppearanceRequest};
+use arbolog_notes::application::read_snippet::{ReadSnippet, ReadSnippetRequest};
+use arbolog_notes::application::set_appearance::{SetAppearance, SetAppearanceRequest};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
 use cucumber::{then, when};
-use jade_notes::application::read_appearance::{ReadAppearance, ReadAppearanceRequest};
-use jade_notes::application::read_snippet::{ReadSnippet, ReadSnippetRequest};
-use jade_notes::application::set_appearance::{SetAppearance, SetAppearanceRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
 
 use crate::world::NotesWorld;
 

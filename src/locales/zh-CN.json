@@ -1,6 +1,6 @@
 {
   "welcome": {
-    "title": "欢迎使用 Jade",
+    "title": "欢迎使用 Arbolog",
     "subtitle": "你的笔记，由 Git 进行版本管理。",
     "openFolder": "打开文件夹",
     "cloneRepository": "克隆仓库",
@@ -79,7 +79,7 @@
     "not_found": "找不到“{{path}}”。",
     "invalid_move": "文件夹不能移动到自身内部。",
     "empty_query": "请输入要搜索的内容。",
-    "invalid_url": "“{{url}}”不是 Jade 可以使用的仓库地址。",
+    "invalid_url": "“{{url}}”不是 Arbolog 可以使用的仓库地址。",
     "invalid_token": "令牌无效。",
     "invalid_preference": "该设置无效。",
     "not_a_repository": "此库尚未启用版本管理。",
@@ -176,7 +176,7 @@
       "signIn": "使用 GitHub 登录",
       "signedIn": "已使用 GitHub 登录",
       "signOut": "退出登录",
-      "enterCode": "打开 GitHub 并输入此代码，让 Jade 可以访问你的笔记：",
+      "enterCode": "打开 GitHub 并输入此代码，让 Arbolog 可以访问你的笔记：",
       "copyCode": "复制代码",
       "openGitHub": "打开 GitHub",
       "waiting": "正在等待 GitHub…"
@@ -185,7 +185,7 @@
       "title": "你的仓库",
       "loading": "正在加载仓库…",
       "filter": "筛选仓库",
-      "none": "Jade 还无法访问任何仓库。请在 GitHub 上选择它可以使用的仓库。",
+      "none": "Arbolog 还无法访问任何仓库。请在 GitHub 上选择它可以使用的仓库。",
       "private": "私有",
       "manage": "在 GitHub 上选择仓库",
       "reload": "重新加载"

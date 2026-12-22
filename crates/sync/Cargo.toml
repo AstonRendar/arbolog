@@ -1,12 +1,12 @@
 [package]
-name = "jade-sync"
+name = "arbolog-sync"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
-jade-shared.workspace = true
+arbolog-shared.workspace = true
 chrono.workspace = true
 gethostname.workspace = true
 git2.workspace = true

@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::VaultRoot;
+use arbolog_notes::domain::value_object::VaultRoot;
 
 #[test]
 fn accepts_absolute_folders_and_names_the_vault_after_them() {

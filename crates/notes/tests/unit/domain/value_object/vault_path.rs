@@ -1,9 +1,9 @@
-use jade_notes::domain::value_object::VaultPath;
+use arbolog_notes::domain::value_object::VaultPath;
 
 #[test]
 fn accepts_relative_slash_separated_paths() {
     // Arrange
-    let raw = "projects/jade/diagram.png";
+    let raw = "projects/arbolog/diagram.png";
 
     // Act
     let path = VaultPath::parse(raw).expect("valid");
@@ -52,7 +52,7 @@ fn rejects_paths_that_escape_the_vault_or_are_not_normalised() {
 #[test]
 fn exposes_its_name_and_parent() {
     // Arrange
-    let path = VaultPath::parse("projects/jade/plan.md").expect("valid");
+    let path = VaultPath::parse("projects/arbolog/plan.md").expect("valid");
 
     // Act
     let name = path.file_name();
@@ -62,7 +62,7 @@ fn exposes_its_name_and_parent() {
     assert_eq!(name, "plan.md");
     assert_eq!(
         parent.map(|p| p.as_str().to_string()),
-        Some("projects/jade".to_string())
+        Some("projects/arbolog".to_string())
     );
 }
 
@@ -124,7 +124,7 @@ fn rejects_child_names_with_separators() {
 fn knows_whether_it_is_inside_a_folder() {
     // Arrange
     let folder = VaultPath::parse("projects").expect("valid");
-    let inside = VaultPath::parse("projects/jade/plan.md").expect("valid");
+    let inside = VaultPath::parse("projects/arbolog/plan.md").expect("valid");
     let sibling = VaultPath::parse("projects-old/plan.md").expect("valid");
 
     // Act

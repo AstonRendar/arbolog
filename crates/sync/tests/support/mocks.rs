@@ -1,13 +1,13 @@
 use std::collections::BTreeSet;
 
-use jade_sync::domain::model::{GrantedTokens, StoredCredential};
-use jade_sync::domain::port::{
+use arbolog_sync::domain::model::{GrantedTokens, StoredCredential};
+use arbolog_sync::domain::port::{
     AuthorizationPoll, AuthorizationServer, Clock, CredentialRepository, CredentialStore,
     CredentialStoreError, Credentials, DeviceInfo, HostingError, MergeOutcome, PushOutcome,
     RepositoryCatalog, RepositoryStatus, ResolvedConflict, Revision, VersionControl,
     VersionControlError,
 };
-use jade_sync::domain::value_object::{
+use arbolog_sync::domain::value_object::{
     AccessToken, BranchName, CommitId, CommitMessage, DeviceAuthorization, DeviceName,
     HostedRepository, RefreshToken, RemoteUrl, Timestamp, TrackedPath, UnixTime, WorkingDirectory,
 };

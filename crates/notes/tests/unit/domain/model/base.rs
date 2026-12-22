@@ -1,5 +1,5 @@
-use jade_notes::domain::model::{Base, Filter, InvalidBaseError};
-use jade_notes::domain::value_object::{Data, Expression};
+use arbolog_notes::domain::model::{Base, Filter, InvalidBaseError};
+use arbolog_notes::domain::value_object::{Data, Expression};
 
 fn text(value: &str) -> Data {
     Data::Text(value.to_string())

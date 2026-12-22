@@ -1,5 +1,5 @@
-use jade_sync::domain::model::{GitHubSession, GrantedTokens};
-use jade_sync::domain::value_object::{
+use arbolog_sync::domain::model::{GitHubSession, GrantedTokens};
+use arbolog_sync::domain::value_object::{
     AccessToken, DeviceAuthorization, HostedRepository, RefreshToken, RemoteUrl, UnixTime,
 };
 

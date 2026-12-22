@@ -1,4 +1,4 @@
-use jade_sync::domain::value_object::UnixTime;
+use arbolog_sync::domain::value_object::UnixTime;
 
 #[test]
 fn moves_forward_by_seconds() {

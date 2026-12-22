@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{BinaryOperator, Expression};
+use arbolog_notes::domain::value_object::{BinaryOperator, Expression};
 
 fn identifier(name: &str) -> Box<Expression> {
     Box::new(Expression::Identifier(name.to_string()))

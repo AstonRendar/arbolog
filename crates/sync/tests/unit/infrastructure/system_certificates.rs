@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use jade_sync::infrastructure::SystemCertificates;
+use arbolog_sync::infrastructure::SystemCertificates;
 use tempfile::TempDir;
 
 #[test]

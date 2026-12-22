@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{Appearance, Data, InvalidAppearanceError};
+use arbolog_notes::domain::value_object::{Appearance, Data, InvalidAppearanceError};
 
 #[test]
 fn reads_obsidian_appearance_settings_falling_back_to_the_defaults() {

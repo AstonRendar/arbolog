@@ -1,13 +1,13 @@
-use jade_notes::domain::port::{SystemTrash, SystemTrashError};
-use jade_notes::domain::value_object::{VaultPath, VaultRoot};
+use arbolog_notes::domain::port::{SystemTrash, SystemTrashError};
+use arbolog_notes::domain::value_object::{VaultPath, VaultRoot};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use jade_sync::domain::model::GrantedTokens;
-use jade_sync::domain::port::{
+use arbolog_sync::domain::model::GrantedTokens;
+use arbolog_sync::domain::port::{
     AuthorizationPoll, AuthorizationServer, Clock, DeviceInfo, HostingError, RepositoryCatalog,
 };
-use jade_sync::domain::value_object::{
+use arbolog_sync::domain::value_object::{
     AccessToken, DeviceAuthorization, DeviceName, HostedRepository, RefreshToken, RemoteUrl,
     Timestamp, UnixTime,
 };

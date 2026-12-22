@@ -1,20 +1,20 @@
 use std::collections::BTreeMap;
 
-use jade_notes::application::error::NotesError;
-use jade_preferences::application::error::PreferencesError;
-use jade_sync::application::clone_repository::CloneRepositoryError;
-use jade_sync::application::complete_sign_in::CompleteSignInError;
-use jade_sync::application::connect_remote::ConnectRemoteError;
-use jade_sync::application::get_repository_status::GetRepositoryStatusError;
-use jade_sync::application::init_repository::InitRepositoryError;
-use jade_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
-use jade_sync::application::list_branches::ListBranchesError;
-use jade_sync::application::list_note_history::ListNoteHistoryError;
-use jade_sync::application::read_note_revision::ReadNoteRevisionError;
-use jade_sync::application::store_access_token::StoreAccessTokenError;
-use jade_sync::application::switch_branch::SwitchBranchError;
-use jade_sync::application::synchronize_vault::SynchronizeVaultError;
-use jade_sync::domain::port::{CredentialStoreError, HostingError, VersionControlError};
+use arbolog_notes::application::error::NotesError;
+use arbolog_preferences::application::error::PreferencesError;
+use arbolog_sync::application::clone_repository::CloneRepositoryError;
+use arbolog_sync::application::complete_sign_in::CompleteSignInError;
+use arbolog_sync::application::connect_remote::ConnectRemoteError;
+use arbolog_sync::application::get_repository_status::GetRepositoryStatusError;
+use arbolog_sync::application::init_repository::InitRepositoryError;
+use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
+use arbolog_sync::application::list_branches::ListBranchesError;
+use arbolog_sync::application::list_note_history::ListNoteHistoryError;
+use arbolog_sync::application::read_note_revision::ReadNoteRevisionError;
+use arbolog_sync::application::store_access_token::StoreAccessTokenError;
+use arbolog_sync::application::switch_branch::SwitchBranchError;
+use arbolog_sync::application::synchronize_vault::SynchronizeVaultError;
+use arbolog_sync::domain::port::{CredentialStoreError, HostingError, VersionControlError};
 use serde::Serialize;
 use ts_rs::TS;
 

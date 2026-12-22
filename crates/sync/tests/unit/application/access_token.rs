@@ -1,6 +1,6 @@
-use jade_shared::application::use_case::UseCase;
-use jade_sync::application::check_access_token::CheckAccessToken;
-use jade_sync::application::store_access_token::{
+use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::check_access_token::CheckAccessToken;
+use arbolog_sync::application::store_access_token::{
     StoreAccessToken, StoreAccessTokenError, StoreAccessTokenRequest,
 };
 use mockall::predicate::eq;

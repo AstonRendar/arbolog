@@ -51,7 +51,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: Jade ${{ github.ref_name }}
+          releaseName: Arbolog ${{ github.ref_name }}
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
@@ -64,7 +64,7 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v4
         with:
-          name: jade-${{ matrix.os }}
+          name: arbolog-${{ matrix.os }}
           path: |
             target/release/bundle/deb/*.deb
             target/release/bundle/appimage/*.AppImage
@@ -105,18 +105,18 @@ jobs:
           export RANLIB_aarch64_linux_android="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib"
           npm run tauri android build -- --apk --debug --target aarch64
           version=$(node -p "require('./package.json').version")
-          cp src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk "Jade_${version}_android_arm64.apk"
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk "Arbolog_${version}_android_arm64.apk"
 
       - name: Attach the APK to the release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.ref_name }}" Jade_*_android_arm64.apk
+        run: gh release upload "${{ github.ref_name }}" Arbolog_*_android_arm64.apk
 
       - name: Upload the APK
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v4
         with:
-          name: jade-android
-          path: Jade_*_android_arm64.apk
+          name: arbolog-android
+          path: Arbolog_*_android_arm64.apk
           if-no-files-found: error

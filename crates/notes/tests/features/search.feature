@@ -1,15 +1,15 @@
 Feature: Search notes
   Background:
     Given an empty vault
-    And the note "jade.md" contains "Notes about JADE\nnothing else"
+    And the note "arbolog.md" contains "Notes about ARBOLOG\nnothing else"
     And the note "other.md" contains "unrelated"
 
   Scenario: Search finds titles and lines ignoring case
-    When the vault is searched for "jade"
+    When the vault is searched for "arbolog"
     Then the search hits are:
       | path    | line | text             |
-      | jade.md | 0    | jade             |
-      | jade.md | 1    | Notes about JADE |
+      | arbolog.md | 0    | arbolog             |
+      | arbolog.md | 1    | Notes about ARBOLOG |
 
   Scenario: Operators narrow the search to tags, properties and tasks
     Given the note "viajes/Roma.md" contains "---\ntags: [lugar]\nestado: hecho\n---\nCiudad eterna\n- [ ] volver\n"

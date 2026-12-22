@@ -19,7 +19,7 @@ const MOBILE: CapabilitiesView = {
   canOpenFolders: false,
   canPrint: false,
   canOpenWindows: false,
-  managedVaultsFolder: "/data/jade/vaults",
+  managedVaultsFolder: "/data/arbolog/vaults",
 };
 
 describe("welcome screen on each platform", () => {
@@ -82,7 +82,7 @@ describe("welcome screen on each platform", () => {
     // Assert
     await waitFor(() =>
       expect(called("notes_create_vault")).toEqual([
-        { parent: "/data/jade/vaults", name: "Journal" },
+        { parent: "/data/arbolog/vaults", name: "Journal" },
       ]),
     );
   });
@@ -106,14 +106,14 @@ describe("welcome screen on each platform", () => {
       expect(called("sync_clone_repository")).toEqual([
         {
           url: "https://git.example.com/notes.git",
-          parent: "/data/jade/vaults",
+          parent: "/data/arbolog/vaults",
         },
       ]),
     );
     expect(called("plugin:dialog|open")).toEqual([]);
   });
 
-  it("clones a repository picked from the ones Jade may reach", async () => {
+  it("clones a repository picked from the ones Arbolog may reach", async () => {
     // Arrange
     capabilities = MOBILE;
     credentialKind = "github_session";
@@ -133,7 +133,7 @@ describe("welcome screen on each platform", () => {
       expect(called("sync_clone_repository")).toEqual([
         {
           url: "https://git.example.com/team/notes.git",
-          parent: "/data/jade/vaults",
+          parent: "/data/arbolog/vaults",
         },
       ]),
     );
@@ -202,7 +202,10 @@ describe("welcome screen on each platform", () => {
   it("deletes a vault from the device after confirming", async () => {
     // Arrange
     capabilities = MOBILE;
-    recentVaults = ["/data/jade/vaults/journal", "/data/jade/vaults/work"];
+    recentVaults = [
+      "/data/arbolog/vaults/journal",
+      "/data/arbolog/vaults/work",
+    ];
     await renderWorkspace();
 
     // Act
@@ -216,7 +219,7 @@ describe("welcome screen on each platform", () => {
     // Assert
     await waitFor(() =>
       expect(called("notes_delete_vault")).toEqual([
-        { path: "/data/jade/vaults/journal" },
+        { path: "/data/arbolog/vaults/journal" },
       ]),
     );
     expect(await screen.findByText("work")).toBeInTheDocument();
@@ -226,7 +229,7 @@ describe("welcome screen on each platform", () => {
   it("keeps the vault when the deletion is cancelled", async () => {
     // Arrange
     capabilities = MOBILE;
-    recentVaults = ["/data/jade/vaults/journal"];
+    recentVaults = ["/data/arbolog/vaults/journal"];
     await renderWorkspace();
 
     // Act
@@ -390,7 +393,8 @@ describe("welcome screen on each platform", () => {
               private: true,
             },
           ],
-          manageUrl: "https://github.example.com/apps/jade/installations/new",
+          manageUrl:
+            "https://github.example.com/apps/arbolog/installations/new",
         };
       case "preferences_update":
         return {

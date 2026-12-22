@@ -1,10 +1,12 @@
-use cucumber::{then, when};
-use jade_notes::application::read_pinned_commands::{
+use arbolog_notes::application::read_pinned_commands::{
     ReadPinnedCommands, ReadPinnedCommandsRequest,
 };
-use jade_notes::application::set_pinned_commands::{SetPinnedCommands, SetPinnedCommandsRequest};
-use jade_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::set_pinned_commands::{
+    SetPinnedCommands, SetPinnedCommandsRequest,
+};
+use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
+use arbolog_shared::application::use_case::UseCase;
+use cucumber::{then, when};
 
 use crate::world::NotesWorld;
 

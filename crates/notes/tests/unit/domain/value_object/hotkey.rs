@@ -1,4 +1,4 @@
-use jade_notes::domain::value_object::{Hotkey, InvalidHotkeyError, Modifier};
+use arbolog_notes::domain::value_object::{Hotkey, InvalidHotkeyError, Modifier};
 
 #[test]
 fn parses_a_hotkey_with_sorted_unique_modifiers() {

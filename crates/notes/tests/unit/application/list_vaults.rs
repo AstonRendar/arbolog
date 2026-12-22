@@ -1,8 +1,8 @@
-use jade_notes::application::error::NotesError;
-use jade_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
-use jade_notes::domain::port::NoteRepositoryError;
-use jade_notes::domain::value_object::VaultRoot;
-use jade_shared::application::use_case::UseCase;
+use arbolog_notes::application::error::NotesError;
+use arbolog_notes::application::list_vaults::{ListVaults, ListVaultsRequest};
+use arbolog_notes::domain::port::NoteRepositoryError;
+use arbolog_notes::domain::value_object::VaultRoot;
+use arbolog_shared::application::use_case::UseCase;
 
 use crate::support::mocks::MockNoteRepository;
 
@@ -96,7 +96,7 @@ fn request(container: &str) -> ListVaultsRequest {
 }
 
 fn names<E>(
-    vaults: Result<Vec<jade_notes::application::open_vault::VaultInfo>, E>,
+    vaults: Result<Vec<arbolog_notes::application::open_vault::VaultInfo>, E>,
 ) -> Result<Vec<String>, E> {
     vaults.map(|vaults| vaults.into_iter().map(|vault| vault.name).collect())
 }

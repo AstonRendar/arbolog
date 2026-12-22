@@ -1,4 +1,4 @@
-use jade_notes::domain::service::{LinkRewriter, NoteMove};
+use arbolog_notes::domain::service::{LinkRewriter, NoteMove};
 
 use crate::support::mothers::NoteMother;
 

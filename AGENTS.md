@@ -928,4 +928,4 @@ generated Android project lives in `src-tauri/gen/android` and is committed.
 
 App icons are generated from the SVG sources in `src-tauri/icons/source/` with
 `npx tauri icon src-tauri/icons/source/icons.json` (desktop, Android adaptive icon and
-iOS); `public/arbolog.svg` is the same mark (a tree stump seen from above) for the welcome screen and favicon.
+iOS); `public/arbolog.svg` is the same mark (a tree stump whose roots form a compass rose) for the welcome screen and favicon.

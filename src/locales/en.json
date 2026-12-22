@@ -96,7 +96,7 @@
     "not_a_repository": "This vault is not versioned yet.",
     "already_a_repository": "This vault is already versioned.",
     "auth_required": "The repository needs a token. Add one in Settings.",
-    "auth_failed": "The repository rejected the token.",
+    "auth_failed": "The repository did not let Arbolog in. Arbolog may not have permission to use it, or the access has expired.",
     "network": "The repository cannot be reached. Check your connection.",
     "file_too_large": "“{{path}}” is larger than 100 MB and cannot be synchronised.",
     "push_rejected": "Another device kept changing the repository. Try again.",
@@ -574,5 +574,8 @@
     "creating": "Creating the repository…",
     "done": "“{{name}}” is now on GitHub.",
     "allow": "Allow on GitHub"
+  },
+  "help": {
+    "giveAccess": "Give access on GitHub"
   }
 }

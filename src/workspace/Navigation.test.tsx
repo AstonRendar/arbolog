@@ -644,6 +644,41 @@ describe("navigation, history, sync and settings", () => {
     expect(called("sync_synchronize")).toHaveLength(1);
   });
 
+  it("offers to give access when GitHub does not let Arbolog in", async () => {
+    // Arrange
+    status = { ...status, remote: "https://github.com/me/work.git" };
+    await openVault();
+    await emit("sync://failed", { code: "auth_failed", params: {} });
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Give access on GitHub" }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("plugin:opener|open_url")).toMatchObject([
+        { url: "https://github.com/apps/arbolog-notes-sync" },
+      ]),
+    );
+  });
+
+  it("does not send to GitHub for a repository kept elsewhere", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await emit("sync://failed", { code: "auth_failed", params: {} });
+
+    // Assert
+    expect(
+      await screen.findByText(/did not let Arbolog in/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Give access on GitHub" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows the repository state", async () => {
     // Arrange
     // Act
@@ -990,6 +1025,11 @@ describe("navigation, history, sync and settings", () => {
         return status;
       case "sync_has_access_token":
         return false;
+      case "sync_list_authorized_repositories":
+        return {
+          repositories: [],
+          manageUrl: "https://github.com/apps/arbolog-notes-sync",
+        };
       case "sync_list_note_history":
         return [
           {

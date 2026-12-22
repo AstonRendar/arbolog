@@ -696,6 +696,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   fails or is cancelled. Signed in, the clone form lists the repositories the app may reach
   (`RepositoryPicker`: filter, pick, reload, and a button to choose repositories on GitHub); a
   pasted token stays available in Settings.
+- `errorHelp` (`workspace/errorHelp.ts`) gives an error notice its button: `auth_failed` on a GitHub
+  repository offers to give Arbolog access to it.
 - Tests use `mockIPC(..., { shouldMockEvents: true })`, record the commands invoked and
   assert on them; they unmount and flush pending promises before `clearMocks`.
 

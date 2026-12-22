@@ -96,7 +96,7 @@
     "not_a_repository": "此库尚未启用版本管理。",
     "already_a_repository": "此库已启用版本管理。",
     "auth_required": "该仓库需要令牌，请在设置中添加。",
-    "auth_failed": "仓库拒绝了该令牌。",
+    "auth_failed": "仓库拒绝了 Arbolog 的访问。可能是没有使用权限，或访问授权已过期。",
     "network": "无法访问仓库，请检查网络连接。",
     "file_too_large": "“{{path}}”超过 100 MB，无法同步。",
     "push_rejected": "其他设备一直在修改仓库，请重试。",
@@ -574,5 +574,8 @@
     "creating": "正在创建仓库…",
     "done": "“{{name}}”已保存到 GitHub。",
     "allow": "在 GitHub 上授权"
+  },
+  "help": {
+    "giveAccess": "在 GitHub 上授予访问权限"
   }
 }

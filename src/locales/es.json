@@ -96,7 +96,7 @@
     "not_a_repository": "Esta bóveda todavía no está versionada.",
     "already_a_repository": "Esta bóveda ya está versionada.",
     "auth_required": "El repositorio necesita un token. Añádelo en Ajustes.",
-    "auth_failed": "El repositorio ha rechazado el token.",
+    "auth_failed": "El repositorio no ha dejado entrar a Arbolog. Puede que no tenga permiso para usarlo o que el acceso haya caducado.",
     "network": "No se puede acceder al repositorio. Revisa la conexión.",
     "file_too_large": "«{{path}}» ocupa más de 100 MB y no se puede sincronizar.",
     "push_rejected": "Otro dispositivo no ha dejado de modificar el repositorio. Vuelve a intentarlo.",
@@ -574,5 +574,8 @@
     "creating": "Creando el repositorio…",
     "done": "«{{name}}» ya está en GitHub.",
     "allow": "Permitir en GitHub"
+  },
+  "help": {
+    "giveAccess": "Dar acceso en GitHub"
   }
 }

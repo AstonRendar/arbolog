@@ -96,7 +96,7 @@
     "not_a_repository": "Aquesta caixa encara no està versionada.",
     "already_a_repository": "Aquesta caixa ja està versionada.",
     "auth_required": "El repositori necessita un testimoni. Afegeix-lo a Ajustos.",
-    "auth_failed": "El repositori ha rebutjat el testimoni.",
+    "auth_failed": "El repositori no ha deixat entrar Arbolog. Pot ser que no tingui permís per fer-lo servir o que l'accés hagi caducat.",
     "network": "No es pot accedir al repositori. Revisa la connexió.",
     "file_too_large": "«{{path}}» ocupa més de 100 MB i no es pot sincronitzar.",
     "push_rejected": "Un altre dispositiu no ha parat de modificar el repositori. Torna-ho a provar.",
@@ -574,5 +574,8 @@
     "creating": "S’està creant el repositori…",
     "done": "«{{name}}» ja és a GitHub.",
     "allow": "Permetre a GitHub"
+  },
+  "help": {
+    "giveAccess": "Dona accés a GitHub"
   }
 }

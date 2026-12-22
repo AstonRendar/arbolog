@@ -7,6 +7,7 @@ import { useVault } from "../notes/store/vaultStore";
 import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
 import { reportingErrors } from "../shared/ui/notificationStore";
+import { usePublication } from "../sync/store/publicationStore";
 import { useSync } from "../sync/store/syncStore";
 import { moveToNewWindow } from "./popout";
 
@@ -56,6 +57,7 @@ export function shellCommands(
   noteOpen: boolean,
   canPrint = false,
   canOpenWindows = false,
+  publishable = false,
 ): Command[] {
   const commands: Command[] = [
     {
@@ -186,6 +188,13 @@ export function shellCommands(
       run: actions.switchVault,
     },
   ];
+  if (publishable) {
+    commands.push({
+      id: "arbolog:save-to-github",
+      label: "publish.title",
+      run: () => usePublication.getState().show(),
+    });
+  }
   if (noteOpen) {
     commands.push(
       {

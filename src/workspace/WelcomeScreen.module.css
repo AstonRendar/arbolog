@@ -51,6 +51,13 @@
   gap: 4px;
 }
 
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+}
+
 .recent {
   width: min(480px, 100%);
   text-align: start;

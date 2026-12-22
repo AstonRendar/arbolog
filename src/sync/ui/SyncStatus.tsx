@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { reportingErrors } from "../../shared/ui/notificationStore";
+import { usePublication } from "../store/publicationStore";
 import { useSync } from "../store/syncStore";
 import styles from "./SyncStatus.module.css";
 
@@ -20,6 +21,11 @@ export function SyncStatus({ onChooseBranch }: { onChooseBranch: () => void }) {
         </button>
       )}
       <span className={styles.summary}>{summary()}</span>
+      {status !== null && status.remote === null && (
+        <button type="button" onClick={() => usePublication.getState().show()}>
+          {t("publish.title")}
+        </button>
+      )}
       {status?.isRepository && (
         <button
           type="button"

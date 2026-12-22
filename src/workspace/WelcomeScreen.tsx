@@ -9,8 +9,10 @@ import { GitHubAccount } from "../sync/ui/GitHubAccount";
 import { RepositoryPicker } from "../sync/ui/RepositoryPicker";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
-import { ConfirmDialog, PromptDialog } from "../shared/ui/Dialog";
+import { ConfirmDialog, DialogFrame } from "../shared/ui/Dialog";
+import dialogStyles from "../shared/ui/Dialog.module.css";
 import { reportingErrors } from "../shared/ui/notificationStore";
+import { usePublication } from "../sync/store/publicationStore";
 import { usePlatform } from "./platformStore";
 import { SettingsDialog } from "./SettingsDialog";
 import { folderName, openVault } from "./vaults";
@@ -108,14 +110,13 @@ export function WelcomeScreen() {
           />
         )}
         {capabilities && form === "create" && (
-          <PromptDialog
-            title={t("welcome.vaultName")}
-            submitLabel={t("common.create")}
-            onSubmit={(name) => {
+          <CreateVaultDialog
+            onSubmit={(name, alsoOnGitHub) => {
               setForm(null);
               void createVault(
                 capabilities,
                 name,
+                alsoOnGitHub,
                 t("welcome.createVaultDestination"),
               );
             }}
@@ -177,12 +178,19 @@ export function WelcomeScreen() {
 async function createVault(
   capabilities: CapabilitiesView,
   name: string,
+  alsoOnGitHub: boolean,
   title: string,
 ) {
   const parent = await destinationFolder(capabilities, title);
-  if (parent !== null) {
-    await reportingErrors(() => useVault.getState().createVault(parent, name));
+  if (parent === null) {
+    return;
   }
+  await reportingErrors(async () => {
+    await useVault.getState().createVault(parent, name);
+    if (alsoOnGitHub) {
+      usePublication.getState().show();
+    }
+  });
 }
 
 async function destinationFolder(
@@ -194,6 +202,53 @@ async function destinationFolder(
   }
   const folder = await open({ directory: true, title });
   return typeof folder === "string" ? folder : null;
+}
+
+function CreateVaultDialog({
+  onSubmit,
+  onCancel,
+}: {
+  onSubmit: (name: string, alsoOnGitHub: boolean) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [name, setName] = useState("");
+  const [alsoOnGitHub, setAlsoOnGitHub] = useState(true);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (name.trim() !== "") {
+      onSubmit(name.trim(), alsoOnGitHub);
+    }
+  };
+  return (
+    <DialogFrame title={t("welcome.createVault")} onCancel={onCancel}>
+      <form onSubmit={submit} className={dialogStyles.body}>
+        <input
+          autoFocus
+          aria-label={t("welcome.vaultName")}
+          placeholder={t("welcome.vaultName")}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={alsoOnGitHub}
+            onChange={(event) => setAlsoOnGitHub(event.target.checked)}
+          />
+          {t("welcome.alsoOnGitHub")}
+        </label>
+        <div className={dialogStyles.actions}>
+          <button type="button" onClick={onCancel}>
+            {t("common.cancel")}
+          </button>
+          <button type="submit" className={dialogStyles.primary}>
+            {t("common.create")}
+          </button>
+        </div>
+      </form>
+    </DialogFrame>
+  );
 }
 
 function CloneForm({

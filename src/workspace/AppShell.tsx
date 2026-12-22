@@ -21,7 +21,9 @@ import {
   useNotifications,
 } from "../shared/ui/notificationStore";
 import { syncGateway } from "../sync/gateway/syncGateway";
+import { usePublication } from "../sync/store/publicationStore";
 import { useSync } from "../sync/store/syncStore";
+import { PublishDialog } from "../sync/ui/PublishDialog";
 import { SyncStatus } from "../sync/ui/SyncStatus";
 import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
@@ -76,6 +78,10 @@ export function AppShell() {
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const searching = useSearch((state) => state.open);
+  const publishing = usePublication((state) => state.open);
+  const publishable = useSync(
+    (state) => state.status !== null && state.status.remote === null,
+  );
 
   useEffect(() => {
     void reportingErrors(() => useSync.getState().refresh());
@@ -191,8 +197,15 @@ export function AppShell() {
     selectedNote !== null,
     canPrint,
     canOpenWindows,
+    publishable,
   );
-  const allCommands = shellCommands(actions, true, canPrint, canOpenWindows);
+  const allCommands = shellCommands(
+    actions,
+    true,
+    canPrint,
+    canOpenWindows,
+    true,
+  );
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       const hotkey = hotkeyOf(event);
@@ -337,6 +350,12 @@ export function AppShell() {
       {overlay?.kind === "switcher" && <QuickSwitcher onClose={closeOverlay} />}
       {overlay?.kind === "palette" && (
         <CommandPalette commands={commands} onClose={closeOverlay} />
+      )}
+      {publishing && vault && (
+        <PublishDialog
+          vaultName={vault.name}
+          onClose={() => usePublication.getState().hide()}
+        />
       )}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
       {overlay?.kind === "vaults" && <VaultPicker onClose={closeOverlay} />}

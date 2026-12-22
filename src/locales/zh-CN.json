@@ -19,7 +19,8 @@
     "deleteVaultTitle": "从此设备删除“{{name}}”？",
     "deleteVaultMessage": "它的文件将从此设备中删除以释放空间。尚未同步的更改将会丢失；远程仓库不受影响。",
     "delete": "删除",
-    "signInToChoose": "使用 GitHub 登录以选择你的仓库，或输入仓库地址。"
+    "signInToChoose": "使用 GitHub 登录以选择你的仓库，或输入仓库地址。",
+    "alsoOnGitHub": "同时保存到 GitHub"
   },
   "layout": {
     "selectNote": "选择或新建一篇笔记。",
@@ -99,7 +100,11 @@
     "invalid_settings": "无法读取或更改应用设置（{{detail}}）。",
     "invalid_canvas": "无法读取或更改白板（{{detail}}）。",
     "sign_in_denied": "GitHub 登录已取消。",
-    "sign_in_expired": "登录代码已过期，请重新开始。"
+    "sign_in_expired": "登录代码已过期，请重新开始。",
+    "already_published": "此库已连接到一个仓库。",
+    "invalid_repository_name": "只能使用不带重音的字母、数字、连字符、点和下划线。",
+    "repository_name_taken": "你已有同名仓库，请换一个名称。",
+    "repository_creation_not_allowed": "你的 GitHub 账户尚未允许 Arbolog 创建仓库。请在 GitHub 上授权后重试。"
   },
   "editor": {
     "edit": "编辑",
@@ -533,5 +538,20 @@
     "delete": "删除工作区 {{name}}",
     "empty": "还没有保存的工作区。",
     "active": "当前"
+  },
+  "publish": {
+    "title": "保存到 GitHub",
+    "explanation": "Arbolog 将在你的账户中创建一个仓库并上传此库。之后会保持同步。",
+    "signInFirst": "请先连接你的 GitHub 账户。",
+    "name": "仓库名称",
+    "private": "私有：只有你能看到",
+    "publicWarning": "互联网上的任何人都可以阅读这些笔记。",
+    "files_one": "将上传 {{count}} 个文件。",
+    "files_other": "将上传 {{count}} 个文件。",
+    "oversized": "GitHub 不接受超过 100 MB 的文件。请先将以下文件移出库：",
+    "create": "创建并上传",
+    "creating": "正在创建仓库…",
+    "done": "“{{name}}”已保存到 GitHub。",
+    "allow": "在 GitHub 上授权"
   }
 }

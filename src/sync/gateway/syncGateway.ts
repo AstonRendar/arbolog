@@ -3,6 +3,8 @@ import type { AuthorizedRepositoriesView } from "../../shared/bindings/Authorize
 import type { BranchListView } from "../../shared/bindings/BranchListView";
 import type { CredentialKindView } from "../../shared/bindings/CredentialKindView";
 import type { ErrorView } from "../../shared/bindings/ErrorView";
+import type { HostedRepositoryView } from "../../shared/bindings/HostedRepositoryView";
+import type { PublicationPreviewView } from "../../shared/bindings/PublicationPreviewView";
 import type { RepositoryStatusView } from "../../shared/bindings/RepositoryStatusView";
 import type { RevisionView } from "../../shared/bindings/RevisionView";
 import type { SignInProgressView } from "../../shared/bindings/SignInProgressView";
@@ -21,6 +23,13 @@ export const syncGateway = {
     call<null>("sync_switch_branch", { branch }),
   initRepository: () => call<null>("sync_init_repository"),
   connectRemote: (url: string) => call<null>("sync_connect_remote", { url }),
+  previewPublication: () =>
+    call<PublicationPreviewView>("sync_preview_publication"),
+  publishVault: (name: string, isPrivate: boolean) =>
+    call<HostedRepositoryView>("sync_publish_vault", {
+      name,
+      private: isPrivate,
+    }),
   listNoteHistory: (path: string) =>
     call<RevisionView[]>("sync_list_note_history", { path }),
   readNoteRevision: (path: string, commit: string) =>

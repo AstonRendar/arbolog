@@ -19,7 +19,8 @@
     "deleteVaultTitle": "¿Eliminar «{{name}}» de este dispositivo?",
     "deleteVaultMessage": "Sus archivos se borrarán de este dispositivo para liberar espacio. Los cambios que no se hayan sincronizado se perderán; el repositorio remoto no se toca.",
     "delete": "Eliminar",
-    "signInToChoose": "Inicia sesión con GitHub para elegir uno de tus repositorios, o escribe su dirección."
+    "signInToChoose": "Inicia sesión con GitHub para elegir uno de tus repositorios, o escribe su dirección.",
+    "alsoOnGitHub": "Guardarla también en GitHub"
   },
   "layout": {
     "selectNote": "Selecciona o crea una nota.",
@@ -99,7 +100,11 @@
     "invalid_settings": "No se pudieron leer o cambiar los ajustes de la app ({{detail}}).",
     "invalid_canvas": "No se pudo leer o cambiar el lienzo ({{detail}}).",
     "sign_in_denied": "Se canceló el inicio de sesión en GitHub.",
-    "sign_in_expired": "El código de inicio de sesión ha caducado. Vuelve a empezar."
+    "sign_in_expired": "El código de inicio de sesión ha caducado. Vuelve a empezar.",
+    "already_published": "Esta bóveda ya está conectada a un repositorio.",
+    "invalid_repository_name": "Usa solo letras sin acentos, números, guiones, puntos y guiones bajos.",
+    "repository_name_taken": "Ya tienes un repositorio con ese nombre. Elige otro.",
+    "repository_creation_not_allowed": "Tu cuenta de GitHub aún no permite que Arbolog cree repositorios. Permítelo en GitHub y vuelve a intentarlo."
   },
   "editor": {
     "edit": "Editar",
@@ -533,5 +538,20 @@
     "delete": "Eliminar el espacio de trabajo {{name}}",
     "empty": "Aún no hay espacios de trabajo guardados.",
     "active": "activo"
+  },
+  "publish": {
+    "title": "Guardar en GitHub",
+    "explanation": "Arbolog creará un repositorio en tu cuenta y subirá esta bóveda. A partir de ahí se mantendrá sincronizada.",
+    "signInFirst": "Conecta tu cuenta de GitHub para continuar.",
+    "name": "Nombre del repositorio",
+    "private": "Privado: solo lo ves tú",
+    "publicWarning": "Cualquiera en internet podrá leer estas notas.",
+    "files_one": "Se subirá {{count}} archivo.",
+    "files_other": "Se subirán {{count}} archivos.",
+    "oversized": "GitHub no acepta archivos de más de 100 MB. Saca antes estos de la bóveda:",
+    "create": "Crear y subir",
+    "creating": "Creando el repositorio…",
+    "done": "«{{name}}» ya está en GitHub.",
+    "allow": "Permitir en GitHub"
   }
 }

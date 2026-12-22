@@ -19,7 +19,8 @@
     "deleteVaultTitle": "Delete “{{name}}” from this device?",
     "deleteVaultMessage": "Its files will be removed from this device to free space. Changes that were not synchronised will be lost; the remote repository is not touched.",
     "delete": "Delete",
-    "signInToChoose": "Sign in with GitHub to choose one of your repositories, or type its address."
+    "signInToChoose": "Sign in with GitHub to choose one of your repositories, or type its address.",
+    "alsoOnGitHub": "Save it to GitHub too"
   },
   "layout": {
     "selectNote": "Select or create a note.",
@@ -99,7 +100,11 @@
     "invalid_settings": "The app settings could not be read or changed ({{detail}}).",
     "invalid_canvas": "The canvas could not be read or changed ({{detail}}).",
     "sign_in_denied": "GitHub sign-in was cancelled.",
-    "sign_in_expired": "The sign-in code expired. Start again."
+    "sign_in_expired": "The sign-in code expired. Start again.",
+    "already_published": "This vault is already connected to a repository.",
+    "invalid_repository_name": "Use only letters without accents, numbers, hyphens, dots and underscores.",
+    "repository_name_taken": "You already have a repository with that name. Choose another one.",
+    "repository_creation_not_allowed": "Your GitHub account has not allowed Arbolog to create repositories yet. Allow it on GitHub and try again."
   },
   "editor": {
     "edit": "Edit",
@@ -533,5 +538,20 @@
     "delete": "Delete workspace {{name}}",
     "empty": "No saved workspaces yet.",
     "active": "active"
+  },
+  "publish": {
+    "title": "Save to GitHub",
+    "explanation": "Arbolog will create a repository in your account and upload this vault to it. From then on it stays in sync.",
+    "signInFirst": "Connect your GitHub account to continue.",
+    "name": "Repository name",
+    "private": "Private: only you can see it",
+    "publicWarning": "Anyone on the internet will be able to read these notes.",
+    "files_one": "{{count}} file will be uploaded.",
+    "files_other": "{{count}} files will be uploaded.",
+    "oversized": "GitHub does not accept files over 100 MB. Move these out of the vault first:",
+    "create": "Create and upload",
+    "creating": "Creating the repository…",
+    "done": "“{{name}}” is now on GitHub.",
+    "allow": "Allow on GitHub"
   }
 }

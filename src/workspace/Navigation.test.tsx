@@ -807,6 +807,24 @@ describe("navigation, history, sync and settings", () => {
     );
   });
 
+  it("offers to upload as soon as something changes", async () => {
+    // Arrange
+    preferences = { ...preferences, syncMode: "manual" };
+    status = { ...status, pendingChanges: 0 };
+    await openVault();
+    await screen.findByRole("button", { name: "Sync now" });
+
+    // Act
+    status = { ...status, pendingChanges: 1 };
+    await emit("notes://changed", { paths: ["ideas.md"] });
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Upload changes" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("1 pending")).toBeInTheDocument();
+  });
+
   it("does not ask by hand when there is nothing to upload", async () => {
     // Arrange
     preferences = { ...preferences, syncMode: "manual" };

@@ -99,6 +99,7 @@ export function AppShell() {
     void reportingErrors(() => useAppearance.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
+        void reportingErrors(() => useSync.getState().refresh());
         void reportingErrors(() => useImages.getState().refresh());
         void reportingErrors(async () => {
           await useVault.getState().refresh();

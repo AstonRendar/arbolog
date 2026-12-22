@@ -145,6 +145,8 @@ export function AppShell() {
       useVault.subscribe((state, previous) => {
         if (state.vault?.path !== previous.vault?.path) {
           useImages.getState().forget();
+          useSync.setState({ status: null });
+          void reportingErrors(() => useSync.getState().refresh());
           void reportingErrors(() => useBookmarks.getState().load());
           void reportingErrors(() => usePinnedCommands.getState().load());
           void reportingErrors(() => usePropertiesDisplay.getState().load());

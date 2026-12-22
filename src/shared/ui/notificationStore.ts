@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { ErrorView } from "../bindings/ErrorView";
+import { diagnose, type Diagnosis } from "../errors/diagnosis";
 import { isErrorView } from "../gateway/call";
 
 export type Notification = {
@@ -8,6 +9,7 @@ export type Notification = {
   key: string;
   params: Record<string, string>;
   flashes: number;
+  diagnosis: Diagnosis | null;
 };
 
 export const ERROR_LIFETIME_MS = 20_000;
@@ -60,9 +62,15 @@ export const useNotifications = create<NotificationsState>((set, get) => {
       const view: ErrorView = isErrorView(error)
         ? error
         : { code: "unexpected", params: { detail: String(error) } };
-      push({ kind: "error", key: `errors.${view.code}`, params: view.params });
+      push({
+        kind: "error",
+        key: `errors.${view.code}`,
+        params: view.params,
+        diagnosis: diagnose(error),
+      });
     },
-    inform: (key, params = {}) => push({ kind: "info", key, params }),
+    inform: (key, params = {}) =>
+      push({ kind: "info", key, params, diagnosis: null }),
     dismiss: (id) => {
       clearTimeout(expirations.get(id));
       expirations.delete(id);

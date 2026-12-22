@@ -28,6 +28,7 @@ import { SyncStatus } from "../sync/ui/SyncStatus";
 import { VersionDialog } from "../sync/ui/VersionDialog";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import { flushEditors } from "../notes/store/editorStore";
+import { rememberOperation } from "../shared/gateway/operations";
 import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
@@ -115,6 +116,7 @@ export function AppShell() {
         void reportingErrors(() => useSync.getState().finished(report));
       }),
       syncGateway.onFailed((error) => {
+        rememberOperation(error, "sync_synchronize");
         useNotifications.getState().report(error);
         void reportingErrors(() => useSync.getState().failed());
       }),

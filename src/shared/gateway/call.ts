@@ -4,6 +4,7 @@ import {
   type InvokeOptions,
 } from "@tauri-apps/api/core";
 import type { ErrorView } from "../bindings/ErrorView";
+import { rememberOperation } from "./operations";
 
 export async function call<T>(
   command: string,
@@ -13,7 +14,9 @@ export async function call<T>(
   try {
     return await invoke<T>(command, args, options);
   } catch (error) {
-    throw toErrorView(error);
+    const view = toErrorView(error);
+    rememberOperation(view, command);
+    throw view;
   }
 }
 

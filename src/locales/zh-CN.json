@@ -576,6 +576,13 @@
     "allow": "在 GitHub 上授权"
   },
   "help": {
-    "giveAccess": "在 GitHub 上授予访问权限"
+    "giveAccess": "在 GitHub 上授予访问权限",
+    "report": "报告错误"
+  },
+  "crash": {
+    "title": "Arbolog 遇到了问题",
+    "message": "你的笔记仍在磁盘上。请重新加载 Arbolog 以继续。",
+    "reload": "重新加载",
+    "privacy": "报告会在 GitHub 中打开，由你检查并发送。其中不包含你的笔记、笔记名称或文件夹。"
   }
 }

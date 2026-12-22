@@ -195,6 +195,8 @@ describe("navigation, history, sync and settings", () => {
         canPrint: true,
         canOpenWindows: true,
         managedVaultsFolder: null,
+        version: "0.9.0",
+        system: "macos aarch64",
       },
     });
     await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));

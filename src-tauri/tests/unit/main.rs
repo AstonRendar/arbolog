@@ -350,6 +350,11 @@ fn desktop_opens_any_folder_and_mobile_keeps_vaults_in_app_storage() {
     assert!(desktop.can_print);
     assert!(desktop.can_open_windows);
     assert_eq!(desktop.managed_vaults_folder, None);
+    assert_eq!(desktop.version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(
+        desktop.system,
+        format!("{} {}", std::env::consts::OS, std::env::consts::ARCH)
+    );
     assert!(!mobile.can_open_folders);
     assert!(!mobile.can_print);
     assert!(!mobile.can_open_windows);

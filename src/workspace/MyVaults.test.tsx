@@ -22,6 +22,8 @@ const DESKTOP: CapabilitiesView = {
   canPrint: true,
   canOpenWindows: true,
   managedVaultsFolder: null,
+  version: "0.9.0",
+  system: "macos aarch64",
 };
 
 describe("my vaults", () => {

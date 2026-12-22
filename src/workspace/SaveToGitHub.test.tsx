@@ -249,6 +249,8 @@ describe("saving a vault to GitHub", () => {
           canPrint: true,
           canOpenWindows: true,
           managedVaultsFolder: null,
+          version: "0.9.0",
+          system: "macos aarch64",
         };
       case "preferences_get":
         return {

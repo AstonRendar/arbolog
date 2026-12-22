@@ -28,6 +28,7 @@ pub struct ScriptedGitHub {
     pub refreshed: std::sync::Mutex<Option<arbolog_sync::domain::model::GrantedTokens>>,
     pub refreshes: std::sync::Mutex<usize>,
     pub repositories: Vec<arbolog_sync::domain::value_object::HostedRepository>,
+    pub new_repository_url: Option<String>,
 }
 
 impl arbolog_sync::domain::port::AuthorizationServer for ScriptedGitHub {
@@ -87,5 +88,27 @@ impl arbolog_sync::domain::port::RepositoryCatalog for ScriptedGitHub {
         arbolog_sync::domain::port::HostingError,
     > {
         Ok(self.repositories.clone())
+    }
+}
+
+impl arbolog_sync::domain::port::RepositoryHost for ScriptedGitHub {
+    fn create_repository(
+        &self,
+        name: &arbolog_sync::domain::value_object::RepositoryName,
+        private: bool,
+        _token: &arbolog_sync::domain::value_object::AccessToken,
+    ) -> Result<
+        arbolog_sync::domain::value_object::HostedRepository,
+        arbolog_sync::domain::port::HostingError,
+    > {
+        let url = self
+            .new_repository_url
+            .as_ref()
+            .ok_or(arbolog_sync::domain::port::HostingError::NameTaken)?;
+        Ok(arbolog_sync::domain::value_object::HostedRepository::new(
+            &format!("me/{}", name.as_str()),
+            arbolog_sync::domain::value_object::RemoteUrl::parse(url).expect("valid url"),
+            private,
+        ))
     }
 }

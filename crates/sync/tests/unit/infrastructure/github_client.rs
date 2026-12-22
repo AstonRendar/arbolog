@@ -4,8 +4,9 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 
 use arbolog_sync::domain::port::{
-    AuthorizationPoll, AuthorizationServer, HostingError, RepositoryCatalog,
+    AuthorizationPoll, AuthorizationServer, HostingError, RepositoryCatalog, RepositoryHost,
 };
+use arbolog_sync::domain::value_object::RepositoryName;
 use arbolog_sync::infrastructure::{GitHubClient, GitHubEndpoints};
 
 use crate::support::mothers::SessionMother;
@@ -196,6 +197,68 @@ fn reports_a_rejected_token_when_listing() {
 }
 
 #[test]
+fn creates_a_repository_for_the_account() {
+    // Arrange
+    let github = fake_github(vec![(
+        201,
+        r#"{"full_name":"me/notes","clone_url":"https://git.example.com/me/notes.git","private":true}"#,
+    )]);
+
+    // Act
+    let repository =
+        client(&github).create_repository(&name(), true, &SessionMother::access("ghu_a"));
+
+    // Assert
+    let request = github.requests()[0].clone();
+    assert_eq!(
+        (
+            repository,
+            request.starts_with("POST /user/repos"),
+            request.contains(r#""name":"notes""#),
+            request.contains(r#""private":true"#)
+        ),
+        (Ok(SessionMother::repository("me/notes")), true, true, true)
+    );
+}
+
+#[test]
+fn explains_why_a_repository_was_not_created() {
+    // Arrange
+    let github = fake_github(vec![
+        (401, r#"{"message":"Bad credentials"}"#),
+        (
+            403,
+            r#"{"message":"Resource not accessible by integration"}"#,
+        ),
+        (
+            422,
+            r#"{"message":"Repository creation failed.","errors":[{"message":"name already exists on this account"}]}"#,
+        ),
+        (422, r#"{"message":"Validation Failed"}"#),
+        (201, r#"{"id":1}"#),
+    ]);
+    let client = client(&github);
+    let token = SessionMother::access("ghu_a");
+
+    // Act
+    let answers: Vec<_> = (0..5)
+        .map(|_| client.create_repository(&name(), true, &token))
+        .collect();
+
+    // Assert
+    assert_eq!(
+        answers,
+        vec![
+            Err(HostingError::Rejected),
+            Err(HostingError::CreationNotAllowed),
+            Err(HostingError::NameTaken),
+            Err(HostingError::Unexpected("Validation Failed".to_string())),
+            Err(HostingError::Unexpected("missing `clone_url`".to_string())),
+        ]
+    );
+}
+
+#[test]
 fn reports_server_errors_and_malformed_replies() {
     // Arrange
     let github = fake_github(vec![
@@ -255,6 +318,10 @@ impl FakeGitHub {
     fn requests(&self) -> Vec<String> {
         self.requests.lock().expect("requests").clone()
     }
+}
+
+fn name() -> RepositoryName {
+    RepositoryName::parse("notes").expect("valid name")
 }
 
 fn client(github: &FakeGitHub) -> GitHubClient {

@@ -6,6 +6,8 @@ mod connect_remote;
 mod get_repository_status;
 mod init_repository;
 mod note_history;
+mod preview_publication;
+mod publish_vault;
 mod renewing_credential_store;
 mod sign_in;
 mod synchronize_vault;

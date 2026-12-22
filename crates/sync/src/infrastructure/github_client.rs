@@ -1,15 +1,15 @@
 use std::time::Duration;
 
 use reqwest::blocking::{Client, RequestBuilder, Response};
-use reqwest::StatusCode;
-use serde_json::Value;
+use reqwest::{Method, StatusCode};
+use serde_json::{json, Value};
 
 use crate::domain::model::GrantedTokens;
 use crate::domain::port::{
-    AuthorizationPoll, AuthorizationServer, HostingError, RepositoryCatalog,
+    AuthorizationPoll, AuthorizationServer, HostingError, RepositoryCatalog, RepositoryHost,
 };
 use crate::domain::value_object::{
-    AccessToken, DeviceAuthorization, HostedRepository, RefreshToken, RemoteUrl,
+    AccessToken, DeviceAuthorization, HostedRepository, RefreshToken, RemoteUrl, RepositoryName,
 };
 
 const USER_AGENT: &str = "Arbolog";
@@ -64,13 +64,21 @@ impl GitHubClient {
         json_of(send(request)?)
     }
 
-    fn get_api(&self, path: &str, token: &AccessToken) -> Result<Value, HostingError> {
-        let request = Self::http()?
-            .get(format!("{}{path}", self.endpoints.api))
+    fn api_request(
+        &self,
+        method: Method,
+        path: &str,
+        token: &AccessToken,
+    ) -> Result<RequestBuilder, HostingError> {
+        Ok(Self::http()?
+            .request(method, format!("{}{path}", self.endpoints.api))
             .header("Accept", "application/vnd.github+json")
             .header("X-GitHub-Api-Version", "2022-11-28")
-            .bearer_auth(token.expose());
-        let response = send(request)?;
+            .bearer_auth(token.expose()))
+    }
+
+    fn get_api(&self, path: &str, token: &AccessToken) -> Result<Value, HostingError> {
+        let response = send(self.api_request(Method::GET, path, token)?)?;
         if matches!(
             response.status(),
             StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN
@@ -197,6 +205,49 @@ impl RepositoryCatalog for GitHubClient {
             repositories.extend(self.installation_repositories(installation, token)?);
         }
         Ok(repositories)
+    }
+}
+
+impl RepositoryHost for GitHubClient {
+    fn create_repository(
+        &self,
+        name: &RepositoryName,
+        private: bool,
+        token: &AccessToken,
+    ) -> Result<HostedRepository, HostingError> {
+        let body = json!({ "name": name.as_str(), "private": private });
+        let request = self
+            .api_request(Method::POST, "/user/repos", token)?
+            .header("Content-Type", "application/json")
+            .body(body.to_string());
+        let response = send(request)?;
+        match response.status() {
+            StatusCode::UNAUTHORIZED => return Err(HostingError::Rejected),
+            StatusCode::FORBIDDEN | StatusCode::NOT_FOUND => {
+                return Err(HostingError::CreationNotAllowed)
+            }
+            StatusCode::UNPROCESSABLE_ENTITY => return Err(refused_creation(&json_of(response)?)),
+            _ => {}
+        }
+        let created = json_of(response)?;
+        hosted_repository(&created)
+            .ok_or_else(|| HostingError::Unexpected("missing `clone_url`".to_string()))
+    }
+}
+
+fn refused_creation(reply: &Value) -> HostingError {
+    let taken = reply
+        .get("errors")
+        .and_then(Value::as_array)
+        .is_some_and(|errors| {
+            errors
+                .iter()
+                .any(|error| text_of(error, "message").contains("already exists"))
+        });
+    if taken {
+        HostingError::NameTaken
+    } else {
+        HostingError::Unexpected(text_of(reply, "message").to_string())
     }
 }
 

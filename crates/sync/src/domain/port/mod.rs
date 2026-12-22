@@ -5,6 +5,7 @@ mod credential_store;
 mod device_info;
 mod hosting_error;
 mod repository_catalog;
+mod repository_host;
 mod version_control;
 
 pub use authorization_server::{AuthorizationPoll, AuthorizationServer};
@@ -14,7 +15,8 @@ pub use credential_store::{CredentialStore, CredentialStoreError, Credentials};
 pub use device_info::DeviceInfo;
 pub use hosting_error::HostingError;
 pub use repository_catalog::RepositoryCatalog;
+pub use repository_host::RepositoryHost;
 pub use version_control::{
-    Conflict, MergeOutcome, PushOutcome, RepositoryStatus, ResolvedConflict, Revision,
-    VersionControl, VersionControlError,
+    Conflict, FolderContents, MergeOutcome, PushOutcome, RepositoryStatus, ResolvedConflict,
+    Revision, VersionControl, VersionControlError,
 };

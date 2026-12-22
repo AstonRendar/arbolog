@@ -74,7 +74,8 @@ describe("navigation drawer on narrow screens", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
-          recentVaults: ["/vaults/work"],
+          syncMode: "automatic",
+          knownVaults: ["/vaults/work"],
           recentCommands: [],
         };
       case "notes_open_vault":

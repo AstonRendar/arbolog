@@ -98,6 +98,7 @@ use arbolog_preferences::application::remember_vault::{RememberVault, RememberVa
 use arbolog_preferences::application::update_preferences::{
     UpdatePreferences, UpdatePreferencesRequest,
 };
+use arbolog_preferences::domain::value_object::SyncMode;
 use arbolog_preferences::infrastructure::JsonFilePreferencesRepository;
 use arbolog_shared::application::use_case::UseCase;
 use arbolog_sync::application::check_access_token::CheckAccessToken;
@@ -107,6 +108,7 @@ use arbolog_sync::application::complete_sign_in::{
 };
 use arbolog_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
 use arbolog_sync::application::describe_credentials::DescribeCredentials;
+use arbolog_sync::application::find_remote::{FindRemote, FindRemoteRequest};
 use arbolog_sync::application::get_repository_status::{
     GetRepositoryStatus, GetRepositoryStatusRequest,
 };
@@ -114,14 +116,20 @@ use arbolog_sync::application::init_repository::{InitRepository, InitRepositoryR
 use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
 use arbolog_sync::application::list_branches::{ListBranches, ListBranchesRequest};
 use arbolog_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
+use arbolog_sync::application::preview_publication::{
+    PreviewPublication, PreviewPublicationRequest,
+};
+use arbolog_sync::application::publish_vault::{PublishVault, PublishVaultRequest};
 use arbolog_sync::application::read_note_revision::{ReadNoteRevision, ReadNoteRevisionRequest};
 use arbolog_sync::application::renewing_credential_store::RenewingCredentialStore;
 use arbolog_sync::application::start_sign_in::StartSignIn;
 use arbolog_sync::application::store_access_token::{StoreAccessToken, StoreAccessTokenRequest};
 use arbolog_sync::application::switch_branch::{SwitchBranch, SwitchBranchRequest};
-use arbolog_sync::application::synchronize_vault::{SynchronizeVault, SynchronizeVaultRequest};
+use arbolog_sync::application::synchronize_vault::{
+    LocalChanges, SynchronizeVault, SynchronizeVaultRequest,
+};
 use arbolog_sync::domain::port::{
-    AuthorizationServer, Clock, CredentialRepository, DeviceInfo, RepositoryCatalog,
+    AuthorizationServer, Clock, CredentialRepository, DeviceInfo, RepositoryCatalog, RepositoryHost,
 };
 use arbolog_sync::domain::value_object::RemoteUrl;
 use arbolog_sync::infrastructure::Git2VersionControl;
@@ -131,11 +139,12 @@ use crate::view_models::{
     AppearanceView, AttachmentView, AuthorizedRepositoriesView, BacklinkView, BaseTableView,
     BookmarkView, BranchListView, CanvasView, CommandHotkeysView, CredentialKindView,
     EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
-    GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
-    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView,
-    SignInProgressView, SignInView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
-    VaultView, ViewEditView, WorkspaceLayoutView, WorkspaceListView,
+    GraphView, HostedRepositoryView, HotkeyView, InsertedTemplateView, KnownVaultView, MentionView,
+    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    PropertyValueView, PropertyView, PublicationPreviewView, RepositoryStatusView,
+    ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView, SignInProgressView, SignInView,
+    SnapshotView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    WorkspaceLayoutView, WorkspaceListView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -159,7 +168,7 @@ where
     K: Clock + Clone,
     D: DeviceInfo,
     T: SystemTrash,
-    G: AuthorizationServer + RepositoryCatalog + Clone,
+    G: AuthorizationServer + RepositoryCatalog + RepositoryHost + Clone,
 {
     pub fn new(
         preferences_file: PathBuf,
@@ -988,7 +997,21 @@ where
         Ok(state.into())
     }
 
-    pub fn synchronize(&self) -> Result<SyncReportView, ErrorView> {
+    /// Saves and exchanges every change; `message` names the version, or it is described.
+    pub fn synchronize(&self, message: Option<String>) -> Result<SyncReportView, ErrorView> {
+        self.synchronize_with(message.map_or(LocalChanges::Describe, LocalChanges::Name))
+    }
+
+    /// The sync that runs on its own: in manual mode, local changes wait for the user.
+    pub fn synchronize_unattended(&self) -> Result<SyncReportView, ErrorView> {
+        let preferences = GetPreferences::new(&self.preferences).execute(())?;
+        self.synchronize_with(match preferences.sync_mode() {
+            SyncMode::Automatic => LocalChanges::Describe,
+            SyncMode::Manual => LocalChanges::LeavePending,
+        })
+    }
+
+    fn synchronize_with(&self, changes: LocalChanges) -> Result<SyncReportView, ErrorView> {
         let _exclusive = self.exclusive()?;
         let report = SynchronizeVault::new(
             Git2VersionControl,
@@ -998,6 +1021,7 @@ where
         )
         .execute(SynchronizeVaultRequest {
             working_directory: self.vault()?,
+            changes,
         })?;
         Ok(report.into())
     }
@@ -1030,6 +1054,29 @@ where
                 working_directory: self.vault()?,
             })?,
         )
+    }
+
+    pub fn preview_publication(&self) -> Result<PublicationPreviewView, ErrorView> {
+        let contents =
+            PreviewPublication::new(Git2VersionControl).execute(PreviewPublicationRequest {
+                working_directory: self.vault()?,
+            })?;
+        Ok(contents.into())
+    }
+
+    pub fn publish_vault(
+        &self,
+        name: &str,
+        private: bool,
+    ) -> Result<HostedRepositoryView, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let repository = PublishVault::new(Git2VersionControl, &self.credentials, &self.github)
+            .execute(PublishVaultRequest {
+                working_directory: self.vault()?,
+                name: name.to_string(),
+                private,
+            })?;
+        Ok(repository.into())
     }
 
     pub fn connect_remote(&self, url: &str) -> Result<(), ErrorView> {
@@ -1146,12 +1193,14 @@ where
         locale: Option<String>,
         theme: &str,
         auto_sync_minutes: u32,
+        sync_mode: &str,
     ) -> Result<PreferencesView, ErrorView> {
         let preferences =
             UpdatePreferences::new(&self.preferences).execute(UpdatePreferencesRequest {
                 locale,
                 theme: theme.to_string(),
                 auto_sync_minutes,
+                sync_mode: sync_mode.to_string(),
             })?;
         Ok(preferences.into())
     }
@@ -1170,14 +1219,22 @@ where
     }
 
     /// Lists the vaults kept by the app in `container` (mobile app storage); none without it.
-    pub fn list_vaults(&self, container: Option<&str>) -> Result<Vec<VaultView>, ErrorView> {
-        let Some(container) = container else {
-            return Ok(Vec::new());
-        };
-        let vaults = ListVaults::new(FsNoteRepository).execute(ListVaultsRequest {
-            container: container.to_string(),
-        })?;
-        Ok(vaults.into_iter().map(VaultView::from).collect())
+    /// Every vault opened on this device, the last used first, and those only kept in the app
+    /// storage (`container`).
+    pub fn list_vaults(&self, container: Option<&str>) -> Result<Vec<KnownVaultView>, ErrorView> {
+        let preferences = GetPreferences::new(&self.preferences).execute(())?;
+        let mut paths = preferences.known_vaults().paths().to_vec();
+        if let Some(container) = container {
+            let stored = ListVaults::new(FsNoteRepository).execute(ListVaultsRequest {
+                container: container.to_string(),
+            })?;
+            for vault in stored.into_iter().map(VaultView::from) {
+                if !paths.contains(&vault.path) {
+                    paths.push(vault.path);
+                }
+            }
+        }
+        Ok(paths.into_iter().map(known_vault).collect())
     }
 
     /// Deletes a vault folder kept by the app in `container` (mobile app storage),
@@ -1215,6 +1272,27 @@ where
 
     fn exclusive(&self) -> Result<MutexGuard<'_, ()>, ErrorView> {
         self.exclusive.lock().map_err(poisoned)
+    }
+}
+
+fn known_vault(path: String) -> KnownVaultView {
+    let folder = Path::new(&path);
+    let name = folder
+        .file_name()
+        .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned());
+    let missing = !folder.is_dir();
+    let remote = FindRemote::new(Git2VersionControl)
+        .execute(FindRemoteRequest {
+            working_directory: path.clone(),
+        })
+        .ok()
+        .flatten()
+        .map(|url| url.display_name());
+    KnownVaultView {
+        path,
+        name,
+        remote,
+        missing,
     }
 }
 

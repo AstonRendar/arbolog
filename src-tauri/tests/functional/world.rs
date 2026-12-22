@@ -3,7 +3,9 @@ use std::fmt;
 use std::path::PathBuf;
 
 use arbolog_lib::errors::ErrorView;
-use arbolog_lib::view_models::{FollowedLinkView, SignInView, SyncReportView, VaultView};
+use arbolog_lib::view_models::{
+    FollowedLinkView, KnownVaultView, SignInView, SyncReportView, VaultView,
+};
 use arbolog_lib::wiring::Arbolog;
 use arbolog_sync::infrastructure::InMemoryCredentialRepository;
 use tempfile::TempDir;
@@ -23,7 +25,7 @@ pub struct AppWorld {
     apps: HashMap<String, TestApp>,
     pub remote: Option<PathBuf>,
     pub opened: HashMap<String, VaultView>,
-    pub vaults: HashMap<String, Vec<VaultView>>,
+    pub vaults: HashMap<String, Vec<KnownVaultView>>,
     pub errors: HashMap<String, ErrorView>,
     pub reports: HashMap<String, SyncReportView>,
     pub github: ScriptedGitHub,

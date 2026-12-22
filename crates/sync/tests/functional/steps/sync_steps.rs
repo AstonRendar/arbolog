@@ -1,5 +1,7 @@
 use cucumber::{given, then, when};
 
+use arbolog_sync::application::synchronize_vault::LocalChanges;
+
 use crate::world::SyncWorld;
 
 #[given(expr = "{string} synchronizes")]
@@ -7,6 +9,29 @@ use crate::world::SyncWorld;
 fn a_device_synchronizes(world: &mut SyncWorld, device: String) {
     let report = world.synchronize(&device);
     world.last_report = Some(report);
+}
+
+#[when(expr = "{string} synchronizes saying {string}")]
+fn a_device_synchronizes_saying(world: &mut SyncWorld, device: String, words: String) {
+    let report = world.synchronize_with(&device, LocalChanges::Name(words));
+    world.last_report = Some(report);
+}
+
+#[when(expr = "{string} synchronizes leaving its changes pending")]
+fn a_device_leaves_its_changes(world: &mut SyncWorld, device: String) {
+    let report = world.synchronize_with(&device, LocalChanges::LeavePending);
+    world.last_report = Some(report);
+}
+
+#[given(expr = "{string} renames {string} to {string}")]
+fn a_device_renames(world: &mut SyncWorld, device: String, from: String, to: String) {
+    let folder = world.device_dir(&device);
+    std::fs::rename(folder.join(from), folder.join(to)).expect("note is renamed");
+}
+
+#[then(expr = "the last version in the remote is {string}")]
+fn last_version_is(world: &mut SyncWorld, summary: String) {
+    assert_eq!(world.remote_head().summary, summary);
 }
 
 #[then("the last sync committed nothing")]

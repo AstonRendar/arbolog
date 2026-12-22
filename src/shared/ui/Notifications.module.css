@@ -41,11 +41,26 @@
   border: 1px solid var(--border);
 }
 
-.notification button {
+.message {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.dismiss {
   margin-left: auto;
   border: none;
   background: none;
   color: inherit;
   font-size: 1.1em;
+  cursor: pointer;
+}
+
+.action {
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
   cursor: pointer;
 }

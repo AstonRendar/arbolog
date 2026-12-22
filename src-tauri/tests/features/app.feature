@@ -40,6 +40,21 @@ Feature: Application flows across contexts
     Then the last sync on "phone" reported the conflict copy "welcome (conflict 2026-11-21 2245).md" of "welcome.md"
     And the repository on "phone" has nothing pending
 
+  Scenario: In manual mode changes wait until the user uploads them
+    Given a remote vault "journal" with "welcome.md" containing "hello"
+    And the app on "laptop" cloned the remote vault
+    And the app on "laptop" uploads changes by hand
+    And the app on "laptop" saves "welcome.md" with "half an idea"
+    When the app on "laptop" synchronizes on its own
+    Then the repository on "laptop" has 1 pending change
+
+  Scenario: In automatic mode changes are uploaded on their own
+    Given a remote vault "journal" with "welcome.md" containing "hello"
+    And the app on "laptop" cloned the remote vault
+    And the app on "laptop" saves "welcome.md" with "an idea"
+    When the app on "laptop" synchronizes on its own
+    Then the repository on "laptop" has nothing pending
+
   Scenario: Preferences are shown as the interface expects
     When the app on "laptop" sets the language "es", theme "dark" and sync every 10 minutes
     Then the preferences on "laptop" show language "es", theme "dark" and sync every 10 minutes
@@ -66,11 +81,24 @@ Feature: Application flows across contexts
     And the app on "phone" cloned the remote vault
     And the app on "phone" created the vault "Work" in its storage
     When the app on "phone" lists its vaults
-    Then the vaults on "phone" are "journal, Work"
+    Then the vaults on "phone" are "Work, journal"
 
-  Scenario: Without app storage there are no vaults to list
-    When the app on "laptop" lists its vaults without app storage
-    Then there are no vaults on "laptop"
+  Scenario: Every vault opened is listed, the last used first
+    Given a folder "notes" with the note "a.md"
+    And a remote vault "journal" with "welcome.md" containing "hello"
+    When the app on "laptop" opens the folder "notes"
+    And the app on "laptop" clones the remote vault
+    And the app on "laptop" lists its vaults without app storage
+    Then the vaults on "laptop" are "journal, notes"
+    And the vault "journal" on "laptop" is saved in a repository
+    And the vault "notes" on "laptop" is only on the device
+
+  Scenario: A vault whose folder is gone is listed as missing
+    Given a folder "notes" with the note "a.md"
+    When the app on "laptop" opens the folder "notes"
+    And the folder "notes" disappears
+    And the app on "laptop" lists its vaults without app storage
+    Then the vault "notes" on "laptop" is missing
 
   Scenario: Only vaults kept by the app can be deleted
     Given a folder "notes" with the note "a.md"
@@ -106,3 +134,19 @@ Feature: Application flows across contexts
     And the app on "laptop" signed in with GitHub
     When the app on "laptop" signs out
     Then the app on "laptop" is not signed in
+
+  Scenario: Saving a new vault to GitHub uploads its notes
+    Given GitHub will authorize the sign-in after 0 pending polls
+    And the app on "laptop" signed in with GitHub
+    And GitHub will create repositories on an empty remote
+    And the app on "laptop" created the vault "journal" with "welcome.md" containing "hello"
+    When the app on "laptop" saves the vault to GitHub as "journal"
+    And the app on "laptop" synchronizes
+    Then the remote has "welcome.md"
+
+  Scenario: Saving to GitHub before accepting the permission fails
+    Given GitHub will authorize the sign-in after 0 pending polls
+    And the app on "laptop" signed in with GitHub
+    And the app on "laptop" created the vault "journal" with "welcome.md" containing "hello"
+    When the app on "laptop" saves the vault to GitHub as "journal"
+    Then the app on "laptop" fails with "repository_creation_not_allowed"

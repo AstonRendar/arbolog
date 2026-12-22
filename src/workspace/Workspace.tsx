@@ -10,6 +10,7 @@ import { reportingErrors } from "../shared/ui/notificationStore";
 import { deepLinkGateway } from "../shared/gateway/deepLinkGateway";
 import { AppShell } from "./AppShell";
 import { followArbologLink } from "./followArbologLink";
+import { errorHelp } from "./errorHelp";
 import { usePlatform } from "./platformStore";
 import { WelcomeScreen } from "./WelcomeScreen";
 
@@ -34,7 +35,7 @@ export function Workspace({ i18n }: { i18n: i18n }) {
   return (
     <I18nextProvider i18n={i18n}>
       {vault ? <AppShell /> : <WelcomeScreen />}
-      <Notifications />
+      <Notifications actionFor={errorHelp} />
     </I18nextProvider>
   );
 }

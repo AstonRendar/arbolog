@@ -66,3 +66,24 @@ Feature: Synchronize vault
     And "phone" deletes "welcome.md"
     When "phone" synchronizes
     Then "phone" does not have "welcome.md"
+
+  Scenario: A version tells what changed
+    Given "laptop" writes "Ideas/Trip.md" with "Lisbon"
+    When "laptop" synchronizes
+    Then the last version in the remote is "Add Trip"
+
+  Scenario: Renaming a note is told as such
+    Given "laptop" renames "welcome.md" to "Home.md"
+    When "laptop" synchronizes
+    Then the last version in the remote is "Rename Home"
+
+  Scenario: A version can be named by hand
+    Given "laptop" writes "welcome.md" with "hello again"
+    When "laptop" synchronizes saying "Close the budget"
+    Then the last version in the remote is "Close the budget"
+
+  Scenario: Changes waiting for the user are not uploaded
+    Given "laptop" writes "welcome.md" with "half an idea"
+    When "laptop" synchronizes leaving its changes pending
+    Then the last sync committed nothing
+    And the last sync did not push

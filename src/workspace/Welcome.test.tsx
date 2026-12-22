@@ -26,7 +26,7 @@ describe("welcome screen on each platform", () => {
   let calls: Call[];
   let capabilities: CapabilitiesView;
   let cloneFinishes: () => Promise<void>;
-  let recentVaults: string[];
+  let knownVaults: string[];
   let credentialKind: string;
 
   beforeEach(() => {
@@ -34,8 +34,9 @@ describe("welcome screen on each platform", () => {
     calls = [];
     capabilities = DESKTOP;
     cloneFinishes = () => Promise.resolve();
-    recentVaults = [];
+    knownVaults = [];
     credentialKind = "none";
+    localStorage.setItem("arbolog:without-github", "true");
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -202,11 +203,11 @@ describe("welcome screen on each platform", () => {
   it("deletes a vault from the device after confirming", async () => {
     // Arrange
     capabilities = MOBILE;
-    recentVaults = [
-      "/data/arbolog/vaults/journal",
-      "/data/arbolog/vaults/work",
-    ];
+    knownVaults = ["/data/arbolog/vaults/journal", "/data/arbolog/vaults/work"];
     await renderWorkspace();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "My vaults" }),
+    );
 
     // Act
     await userEvent.click(
@@ -222,15 +223,20 @@ describe("welcome screen on each platform", () => {
         { path: "/data/arbolog/vaults/journal" },
       ]),
     );
-    expect(await screen.findByText("work")).toBeInTheDocument();
-    expect(screen.queryByText("journal")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("journal")).not.toBeInTheDocument(),
+    );
+    expect(screen.getAllByText("work")).not.toHaveLength(0);
   });
 
   it("keeps the vault when the deletion is cancelled", async () => {
     // Arrange
     capabilities = MOBILE;
-    recentVaults = ["/data/arbolog/vaults/journal"];
+    knownVaults = ["/data/arbolog/vaults/journal"];
     await renderWorkspace();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "My vaults" }),
+    );
 
     // Act
     await userEvent.click(
@@ -242,12 +248,115 @@ describe("welcome screen on each platform", () => {
 
     // Assert
     expect(called("notes_delete_vault")).toEqual([]);
-    expect(screen.getByText("journal")).toBeInTheDocument();
+    expect(await screen.findAllByText("journal")).not.toHaveLength(0);
+  });
+
+  it("starts by offering to connect GitHub", async () => {
+    // Arrange
+    localStorage.clear();
+
+    // Act
+    await renderWorkspace();
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Connect with GitHub" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Create vault" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the code to enter on GitHub when connecting", async () => {
+    // Arrange
+    localStorage.clear();
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Connect with GitHub" }),
+    );
+
+    // Assert
+    expect(await screen.findByText("ABCD-1234")).toBeInTheDocument();
+  });
+
+  it("takes to GitHub those who have no account", async () => {
+    // Arrange
+    localStorage.clear();
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "No account? Create one for free",
+      }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("plugin:opener|open_url")).toMatchObject([
+        { url: "https://github.com/signup" },
+      ]),
+    );
+  });
+
+  it("remembers that someone continues without GitHub", async () => {
+    // Arrange
+    localStorage.clear();
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Continue without GitHub" }),
+    );
+    cleanup();
+    await renderWorkspace();
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Create vault" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Connect with GitHub" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("goes straight to the vaults with an account", async () => {
+    // Arrange
+    localStorage.clear();
+    credentialKind = "github_session";
+
+    // Act
+    await renderWorkspace();
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Create vault" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows only the five vaults used last", async () => {
+    // Arrange
+    knownVaults = ["a", "b", "c", "d", "e", "f"].map(
+      (name) => `/Users/example/${name}`,
+    );
+
+    // Act
+    await renderWorkspace();
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: /^e/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^f/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("never deletes folders on desktop", async () => {
     // Arrange
-    recentVaults = ["/Users/example/journal"];
+    knownVaults = ["/Users/example/journal"];
 
     // Act
     await renderWorkspace();
@@ -356,19 +465,29 @@ describe("welcome screen on each platform", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
-          recentVaults,
+          syncMode: "automatic",
+          knownVaults,
         };
+      case "notes_list_vaults":
+        return knownVaults.map((path) => ({
+          path,
+          name: path.split("/").pop(),
+          remote: null,
+          missing: false,
+        }));
       case "notes_delete_vault":
+        knownVaults = knownVaults.filter((path) => path !== args.path);
         return {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
-          recentVaults: recentVaults.filter((path) => path !== args.path),
+          syncMode: "automatic",
+          knownVaults,
         };
       case "plugin:dialog|open":
         return "/Users/example/Documents";
       case "notes_create_vault":
-        recentVaults = [`${args.parent}/${args.name}`, ...recentVaults];
+        knownVaults = [`${args.parent}/${args.name}`, ...knownVaults];
         return { path: `${args.parent}/${args.name}`, name: args.name };
       case "sync_clone_repository":
         return cloneFinishes().then(() => ({
@@ -382,6 +501,12 @@ describe("welcome screen on each platform", () => {
         return [];
       case "sync_has_access_token":
         return false;
+      case "sync_start_sign_in":
+        return {
+          userCode: "ABCD-1234",
+          verificationUri: "https://github.example.com/login/device",
+          intervalSeconds: 60,
+        };
       case "sync_get_credential_kind":
         return credentialKind;
       case "sync_list_authorized_repositories":
@@ -401,7 +526,8 @@ describe("welcome screen on each platform", () => {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
-          recentVaults: [],
+          syncMode: "automatic",
+          knownVaults: [],
         };
       case "sync_get_status":
         return {

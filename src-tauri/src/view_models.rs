@@ -33,7 +33,7 @@ use arbolog_sync::application::describe_credentials::CredentialKind;
 use arbolog_sync::application::get_repository_status::RepositoryState;
 use arbolog_sync::application::list_branches::BranchList;
 use arbolog_sync::application::synchronize_vault::SyncReport;
-use arbolog_sync::domain::port::Revision;
+use arbolog_sync::domain::port::{FolderContents, Revision};
 use arbolog_sync::domain::value_object::{DeviceAuthorization, HostedRepository};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -44,6 +44,17 @@ use ts_rs::TS;
 pub struct VaultView {
     pub path: String,
     pub name: String,
+}
+
+/// A vault of the "My vaults" list; `remote` names its repository without credentials.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct KnownVaultView {
+    pub path: String,
+    pub name: String,
+    pub remote: Option<String>,
+    pub missing: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
@@ -211,7 +222,8 @@ pub struct PreferencesView {
     pub locale: Option<String>,
     pub theme: String,
     pub auto_sync_minutes: u32,
-    pub recent_vaults: Vec<String>,
+    pub sync_mode: String,
+    pub known_vaults: Vec<String>,
     pub recent_commands: Vec<String>,
 }
 
@@ -381,7 +393,8 @@ impl From<Preferences> for PreferencesView {
                 .map(|locale| locale.as_str().to_string()),
             theme: preferences.theme().as_str().to_string(),
             auto_sync_minutes: preferences.auto_sync_minutes().value(),
-            recent_vaults: preferences.recent_vaults().paths().to_vec(),
+            sync_mode: preferences.sync_mode().as_str().to_string(),
+            known_vaults: preferences.known_vaults().paths().to_vec(),
             recent_commands: preferences.recent_commands().ids().to_vec(),
         }
     }
@@ -1372,6 +1385,27 @@ pub struct HostedRepositoryView {
     pub full_name: String,
     pub url: String,
     pub private: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct PublicationPreviewView {
+    pub files: usize,
+    pub oversized: Vec<String>,
+}
+
+impl From<FolderContents> for PublicationPreviewView {
+    fn from(contents: FolderContents) -> Self {
+        Self {
+            files: contents.files,
+            oversized: contents
+                .oversized
+                .iter()
+                .map(|path| path.as_str().to_string())
+                .collect(),
+        }
+    }
 }
 
 impl From<HostedRepository> for HostedRepositoryView {

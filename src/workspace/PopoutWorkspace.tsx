@@ -8,6 +8,7 @@ import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import { applyTheme } from "../preferences/ui/applyTheme";
 import { resolveLocale } from "../shared/i18n";
+import { errorHelp } from "./errorHelp";
 import { Notifications } from "../shared/ui/Notifications";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { Panes } from "./Panes";
@@ -64,7 +65,7 @@ export function PopoutWorkspace({
   return (
     <I18nextProvider i18n={i18n}>
       <main className={styles.popout}>{vault && <Panes />}</main>
-      <Notifications />
+      <Notifications actionFor={errorHelp} />
     </I18nextProvider>
   );
 }

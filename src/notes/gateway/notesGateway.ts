@@ -34,6 +34,7 @@ import type { SearchOrderView } from "../../shared/bindings/SearchOrderView";
 import type { SearchHitView } from "../../shared/bindings/SearchHitView";
 import type { SyncReportView } from "../../shared/bindings/SyncReportView";
 import type { TagView } from "../../shared/bindings/TagView";
+import type { KnownVaultView } from "../../shared/bindings/KnownVaultView";
 import type { VaultView } from "../../shared/bindings/VaultView";
 import { call } from "../../shared/gateway/call";
 import type { WorkspaceLayoutView } from "../../shared/bindings/WorkspaceLayoutView";
@@ -43,7 +44,7 @@ export const notesGateway = {
   openVault: (path: string) => call<VaultView>("notes_open_vault", { path }),
   createVault: (parent: string, name: string) =>
     call<VaultView>("notes_create_vault", { parent, name }),
-  listVaults: () => call<VaultView[]>("notes_list_vaults"),
+  listVaults: () => call<KnownVaultView[]>("notes_list_vaults"),
   deleteVault: (path: string) =>
     call<PreferencesView>("notes_delete_vault", { path }),
   listEntries: () => call<EntryView[]>("notes_list_entries"),

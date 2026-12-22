@@ -1,6 +1,7 @@
 use crate::domain::port::PreferencesStorageError;
 use crate::domain::value_object::{
-    AutoSyncTooLongError, RelativeVaultPathError, UnknownThemeError, UnsupportedLocaleError,
+    AutoSyncTooLongError, RelativeVaultPathError, UnknownSyncModeError, UnknownThemeError,
+    UnsupportedLocaleError,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -9,6 +10,8 @@ pub enum PreferencesError {
     InvalidLocale(String),
     #[error("unknown theme `{0}`")]
     InvalidTheme(String),
+    #[error("unknown sync mode `{0}`")]
+    InvalidSyncMode(String),
     #[error("automatic sync every {0} minutes is not allowed")]
     InvalidAutoSync(u32),
     #[error("vault path `{0}` is not absolute")]
@@ -26,6 +29,12 @@ impl From<UnsupportedLocaleError> for PreferencesError {
 impl From<UnknownThemeError> for PreferencesError {
     fn from(error: UnknownThemeError) -> Self {
         Self::InvalidTheme(error.0)
+    }
+}
+
+impl From<UnknownSyncModeError> for PreferencesError {
+    fn from(error: UnknownSyncModeError) -> Self {
+        Self::InvalidSyncMode(error.0)
     }
 }
 

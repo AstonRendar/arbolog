@@ -3,13 +3,15 @@ use std::collections::BTreeSet;
 use arbolog_sync::domain::model::{GrantedTokens, StoredCredential};
 use arbolog_sync::domain::port::{
     AuthorizationPoll, AuthorizationServer, Clock, CredentialRepository, CredentialStore,
-    CredentialStoreError, Credentials, DeviceInfo, HostingError, MergeOutcome, PushOutcome,
-    RepositoryCatalog, RepositoryStatus, ResolvedConflict, Revision, VersionControl,
-    VersionControlError,
+    CredentialStoreError, Credentials, DeviceInfo, FolderContents, HostingError, MergeOutcome,
+    PushOutcome, RepositoryCatalog, RepositoryHost, RepositoryStatus, ResolvedConflict, Revision,
+    VersionControl, VersionControlError,
 };
+use arbolog_sync::domain::service::PendingChange;
 use arbolog_sync::domain::value_object::{
     AccessToken, BranchName, CommitId, CommitMessage, DeviceAuthorization, DeviceName,
-    HostedRepository, RefreshToken, RemoteUrl, Timestamp, TrackedPath, UnixTime, WorkingDirectory,
+    HostedRepository, RefreshToken, RemoteUrl, RepositoryName, Timestamp, TrackedPath, UnixTime,
+    WorkingDirectory,
 };
 use mockall::mock;
 
@@ -19,10 +21,12 @@ mock! {
     impl VersionControl for VersionControl {
         fn is_repository(&self, dir: &WorkingDirectory) -> Result<bool, VersionControlError>;
         fn init(&self, dir: &WorkingDirectory, branch: &BranchName) -> Result<(), VersionControlError>;
+        fn folder_contents(&self, dir: &WorkingDirectory) -> Result<FolderContents, VersionControlError>;
         fn clone_from(&self, url: &RemoteUrl, into: &WorkingDirectory, credentials: &Credentials) -> Result<(), VersionControlError>;
         fn current_branch(&self, dir: &WorkingDirectory) -> Result<BranchName, VersionControlError>;
         fn remote(&self, dir: &WorkingDirectory) -> Result<Option<RemoteUrl>, VersionControlError>;
         fn set_remote(&self, dir: &WorkingDirectory, url: &RemoteUrl) -> Result<(), VersionControlError>;
+        fn pending_changes(&self, dir: &WorkingDirectory) -> Result<Vec<PendingChange>, VersionControlError>;
         fn commit_all(&self, dir: &WorkingDirectory, message: &CommitMessage) -> Result<Option<CommitId>, VersionControlError>;
         fn fetch(&self, dir: &WorkingDirectory, url: &RemoteUrl, branch: &BranchName, credentials: &Credentials) -> Result<(), VersionControlError>;
         fn fetch_branches(&self, dir: &WorkingDirectory, url: &RemoteUrl, credentials: &Credentials) -> Result<(), VersionControlError>;
@@ -90,5 +94,13 @@ mock! {
 
     impl RepositoryCatalog for RepositoryCatalog {
         fn repositories(&self, token: &AccessToken) -> Result<Vec<HostedRepository>, HostingError>;
+    }
+}
+
+mock! {
+    pub RepositoryHost {}
+
+    impl RepositoryHost for RepositoryHost {
+        fn create_repository(&self, name: &RepositoryName, private: bool, token: &AccessToken) -> Result<HostedRepository, HostingError>;
     }
 }

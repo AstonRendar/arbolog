@@ -8,7 +8,7 @@ type SyncState = {
   status: RepositoryStatusView | null;
   syncing: boolean;
   refresh: () => Promise<void>;
-  synchronize: () => Promise<void>;
+  synchronize: (message?: string) => Promise<void>;
   started: () => void;
   finished: (report: SyncReportView) => Promise<void>;
   failed: () => Promise<void>;
@@ -18,10 +18,10 @@ export const useSync = create<SyncState>((set, get) => ({
   status: null,
   syncing: false,
   refresh: async () => set({ status: await syncGateway.getStatus() }),
-  synchronize: async () => {
+  synchronize: async (message) => {
     set({ syncing: true });
     try {
-      await syncGateway.synchronize();
+      await syncGateway.synchronize(message ?? null);
     } finally {
       set({ syncing: false });
     }

@@ -40,7 +40,8 @@ describe("navigation, history, sync and settings", () => {
       locale: "en",
       theme: "system",
       autoSyncMinutes: 5,
-      recentVaults: ["/vaults/work"],
+      syncMode: "automatic",
+      knownVaults: ["/vaults/work"],
       recentCommands: [],
     };
     status = {
@@ -643,6 +644,41 @@ describe("navigation, history, sync and settings", () => {
     expect(called("sync_synchronize")).toHaveLength(1);
   });
 
+  it("offers to give access when GitHub does not let Arbolog in", async () => {
+    // Arrange
+    status = { ...status, remote: "https://github.com/me/work.git" };
+    await openVault();
+    await emit("sync://failed", { code: "auth_failed", params: {} });
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Give access on GitHub" }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("plugin:opener|open_url")).toMatchObject([
+        { url: "https://github.com/apps/arbolog-notes-sync" },
+      ]),
+    );
+  });
+
+  it("does not send to GitHub for a repository kept elsewhere", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await emit("sync://failed", { code: "auth_failed", params: {} });
+
+    // Assert
+    expect(
+      await screen.findByText(/did not let Arbolog in/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Give access on GitHub" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows the repository state", async () => {
     // Arrange
     // Act
@@ -736,6 +772,7 @@ describe("navigation, history, sync and settings", () => {
         locale: "es",
         theme: "dark",
         autoSyncMinutes: 15,
+        syncMode: "automatic",
       }),
     );
     await waitFor(() =>
@@ -743,6 +780,87 @@ describe("navigation, history, sync and settings", () => {
     );
     expect(called("notes_set_properties_display")).toEqual([
       { mode: "source" },
+    ]);
+  });
+
+  it("asks what has been done before uploading by hand", async () => {
+    // Arrange
+    preferences = { ...preferences, syncMode: "manual" };
+    await openVault();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Upload changes" }),
+    );
+
+    // Act
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "What have you done?" }),
+      "Close the budget{Enter}",
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_synchronize")).toEqual([
+        { message: "Close the budget" },
+      ]),
+    );
+  });
+
+  it("does not ask by hand when there is nothing to upload", async () => {
+    // Arrange
+    preferences = { ...preferences, syncMode: "manual" };
+    status = { ...status, pendingChanges: 0 };
+    await openVault();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Sync now" }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_synchronize")).toEqual([{ message: null }]),
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("names a version while uploading is automatic", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Name this version" }),
+    );
+
+    // Act
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "What have you done?" }),
+      "First draft{Enter}",
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("sync_synchronize")).toEqual([{ message: "First draft" }]),
+    );
+  });
+
+  it("changes to uploading by hand in the settings", async () => {
+    // Arrange
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+
+    // Act
+    await userEvent.selectOptions(
+      within(dialog).getByLabelText("Upload changes"),
+      "manual",
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Upload changes" }),
+    ).toBeInTheDocument();
+    expect(called("preferences_update")).toMatchObject([
+      { syncMode: "manual" },
     ]);
   });
 
@@ -822,6 +940,7 @@ describe("navigation, history, sync and settings", () => {
           locale: args.locale as string | null,
           theme: args.theme as string,
           autoSyncMinutes: args.autoSyncMinutes as number,
+          syncMode: args.syncMode as string,
         };
         return preferences;
       case "preferences_remember_command":
@@ -906,6 +1025,11 @@ describe("navigation, history, sync and settings", () => {
         return status;
       case "sync_has_access_token":
         return false;
+      case "sync_list_authorized_repositories":
+        return {
+          repositories: [],
+          manageUrl: "https://github.com/apps/arbolog-notes-sync",
+        };
       case "sync_list_note_history":
         return [
           {

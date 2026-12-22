@@ -1,0 +1,66 @@
+.vaults {
+  display: grid;
+  max-height: 45vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.vaults li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vault {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  padding: 8px;
+  border: none;
+  background: none;
+  text-align: start;
+}
+
+.vault:hover,
+.remove:hover {
+  background: var(--hover);
+}
+
+.vault strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vault small {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+
+.current {
+  color: var(--accent-text);
+  font-size: 0.85em;
+}
+
+.remove {
+  flex: none;
+  padding: 10px;
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+
+.remove:hover {
+  color: var(--danger-text);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.85em;
+}

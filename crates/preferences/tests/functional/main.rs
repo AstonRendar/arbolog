@@ -68,8 +68,42 @@ fn the_settings_change(world: &mut PreferencesWorld, locale: String, theme: Stri
             locale: Some(locale),
             theme,
             auto_sync_minutes: minutes,
+            sync_mode: "automatic".to_string(),
         })
         .expect("preferences are updated");
+}
+
+#[when("changes are set to be uploaded by hand")]
+fn uploaded_by_hand(world: &mut PreferencesWorld) {
+    UpdatePreferences::new(&world.repository)
+        .execute(UpdatePreferencesRequest {
+            locale: None,
+            theme: "system".to_string(),
+            auto_sync_minutes: 5,
+            sync_mode: "manual".to_string(),
+        })
+        .expect("preferences are updated");
+}
+
+#[given("preferences saved by Arbolog 0.8.0")]
+fn saved_by_0_8_0(world: &mut PreferencesWorld) {
+    let path = absolute("/vaults/work");
+    let document = serde_json::json!({
+        "locale": "es",
+        "theme": "dark",
+        "auto_sync_minutes": 10,
+        "recent_vaults": [path],
+    });
+    std::fs::write(
+        world.folder.path().join("preferences.json"),
+        document.to_string(),
+    )
+    .expect("file is written");
+}
+
+#[then(expr = "changes are uploaded in {string} mode")]
+fn uploaded_in_mode(world: &mut PreferencesWorld, mode: String) {
+    assert_eq!(world.preferences().sync_mode().as_str(), mode);
 }
 
 #[when(expr = "the vault {string} is opened")]
@@ -125,10 +159,10 @@ fn the_recent_commands_are(world: &mut PreferencesWorld, ids: String) {
     assert_eq!(world.preferences().recent_commands().ids(), expected);
 }
 
-#[then(expr = "the recent vaults are {string}")]
-fn the_recent_vaults_are(world: &mut PreferencesWorld, paths: String) {
+#[then(expr = "the known vaults are {string}")]
+fn the_known_vaults_are(world: &mut PreferencesWorld, paths: String) {
     let expected: Vec<String> = paths.split(", ").map(absolute).collect();
-    assert_eq!(world.preferences().recent_vaults().paths(), expected);
+    assert_eq!(world.preferences().known_vaults().paths(), expected);
 }
 
 #[then("reading the preferences fails")]

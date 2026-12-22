@@ -19,9 +19,10 @@ pub async fn preferences_update(
     locale: Option<String>,
     theme: String,
     auto_sync_minutes: u32,
+    sync_mode: String,
 ) -> Result<PreferencesView, ErrorView> {
     blocking(&arbolog, move |arbolog| {
-        arbolog.update_preferences(locale, &theme, auto_sync_minutes)
+        arbolog.update_preferences(locale, &theme, auto_sync_minutes, &sync_mode)
     })
     .await
 }

@@ -74,15 +74,27 @@ GitHub, enter it and authorise *Arbolog Notes Sync*. Then pick which repositorie
 (**Choose repositories on GitHub**); only those appear when cloning, and Arbolog can reach no
 other. You can change the selection or revoke access at any time from GitHub's settings.
 
+## Saving a vault to GitHub
+
+Open any folder of notes, such as an Obsidian vault, and press **Save to GitHub** at the bottom of
+the sidebar. Choose a name and whether it is private (it is unless you change it): Arbolog creates
+the repository in your account, uploads the notes and keeps them in sync from then on. Creating a
+vault offers the same. The first time, GitHub may ask you to let *Arbolog Notes Sync* create
+repositories.
+
 ## How synchronisation works
 
 Each sync runs these steps, automatically every few minutes or on demand:
 
-1. Save and commit local changes (`Sync from <device>`).
+1. Save and commit local changes, with a description such as `Update Home, Glossary and 3 more`.
 2. Fetch the remote branch.
 3. Fast-forward, or merge when both sides changed. Conflicts are resolved by keeping
    both versions as described above.
 4. Push. If another device pushed in the meantime, repeat from step 2.
+
+In Settings, **Upload changes** can be set to *When I press the button*: Arbolog then asks *What have
+you done?* and uses your answer as the description. Changes from your other devices still arrive on
+their own while you have nothing pending.
 
 A vault without a remote is still versioned locally and can be connected to one later.
 
@@ -129,11 +141,11 @@ make dev       # run the desktop app
 
 ## Switching vaults
 
-Tap or click the vault name at the top of the sidebar (or run *Open another vault* from
-the command palette) to switch to another vault without leaving your work: pending
-edits are saved first. On Android the list shows every vault kept in the app; on desktop,
-the recent ones. *Manage vaults…* goes back to the welcome screen to open, create, clone
-or delete vaults.
+Tap or click the vault name at the top of the sidebar (or run *My vaults* from the command
+palette) to see every vault you have opened on this device and where each one is saved, and
+switch to another without leaving your work: pending edits are saved first. You can take a vault
+off the list; on desktop its files are not deleted. *Add a vault…* goes back to the welcome
+screen to open, create or clone one. The welcome screen shows the five you used last.
 
 ## Links into Arbolog
 

@@ -6,8 +6,9 @@ use super::{blocking, expose_vault_files, AppArbolog};
 use crate::errors::ErrorView;
 use crate::flush::{FlushCoordinator, FlushRequestView, FLUSH_REQUESTED, FLUSH_TIMEOUT};
 use crate::view_models::{
-    AuthorizedRepositoriesView, BranchListView, CredentialKindView, RepositoryStatusView,
-    RevisionView, SignInProgressView, SignInView, SyncReportView, VaultView,
+    AuthorizedRepositoriesView, BranchListView, CredentialKindView, HostedRepositoryView,
+    PublicationPreviewView, RepositoryStatusView, RevisionView, SignInProgressView, SignInView,
+    SyncReportView, VaultView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -19,6 +20,7 @@ pub fn synchronize_and_notify(
     app: &AppHandle,
     arbolog: &AppArbolog,
     flush: &FlushCoordinator,
+    synchronize: impl FnOnce(&AppArbolog) -> Result<SyncReportView, ErrorView>,
 ) -> Result<SyncReportView, ErrorView> {
     flush.request(
         |id| {
@@ -28,7 +30,7 @@ pub fn synchronize_and_notify(
         FLUSH_TIMEOUT,
     );
     let _ = app.emit(SYNC_STARTED, ());
-    let result = arbolog.synchronize();
+    let result = synchronize(arbolog);
     let _ = match &result {
         Ok(report) => app.emit(SYNC_FINISHED, report),
         Err(error) => app.emit(SYNC_FAILED, error),
@@ -41,10 +43,13 @@ pub async fn sync_synchronize(
     app: AppHandle,
     arbolog: State<'_, Arc<AppArbolog>>,
     flush: State<'_, Arc<FlushCoordinator>>,
+    message: Option<String>,
 ) -> Result<SyncReportView, ErrorView> {
     let flush = Arc::clone(&flush);
     blocking(&arbolog, move |arbolog| {
-        synchronize_and_notify(&app, arbolog, &flush)
+        synchronize_and_notify(&app, arbolog, &flush, |arbolog| {
+            arbolog.synchronize(message)
+        })
     })
     .await
 }
@@ -74,6 +79,25 @@ pub async fn sync_switch_branch(
 #[tauri::command]
 pub async fn sync_init_repository(arbolog: State<'_, Arc<AppArbolog>>) -> Result<(), ErrorView> {
     blocking(&arbolog, |arbolog| arbolog.init_repository()).await
+}
+
+#[tauri::command]
+pub async fn sync_preview_publication(
+    arbolog: State<'_, Arc<AppArbolog>>,
+) -> Result<PublicationPreviewView, ErrorView> {
+    blocking(&arbolog, |arbolog| arbolog.preview_publication()).await
+}
+
+#[tauri::command]
+pub async fn sync_publish_vault(
+    arbolog: State<'_, Arc<AppArbolog>>,
+    name: String,
+    private: bool,
+) -> Result<HostedRepositoryView, ErrorView> {
+    blocking(&arbolog, move |arbolog| {
+        arbolog.publish_vault(&name, private)
+    })
+    .await
 }
 
 #[tauri::command]

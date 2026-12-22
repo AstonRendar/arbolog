@@ -19,7 +19,14 @@
     "deleteVaultTitle": "Delete “{{name}}” from this device?",
     "deleteVaultMessage": "Its files will be removed from this device to free space. Changes that were not synchronised will be lost; the remote repository is not touched.",
     "delete": "Delete",
-    "signInToChoose": "Sign in with GitHub to choose one of your repositories, or type its address."
+    "signInToChoose": "Sign in with GitHub to choose one of your repositories, or type its address.",
+    "alsoOnGitHub": "Save it to GitHub too",
+    "connect": {
+      "button": "Connect with GitHub",
+      "why": "Your notes are saved in your own account and stay in sync on every device.",
+      "createAccount": "No account? Create one for free",
+      "skip": "Continue without GitHub"
+    }
   },
   "layout": {
     "selectNote": "Select or create a note.",
@@ -27,11 +34,15 @@
     "showNotes": "Show notes"
   },
   "vaults": {
-    "switch": "Switch vault",
     "placeholder": "Find a vault…",
     "current": "Current vault",
-    "manage": "Manage vaults…",
-    "openAnother": "Open another vault"
+    "mine": "My vaults",
+    "add": "Add a vault…",
+    "onlyHere": "Only on this device",
+    "missing": "Its folder is not there now",
+    "none": "No vault matches.",
+    "forget": "Remove {{name}} from the list",
+    "forgetHint": "Removing a vault from the list does not delete its files."
   },
   "tree": {
     "label": "Vault",
@@ -85,7 +96,7 @@
     "not_a_repository": "This vault is not versioned yet.",
     "already_a_repository": "This vault is already versioned.",
     "auth_required": "The repository needs a token. Add one in Settings.",
-    "auth_failed": "The repository rejected the token.",
+    "auth_failed": "The repository did not let Arbolog in. Arbolog may not have permission to use it, or the access has expired.",
     "network": "The repository cannot be reached. Check your connection.",
     "file_too_large": "“{{path}}” is larger than 100 MB and cannot be synchronised.",
     "push_rejected": "Another device kept changing the repository. Try again.",
@@ -99,7 +110,11 @@
     "invalid_settings": "The app settings could not be read or changed ({{detail}}).",
     "invalid_canvas": "The canvas could not be read or changed ({{detail}}).",
     "sign_in_denied": "GitHub sign-in was cancelled.",
-    "sign_in_expired": "The sign-in code expired. Start again."
+    "sign_in_expired": "The sign-in code expired. Start again.",
+    "already_published": "This vault is already connected to a repository.",
+    "invalid_repository_name": "Use only letters without accents, numbers, hyphens, dots and underscores.",
+    "repository_name_taken": "You already have a repository with that name. Choose another one.",
+    "repository_creation_not_allowed": "Your GitHub account has not allowed Arbolog to create repositories yet. Allow it on GitHub and try again."
   },
   "editor": {
     "edit": "Edit",
@@ -189,6 +204,13 @@
       "private": "Private",
       "manage": "Choose repositories on GitHub",
       "reload": "Reload"
+    },
+    "upload": "Upload changes",
+    "version": {
+      "name": "Name this version",
+      "question": "What have you done?",
+      "placeholder": "Leave it empty and Arbolog will describe the changes.",
+      "upload": "Upload"
     }
   },
   "settings": {
@@ -212,7 +234,11 @@
     "vimMode": "Vim key bindings",
     "save": "Save",
     "livePreview": "Live preview",
-    "github": "GitHub"
+    "github": "GitHub",
+    "upload": "Upload changes",
+    "uploadAutomatic": "Automatically",
+    "uploadManual": "When I press the button",
+    "uploadManualHint": "Changes from your other devices still arrive on their own while you have nothing pending."
   },
   "filesAndLinks": {
     "title": "Files and links",
@@ -533,5 +559,23 @@
     "delete": "Delete workspace {{name}}",
     "empty": "No saved workspaces yet.",
     "active": "active"
+  },
+  "publish": {
+    "title": "Save to GitHub",
+    "explanation": "Arbolog will create a repository in your account and upload this vault to it. From then on it stays in sync.",
+    "signInFirst": "Connect your GitHub account to continue.",
+    "name": "Repository name",
+    "private": "Private: only you can see it",
+    "publicWarning": "Anyone on the internet will be able to read these notes.",
+    "files_one": "{{count}} file will be uploaded.",
+    "files_other": "{{count}} files will be uploaded.",
+    "oversized": "GitHub does not accept files over 100 MB. Move these out of the vault first:",
+    "create": "Create and upload",
+    "creating": "Creating the repository…",
+    "done": "“{{name}}” is now on GitHub.",
+    "allow": "Allow on GitHub"
+  },
+  "help": {
+    "giveAccess": "Give access on GitHub"
   }
 }

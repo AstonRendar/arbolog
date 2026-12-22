@@ -223,6 +223,50 @@ fn maps_every_sign_in_failure() {
 }
 
 #[test]
+fn maps_every_publication_failure() {
+    // Arrange
+    use arbolog_sync::application::preview_publication::PreviewPublicationError;
+    use arbolog_sync::application::publish_vault::PublishVaultError;
+    use arbolog_sync::domain::port::{CredentialStoreError, HostingError, VersionControlError};
+    use arbolog_sync::domain::value_object::{
+        InvalidRepositoryNameError, InvalidWorkingDirectoryError,
+    };
+    let relative = || InvalidWorkingDirectoryError("notes".to_string());
+    let errors: Vec<ErrorView> = vec![
+        PreviewPublicationError::InvalidWorkingDirectory(relative()).into(),
+        PreviewPublicationError::VersionControl(VersionControlError::NotARepository).into(),
+        PublishVaultError::InvalidWorkingDirectory(relative()).into(),
+        PublishVaultError::InvalidName(InvalidRepositoryNameError("a b".to_string())).into(),
+        PublishVaultError::SignInRequired.into(),
+        PublishVaultError::AlreadyPublished.into(),
+        PublishVaultError::Hosting(HostingError::NameTaken).into(),
+        PublishVaultError::Hosting(HostingError::CreationNotAllowed).into(),
+        PublishVaultError::VersionControl(VersionControlError::NotARepository).into(),
+        PublishVaultError::Credentials(CredentialStoreError("locked".to_string())).into(),
+    ];
+
+    // Act
+    let codes: Vec<ErrorCode> = errors.iter().map(|error| error.code).collect();
+
+    // Assert
+    assert_eq!(
+        codes,
+        vec![
+            ErrorCode::InvalidPath,
+            ErrorCode::NotARepository,
+            ErrorCode::InvalidPath,
+            ErrorCode::InvalidRepositoryName,
+            ErrorCode::AuthRequired,
+            ErrorCode::AlreadyPublished,
+            ErrorCode::RepositoryNameTaken,
+            ErrorCode::RepositoryCreationNotAllowed,
+            ErrorCode::NotARepository,
+            ErrorCode::CredentialsUnavailable,
+        ]
+    );
+}
+
+#[test]
 fn a_flush_request_completes_when_the_editor_acknowledges_it() {
     // Arrange
     let coordinator = std::sync::Arc::new(arbolog_lib::flush::FlushCoordinator::default());

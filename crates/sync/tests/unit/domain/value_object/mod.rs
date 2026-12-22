@@ -8,6 +8,7 @@ mod device_name;
 mod hosted_repository;
 mod refresh_token;
 mod remote_url;
+mod repository_name;
 mod sync_interval;
 mod timestamp;
 mod tracked_path;

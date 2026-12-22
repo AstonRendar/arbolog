@@ -6,10 +6,11 @@ use arbolog_shared::application::use_case::UseCase;
 use arbolog_sync::application::complete_sign_in::{CompleteSignInError, SignInProgress};
 use arbolog_sync::application::get_repository_status::RepositoryState;
 use arbolog_sync::application::init_repository::InitRepositoryError;
+use arbolog_sync::application::publish_vault::PublishVaultError;
 use arbolog_sync::application::synchronize_vault::{
-    SyncReport, SynchronizeVault, SynchronizeVaultRequest,
+    LocalChanges, SyncReport, SynchronizeVault, SynchronizeVaultRequest,
 };
-use arbolog_sync::domain::port::Revision;
+use arbolog_sync::domain::port::{FolderContents, Revision};
 use arbolog_sync::infrastructure::{
     Git2VersionControl, InMemoryCredentialRepository, InMemoryCredentialStore,
 };
@@ -37,6 +38,8 @@ pub struct SyncWorld {
     pub device_code: Option<String>,
     pub sign_in: Option<Result<SignInProgress, CompleteSignInError>>,
     pub repositories: Vec<String>,
+    pub publication: Option<Result<(), PublishVaultError>>,
+    pub preview: FolderContents,
     devices: HashMap<String, PathBuf>,
 }
 
@@ -58,6 +61,8 @@ impl SyncWorld {
             device_code: None,
             sign_in: None,
             repositories: Vec::new(),
+            publication: None,
+            preview: FolderContents::default(),
             devices: HashMap::new(),
         }
     }
@@ -90,6 +95,10 @@ impl SyncWorld {
     }
 
     pub fn synchronize(&mut self, device: &str) -> SyncReport {
+        self.synchronize_with(device, LocalChanges::Describe)
+    }
+
+    pub fn synchronize_with(&mut self, device: &str, changes: LocalChanges) -> SyncReport {
         let use_case = SynchronizeVault::new(
             Git2VersionControl,
             InMemoryCredentialStore::default(),
@@ -99,6 +108,7 @@ impl SyncWorld {
         let report = use_case
             .execute(SynchronizeVaultRequest {
                 working_directory: self.device_working_directory(device),
+                changes,
             })
             .expect("sync succeeds");
         if report.pushed {

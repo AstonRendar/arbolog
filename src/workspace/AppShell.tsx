@@ -21,12 +21,17 @@ import {
   useNotifications,
 } from "../shared/ui/notificationStore";
 import { syncGateway } from "../sync/gateway/syncGateway";
+import { usePublication } from "../sync/store/publicationStore";
 import { useSync } from "../sync/store/syncStore";
+import { PublishDialog } from "../sync/ui/PublishDialog";
 import { SyncStatus } from "../sync/ui/SyncStatus";
+import { VersionDialog } from "../sync/ui/VersionDialog";
+import { usePreferences } from "../preferences/store/preferencesStore";
+import { flushEditors } from "../notes/store/editorStore";
 import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
-import { VaultPicker } from "./VaultPicker";
+import { MyVaultsDialog } from "./MyVaultsDialog";
 import { CommandPalette } from "./CommandPalette";
 import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
@@ -50,6 +55,7 @@ type Overlay =
   | {
       kind:
         | "switcher"
+        | "version"
         | "palette"
         | "settings"
         | "branches"
@@ -76,6 +82,10 @@ export function AppShell() {
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const searching = useSearch((state) => state.open);
+  const publishing = usePublication((state) => state.open);
+  const publishable = useSync(
+    (state) => state.status !== null && state.status.remote === null,
+  );
 
   useEffect(() => {
     void reportingErrors(() => useSync.getState().refresh());
@@ -169,7 +179,25 @@ export function AppShell() {
   const canPrint = usePlatform(
     (state) => state.capabilities?.canPrint ?? false,
   );
+  const manual = usePreferences(
+    (state) => state.preferences?.syncMode === "manual",
+  );
+  const nameVersion = () => setOverlay({ kind: "version" });
+  const sync = () =>
+    void reportingErrors(async () => {
+      if (manual) {
+        await flushEditors();
+        await useSync.getState().refresh();
+        if ((useSync.getState().status?.pendingChanges ?? 0) > 0) {
+          nameVersion();
+          return;
+        }
+      }
+      await useSync.getState().synchronize();
+    });
   const actions: ShellActions = {
+    sync,
+    nameVersion,
     openSwitcher: () => setOverlay({ kind: "switcher" }),
     openPalette: () => setOverlay({ kind: "palette" }),
     openHotkeys: () => setOverlay({ kind: "hotkeys" }),
@@ -191,8 +219,15 @@ export function AppShell() {
     selectedNote !== null,
     canPrint,
     canOpenWindows,
+    publishable,
   );
-  const allCommands = shellCommands(actions, true, canPrint, canOpenWindows);
+  const allCommands = shellCommands(
+    actions,
+    true,
+    canPrint,
+    canOpenWindows,
+    true,
+  );
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       const hotkey = hotkeyOf(event);
@@ -239,8 +274,8 @@ export function AppShell() {
           <button
             type="button"
             className={styles.vaultName}
-            title={t("vaults.switch")}
-            aria-label={`${t("vaults.switch")}: ${vault?.name ?? ""}`}
+            title={t("vaults.mine")}
+            aria-label={`${t("vaults.mine")}: ${vault?.name ?? ""}`}
             onClick={() => setOverlay({ kind: "vaults" })}
           >
             <span>{vault?.name}</span>
@@ -309,7 +344,12 @@ export function AppShell() {
           </button>
         </header>
         {searching ? <SearchPanel /> : <VaultTree />}
-        <SyncStatus onChooseBranch={() => setOverlay({ kind: "branches" })} />
+        <SyncStatus
+          manual={manual}
+          onChooseBranch={() => setOverlay({ kind: "branches" })}
+          onSync={sync}
+          onNameVersion={nameVersion}
+        />
       </aside>
       <main className={styles.main}>
         <div className={styles.mobileBar}>
@@ -323,8 +363,8 @@ export function AppShell() {
           <button
             type="button"
             className={styles.vaultName}
-            title={t("vaults.switch")}
-            aria-label={`${t("vaults.switch")}: ${vault?.name ?? ""}`}
+            title={t("vaults.mine")}
+            aria-label={`${t("vaults.mine")}: ${vault?.name ?? ""}`}
             onClick={() => setOverlay({ kind: "vaults" })}
           >
             <span>{vault?.name}</span>
@@ -338,8 +378,15 @@ export function AppShell() {
       {overlay?.kind === "palette" && (
         <CommandPalette commands={commands} onClose={closeOverlay} />
       )}
+      {publishing && vault && (
+        <PublishDialog
+          vaultName={vault.name}
+          onClose={() => usePublication.getState().hide()}
+        />
+      )}
+      {overlay?.kind === "version" && <VersionDialog onClose={closeOverlay} />}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
-      {overlay?.kind === "vaults" && <VaultPicker onClose={closeOverlay} />}
+      {overlay?.kind === "vaults" && <MyVaultsDialog onClose={closeOverlay} />}
       {overlay?.kind === "merge" && selectedNote !== null && (
         <NotePicker
           label={t("composer.merge")}

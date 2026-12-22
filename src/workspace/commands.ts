@@ -7,7 +7,7 @@ import { useVault } from "../notes/store/vaultStore";
 import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
 import { reportingErrors } from "../shared/ui/notificationStore";
-import { useSync } from "../sync/store/syncStore";
+import { usePublication } from "../sync/store/publicationStore";
 import { moveToNewWindow } from "./popout";
 
 export type Command = {
@@ -24,6 +24,8 @@ export type ShellActions = {
   openSearch: () => void;
   openSettings: () => void;
   chooseBranch: () => void;
+  sync: () => void;
+  nameVersion: () => void;
   mergeNote: () => void;
   openGraph: () => void;
   openFileRecovery: () => void;
@@ -56,6 +58,7 @@ export function shellCommands(
   noteOpen: boolean,
   canPrint = false,
   canOpenWindows = false,
+  publishable = false,
 ): Command[] {
   const commands: Command[] = [
     {
@@ -148,7 +151,12 @@ export function shellCommands(
       id: "arbolog:sync",
       label: "commands.sync",
       hotkey: "Mod+S",
-      run: () => void reportingErrors(() => useSync.getState().synchronize()),
+      run: actions.sync,
+    },
+    {
+      id: "arbolog:name-version",
+      label: "sync.version.name",
+      run: actions.nameVersion,
     },
     {
       id: "arbolog:choose-branch",
@@ -182,10 +190,17 @@ export function shellCommands(
     },
     {
       id: "app:open-vault",
-      label: "vaults.openAnother",
+      label: "vaults.mine",
       run: actions.switchVault,
     },
   ];
+  if (publishable) {
+    commands.push({
+      id: "arbolog:save-to-github",
+      label: "publish.title",
+      run: () => usePublication.getState().show(),
+    });
+  }
   if (noteOpen) {
     commands.push(
       {

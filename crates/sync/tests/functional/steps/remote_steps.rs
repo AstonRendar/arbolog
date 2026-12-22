@@ -7,7 +7,7 @@ use cucumber::{given, then};
 use crate::world::SyncWorld;
 
 #[given("an empty remote vault")]
-fn an_empty_remote_vault(world: &mut SyncWorld) {
+pub fn create_empty_remote(world: &mut SyncWorld) {
     let dir = world.sandbox_path("remote.git");
     let mut options = git2::RepositoryInitOptions::new();
     options.bare(true).initial_head("main");
@@ -17,7 +17,7 @@ fn an_empty_remote_vault(world: &mut SyncWorld) {
 
 #[given(expr = "a remote vault with {string} containing {string}")]
 fn a_remote_vault_with_a_note(world: &mut SyncWorld, path: String, content: String) {
-    an_empty_remote_vault(world);
+    create_empty_remote(world);
     let seed = world.add_device("seed");
     InitRepository::new(Git2VersionControl)
         .execute(InitRepositoryRequest {

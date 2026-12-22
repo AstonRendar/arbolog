@@ -1,6 +1,7 @@
 use arbolog_lib::view_models::{
     BaseTableView, CellView, ConflictCopyView, EmbeddedBaseView, FilterSettingsView,
-    PropertyTypeView, PropertyValueView, PropertyView, ViewEditView, ViewSettingsView,
+    KnownVaultView, PropertyTypeView, PropertyValueView, PropertyView, ViewEditView,
+    ViewSettingsView,
 };
 use cucumber::{given, then, when};
 
@@ -29,7 +30,7 @@ fn a_remote_vault(world: &mut AppWorld, name: String, note: String, content: Str
     app.init_repository().expect("seed is a repository");
     app.connect_remote(&url).expect("seed is connected");
     app.save_note(&note, &content).expect("note is saved");
-    app.synchronize().expect("seed is pushed");
+    app.synchronize(None).expect("seed is pushed");
 }
 
 #[given(expr = "the app on {string} cloned the remote vault")]
@@ -71,7 +72,7 @@ fn the_app_saves_a_note(world: &mut AppWorld, device: String, path: String, cont
 #[given(expr = "the app on {string} synchronizes")]
 #[when(expr = "the app on {string} synchronizes")]
 fn the_app_synchronizes(world: &mut AppWorld, device: String) {
-    let report = world.app(&device).synchronize().expect("sync succeeds");
+    let report = world.app(&device).synchronize(None).expect("sync succeeds");
     world.reports.insert(device, report);
 }
 
@@ -87,8 +88,34 @@ fn the_app_sets_preferences(
 ) {
     world
         .app(&device)
-        .update_preferences(Some(locale), &theme, minutes)
+        .update_preferences(Some(locale), &theme, minutes, "automatic")
         .expect("preferences are updated");
+}
+
+#[given(expr = "the app on {string} uploads changes by hand")]
+fn the_app_uploads_by_hand(world: &mut AppWorld, device: String) {
+    world
+        .app(&device)
+        .update_preferences(None, "system", 5, "manual")
+        .expect("preferences are updated");
+}
+
+#[when(expr = "the app on {string} synchronizes on its own")]
+fn the_app_synchronizes_on_its_own(world: &mut AppWorld, device: String) {
+    let report = world
+        .app(&device)
+        .synchronize_unattended()
+        .expect("sync succeeds");
+    world.reports.insert(device, report);
+}
+
+#[then(expr = "the repository on {string} has {int} pending change(s)")]
+fn the_repository_has_pending(world: &mut AppWorld, device: String, changes: usize) {
+    let status = world
+        .app(&device)
+        .repository_status()
+        .expect("status loads");
+    assert_eq!(status.pending_changes, changes);
 }
 
 #[when(expr = "the app on {string} stores the token {string}")]
@@ -109,7 +136,7 @@ fn the_open_vault_is_named(world: &mut AppWorld, device: String, name: String) {
 fn the_most_recent_vault_is(world: &mut AppWorld, device: String, folder: String) {
     let expected = world.path(&folder).display().to_string();
     let preferences = world.app(&device).preferences().expect("preferences load");
-    assert_eq!(preferences.recent_vaults.first(), Some(&expected));
+    assert_eq!(preferences.known_vaults.first(), Some(&expected));
 }
 
 #[then(expr = "the vault on {string} lists {string}")]
@@ -304,7 +331,7 @@ fn first_revision_reads(world: &mut AppWorld, path: String, device: String, cont
 #[then(expr = "{string} remembers no vaults")]
 fn remembers_no_vaults(world: &mut AppWorld, device: String) {
     let preferences = world.app(&device).preferences().expect("preferences load");
-    assert!(preferences.recent_vaults.is_empty());
+    assert!(preferences.known_vaults.is_empty());
 }
 
 #[when(expr = "the app on {string} creates the vault {string} in the folder {string}")]
@@ -345,9 +372,33 @@ fn the_vaults_are(world: &mut AppWorld, device: String, names: String) {
     assert_eq!(listed, names.split(", ").collect::<Vec<_>>());
 }
 
-#[then(expr = "there are no vaults on {string}")]
-fn there_are_no_vaults(world: &mut AppWorld, device: String) {
-    assert!(world.vaults[&device].is_empty());
+#[when(expr = "the folder {string} disappears")]
+fn the_folder_disappears(world: &mut AppWorld, folder: String) {
+    std::fs::remove_dir_all(world.path(&folder)).expect("folder is removed");
+}
+
+#[then(expr = "the vault {string} on {string} is saved in a repository")]
+fn the_vault_is_saved_in_a_repository(world: &mut AppWorld, name: String, device: String) {
+    let remote = listed_vault(world, &device, &name).remote.as_deref();
+    assert!(remote.is_some_and(|remote| remote.ends_with(&name)));
+}
+
+#[then(expr = "the vault {string} on {string} is only on the device")]
+fn the_vault_is_only_on_the_device(world: &mut AppWorld, name: String, device: String) {
+    let vault = listed_vault(world, &device, &name);
+    assert_eq!((&vault.remote, vault.missing), (&None, false));
+}
+
+#[then(expr = "the vault {string} on {string} is missing")]
+fn the_vault_is_missing(world: &mut AppWorld, name: String, device: String) {
+    assert!(listed_vault(world, &device, &name).missing);
+}
+
+fn listed_vault<'a>(world: &'a AppWorld, device: &str, name: &str) -> &'a KnownVaultView {
+    world.vaults[device]
+        .iter()
+        .find(|vault| vault.name == name)
+        .expect("vault is listed")
 }
 
 fn list_vaults(world: &mut AppWorld, device: &str, container: Option<&str>) {
@@ -383,7 +434,7 @@ fn the_vault_is_gone(world: &mut AppWorld, name: String, device: String) {
 #[then(expr = "the app on {string} remembers no vaults")]
 fn the_app_remembers_no_vaults(world: &mut AppWorld, device: String) {
     let preferences = world.app(&device).preferences().expect("preferences load");
-    assert!(preferences.recent_vaults.is_empty());
+    assert!(preferences.known_vaults.is_empty());
 }
 
 #[then(expr = "listing the entries on {string} fails with {string}")]
@@ -911,4 +962,50 @@ fn may_clone(world: &mut AppWorld, device: String, full_name: String) {
         .collect();
     assert_eq!(names, vec![full_name.as_str()]);
     assert!(listed.manage_url.starts_with("https://github.com/apps/"));
+}
+
+#[given("GitHub will create repositories on an empty remote")]
+fn github_creates_repositories(world: &mut AppWorld) {
+    let remote = world.path("remotes/created.git");
+    let mut options = git2::RepositoryInitOptions::new();
+    options.bare(true).initial_head("main");
+    git2::Repository::init_opts(&remote, &options).expect("remote is created");
+    world.remote = Some(remote);
+    world.github.create_repositories_at(&world.remote_url());
+}
+
+#[given(expr = "the app on {string} created the vault {string} with {string} containing {string}")]
+fn created_vault_with_a_note(
+    world: &mut AppWorld,
+    device: String,
+    vault: String,
+    note: String,
+    content: String,
+) {
+    let parent = world.device_folder(&device).display().to_string();
+    let app = world.app(&device);
+    app.create_vault(&parent, &vault).expect("vault is created");
+    app.save_note(&note, &content).expect("note is saved");
+}
+
+#[when(expr = "the app on {string} saves the vault to GitHub as {string}")]
+fn saves_the_vault_to_github(world: &mut AppWorld, device: String, name: String) {
+    let preview = world
+        .app(&device)
+        .preview_publication()
+        .expect("preview is made");
+    assert_eq!((preview.files, preview.oversized.len()), (1, 0));
+    let result = world.app(&device).publish_vault(&name, true);
+    world.record(&device, result);
+}
+
+#[then(expr = "the remote has {string}")]
+fn the_remote_has(world: &mut AppWorld, path: String) {
+    let remote = world.remote.as_ref().expect("remote exists");
+    let repository = git2::Repository::open_bare(remote).expect("remote opens");
+    let tree = repository
+        .revparse_single("refs/heads/main^{tree}")
+        .and_then(|object| object.peel_to_tree())
+        .expect("remote has main");
+    assert!(tree.get_path(std::path::Path::new(&path)).is_ok());
 }

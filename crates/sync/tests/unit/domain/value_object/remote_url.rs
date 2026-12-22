@@ -102,3 +102,29 @@ fn names_the_repository_after_the_last_path_segment() {
     // Assert
     assert_eq!(names, vec!["vault", "notes", "journal"]);
 }
+
+#[test]
+fn shows_the_address_without_protocol_or_credentials() {
+    // Arrange
+    let raws = [
+        "https://user:secret@github.com/me/notes.git",
+        "git@github.com:me/notes.git",
+        "https://git.example.com/team/vault/",
+    ];
+
+    // Act
+    let shown: Vec<String> = raws
+        .iter()
+        .map(|raw| RemoteUrl::parse(raw).expect("valid").display_name())
+        .collect();
+
+    // Assert
+    assert_eq!(
+        shown,
+        [
+            "github.com/me/notes",
+            "github.com/me/notes",
+            "git.example.com/team/vault"
+        ]
+    );
+}

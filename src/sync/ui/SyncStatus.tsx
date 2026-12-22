@@ -1,12 +1,24 @@
 import { useTranslation } from "react-i18next";
-import { reportingErrors } from "../../shared/ui/notificationStore";
+import { Icon } from "../../shared/ui/Icon";
+import { usePublication } from "../store/publicationStore";
 import { useSync } from "../store/syncStore";
 import styles from "./SyncStatus.module.css";
 
-export function SyncStatus({ onChooseBranch }: { onChooseBranch: () => void }) {
+export function SyncStatus({
+  manual,
+  onChooseBranch,
+  onSync,
+  onNameVersion,
+}: {
+  manual: boolean;
+  onChooseBranch: () => void;
+  onSync: () => void;
+  onNameVersion: () => void;
+}) {
   const { t } = useTranslation();
   const status = useSync((state) => state.status);
   const syncing = useSync((state) => state.syncing);
+  const pending = (status?.pendingChanges ?? 0) > 0;
   return (
     <footer className={styles.status}>
       {status?.isRepository && status.branch !== null && (
@@ -20,15 +32,27 @@ export function SyncStatus({ onChooseBranch }: { onChooseBranch: () => void }) {
         </button>
       )}
       <span className={styles.summary}>{summary()}</span>
-      {status?.isRepository && (
+      {status !== null && status.remote === null && (
+        <button type="button" onClick={() => usePublication.getState().show()}>
+          {t("publish.title")}
+        </button>
+      )}
+      {status?.isRepository && !manual && pending && (
         <button
           type="button"
+          title={t("sync.version.name")}
+          aria-label={t("sync.version.name")}
           disabled={syncing}
-          onClick={() =>
-            void reportingErrors(() => useSync.getState().synchronize())
-          }
+          onClick={onNameVersion}
         >
-          {syncing ? t("sync.syncing") : t("sync.now")}
+          <Icon name="tag" />
+        </button>
+      )}
+      {status?.isRepository && (
+        <button type="button" disabled={syncing} onClick={onSync}>
+          {syncing
+            ? t("sync.syncing")
+            : t(manual && pending ? "sync.upload" : "sync.now")}
         </button>
       )}
     </footer>

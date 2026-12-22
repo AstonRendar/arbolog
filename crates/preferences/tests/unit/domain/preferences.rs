@@ -1,5 +1,5 @@
 use arbolog_preferences::domain::model::Preferences;
-use arbolog_preferences::domain::value_object::{AutoSyncMinutes, Locale, Theme};
+use arbolog_preferences::domain::value_object::{AutoSyncMinutes, Locale, SyncMode, Theme};
 
 #[test]
 fn follows_the_system_by_default() {
@@ -24,12 +24,14 @@ fn changes_appearance_and_sync_settings() {
         Some(Locale::parse("ca").expect("valid")),
         Theme::Dark,
         AutoSyncMinutes::new(15).expect("valid"),
+        SyncMode::Manual,
     );
 
     // Assert
     assert_eq!(changed.locale().map(|l| l.as_str()), Some("ca"));
     assert_eq!(changed.theme(), Theme::Dark);
     assert_eq!(changed.auto_sync_minutes().value(), 15);
+    assert_eq!(changed.sync_mode(), SyncMode::Manual);
 }
 
 #[test]

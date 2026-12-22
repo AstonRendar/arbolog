@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use crate::domain::port::Credentials;
-use crate::domain::service::{ConflictResolution, FileChange};
+use crate::domain::service::{ConflictResolution, FileChange, PendingChange};
 use crate::domain::value_object::{
     BranchName, CommitId, CommitMessage, RemoteUrl, TrackedPath, WorkingDirectory,
 };
@@ -9,6 +9,11 @@ use crate::domain::value_object::{
 pub trait VersionControl {
     fn is_repository(&self, dir: &WorkingDirectory) -> Result<bool, VersionControlError>;
     fn init(&self, dir: &WorkingDirectory, branch: &BranchName) -> Result<(), VersionControlError>;
+    /// What a first commit of the folder would hold, whether or not it is a repository yet.
+    fn folder_contents(
+        &self,
+        dir: &WorkingDirectory,
+    ) -> Result<FolderContents, VersionControlError>;
     fn clone_from(
         &self,
         url: &RemoteUrl,
@@ -22,6 +27,11 @@ pub trait VersionControl {
         dir: &WorkingDirectory,
         url: &RemoteUrl,
     ) -> Result<(), VersionControlError>;
+    /// The local changes the next commit would hold.
+    fn pending_changes(
+        &self,
+        dir: &WorkingDirectory,
+    ) -> Result<Vec<PendingChange>, VersionControlError>;
     fn commit_all(
         &self,
         dir: &WorkingDirectory,
@@ -143,6 +153,12 @@ pub struct RepositoryStatus {
     pub pending_changes: usize,
     pub ahead: usize,
     pub behind: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct FolderContents {
+    pub files: usize,
+    pub oversized: Vec<TrackedPath>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

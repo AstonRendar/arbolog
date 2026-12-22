@@ -19,7 +19,14 @@
     "deleteVaultTitle": "Vols eliminar «{{name}}» d'aquest dispositiu?",
     "deleteVaultMessage": "Els seus fitxers s'esborraran d'aquest dispositiu per alliberar espai. Els canvis que no s'hagin sincronitzat es perdran; el repositori remot no es toca.",
     "delete": "Eliminar",
-    "signInToChoose": "Inicia la sessió amb GitHub per triar un dels teus repositoris, o escriu-ne l’adreça."
+    "signInToChoose": "Inicia la sessió amb GitHub per triar un dels teus repositoris, o escriu-ne l’adreça.",
+    "alsoOnGitHub": "Desar-la també a GitHub",
+    "connect": {
+      "button": "Connecta amb GitHub",
+      "why": "Les teves notes es desen al teu propi compte i estan al dia a tots els teus dispositius.",
+      "createAccount": "No tens compte? Crea’l gratis",
+      "skip": "Continua sense GitHub"
+    }
   },
   "layout": {
     "selectNote": "Selecciona o crea una nota.",
@@ -27,11 +34,15 @@
     "showNotes": "Mostrar les notes"
   },
   "vaults": {
-    "switch": "Canvia de caixa",
     "placeholder": "Cerca una caixa…",
     "current": "Caixa actual",
-    "manage": "Gestiona les caixes…",
-    "openAnother": "Obre una altra caixa"
+    "mine": "Les meves caixes",
+    "add": "Afegeix una caixa…",
+    "onlyHere": "Només en aquest dispositiu",
+    "missing": "La seva carpeta no hi és ara",
+    "none": "Cap caixa coincideix.",
+    "forget": "Treu {{name}} de la llista",
+    "forgetHint": "Treure una caixa de la llista no n’esborra els fitxers."
   },
   "tree": {
     "label": "Caixa",
@@ -85,7 +96,7 @@
     "not_a_repository": "Aquesta caixa encara no està versionada.",
     "already_a_repository": "Aquesta caixa ja està versionada.",
     "auth_required": "El repositori necessita un testimoni. Afegeix-lo a Ajustos.",
-    "auth_failed": "El repositori ha rebutjat el testimoni.",
+    "auth_failed": "El repositori no ha deixat entrar Arbolog. Pot ser que no tingui permís per fer-lo servir o que l'accés hagi caducat.",
     "network": "No es pot accedir al repositori. Revisa la connexió.",
     "file_too_large": "«{{path}}» ocupa més de 100 MB i no es pot sincronitzar.",
     "push_rejected": "Un altre dispositiu no ha parat de modificar el repositori. Torna-ho a provar.",
@@ -99,7 +110,11 @@
     "invalid_settings": "No s'han pogut llegir o canviar els ajustos de l'app ({{detail}}).",
     "invalid_canvas": "No s'ha pogut llegir o canviar el llenç ({{detail}}).",
     "sign_in_denied": "S’ha cancel·lat l’inici de sessió a GitHub.",
-    "sign_in_expired": "El codi d’inici de sessió ha caducat. Torna a començar."
+    "sign_in_expired": "El codi d’inici de sessió ha caducat. Torna a començar.",
+    "already_published": "Aquesta caixa ja està connectada a un repositori.",
+    "invalid_repository_name": "Fes servir només lletres sense accents, números, guions, punts i guions baixos.",
+    "repository_name_taken": "Ja tens un repositori amb aquest nom. Tria’n un altre.",
+    "repository_creation_not_allowed": "El teu compte de GitHub encara no permet que Arbolog creï repositoris. Permet-ho a GitHub i torna-ho a provar."
   },
   "editor": {
     "edit": "Editar",
@@ -189,6 +204,13 @@
       "private": "Privat",
       "manage": "Tria repositoris a GitHub",
       "reload": "Torna a carregar"
+    },
+    "upload": "Puja els canvis",
+    "version": {
+      "name": "Posa nom a aquesta versió",
+      "question": "Què has fet?",
+      "placeholder": "Deixa-ho buit i Arbolog descriurà els canvis.",
+      "upload": "Puja"
     }
   },
   "settings": {
@@ -212,7 +234,11 @@
     "vimMode": "Dreceres de Vim",
     "save": "Desar",
     "livePreview": "Vista en viu",
-    "github": "GitHub"
+    "github": "GitHub",
+    "upload": "Pujar els canvis",
+    "uploadAutomatic": "Automàticament",
+    "uploadManual": "Quan premi el botó",
+    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent."
   },
   "filesAndLinks": {
     "title": "Fitxers i enllaços",
@@ -533,5 +559,23 @@
     "delete": "Elimina l'espai de treball {{name}}",
     "empty": "Encara no hi ha espais de treball desats.",
     "active": "actiu"
+  },
+  "publish": {
+    "title": "Desar a GitHub",
+    "explanation": "Arbolog crearà un repositori al teu compte i hi pujarà aquesta caixa. A partir d’aquí es mantindrà sincronitzada.",
+    "signInFirst": "Connecta el teu compte de GitHub per continuar.",
+    "name": "Nom del repositori",
+    "private": "Privat: només el veus tu",
+    "publicWarning": "Qualsevol persona a internet podrà llegir aquestes notes.",
+    "files_one": "Es pujarà {{count}} fitxer.",
+    "files_other": "Es pujaran {{count}} fitxers.",
+    "oversized": "GitHub no accepta fitxers de més de 100 MB. Treu abans aquests de la caixa:",
+    "create": "Crear i pujar",
+    "creating": "S’està creant el repositori…",
+    "done": "«{{name}}» ja és a GitHub.",
+    "allow": "Permetre a GitHub"
+  },
+  "help": {
+    "giveAccess": "Dona accés a GitHub"
   }
 }

@@ -28,7 +28,7 @@ import { SyncStatus } from "../sync/ui/SyncStatus";
 import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
-import { VaultPicker } from "./VaultPicker";
+import { MyVaultsDialog } from "./MyVaultsDialog";
 import { CommandPalette } from "./CommandPalette";
 import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
@@ -252,8 +252,8 @@ export function AppShell() {
           <button
             type="button"
             className={styles.vaultName}
-            title={t("vaults.switch")}
-            aria-label={`${t("vaults.switch")}: ${vault?.name ?? ""}`}
+            title={t("vaults.mine")}
+            aria-label={`${t("vaults.mine")}: ${vault?.name ?? ""}`}
             onClick={() => setOverlay({ kind: "vaults" })}
           >
             <span>{vault?.name}</span>
@@ -336,8 +336,8 @@ export function AppShell() {
           <button
             type="button"
             className={styles.vaultName}
-            title={t("vaults.switch")}
-            aria-label={`${t("vaults.switch")}: ${vault?.name ?? ""}`}
+            title={t("vaults.mine")}
+            aria-label={`${t("vaults.mine")}: ${vault?.name ?? ""}`}
             onClick={() => setOverlay({ kind: "vaults" })}
           >
             <span>{vault?.name}</span>
@@ -358,7 +358,7 @@ export function AppShell() {
         />
       )}
       {overlay?.kind === "branches" && <BranchPicker onClose={closeOverlay} />}
-      {overlay?.kind === "vaults" && <VaultPicker onClose={closeOverlay} />}
+      {overlay?.kind === "vaults" && <MyVaultsDialog onClose={closeOverlay} />}
       {overlay?.kind === "merge" && selectedNote !== null && (
         <NotePicker
           label={t("composer.merge")}

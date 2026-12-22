@@ -28,11 +28,15 @@
     "showNotes": "显示笔记"
   },
   "vaults": {
-    "switch": "切换库",
     "placeholder": "查找库…",
     "current": "当前库",
-    "manage": "管理库…",
-    "openAnother": "打开其他库"
+    "mine": "我的库",
+    "add": "添加库…",
+    "onlyHere": "仅在此设备上",
+    "missing": "其文件夹当前不存在",
+    "none": "没有匹配的库。",
+    "forget": "从列表中移除 {{name}}",
+    "forgetHint": "从列表中移除库不会删除其文件。"
   },
   "tree": {
     "label": "库",

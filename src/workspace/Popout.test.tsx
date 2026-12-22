@@ -34,7 +34,7 @@ describe("pop-out windows", () => {
               locale: "en",
               theme: "system",
               autoSyncMinutes: 5,
-              recentVaults: [],
+              knownVaults: [],
               recentCommands: [],
             };
           default:

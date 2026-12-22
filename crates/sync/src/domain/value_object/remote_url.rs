@@ -26,6 +26,20 @@ impl RemoteUrl {
         &self.network
     }
 
+    /// The address as people read it: no protocol, user, password or `.git`.
+    pub fn display_name(&self) -> String {
+        let address = self
+            .network
+            .split_once("://")
+            .map_or(self.network.as_str(), |(_, address)| address);
+        let address = address.trim_end_matches('/');
+        let address = address.strip_suffix(".git").unwrap_or(address);
+        match address.split_once('/') {
+            Some((authority, path)) => format!("{}/{path}", without_user(authority)),
+            None => without_user(address).to_string(),
+        }
+    }
+
     pub fn repository_name(&self) -> String {
         let last_segment = self
             .network

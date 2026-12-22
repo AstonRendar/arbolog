@@ -30,7 +30,7 @@ describe("Workspace", () => {
       locale: "en",
       theme: "system",
       autoSyncMinutes: 5,
-      recentVaults: ["/vaults/work", "/vaults/gone"],
+      knownVaults: ["/vaults/work", "/vaults/gone"],
       recentCommands: [],
     };
     missingVaults = ["/vaults/gone"];
@@ -210,7 +210,7 @@ describe("Workspace", () => {
       case "preferences_get":
         return preferences;
       case "preferences_forget_vault":
-        preferences = { ...preferences, recentVaults: ["/vaults/work"] };
+        preferences = { ...preferences, knownVaults: ["/vaults/work"] };
         return preferences;
       case "notes_open_vault":
         if (missingVaults.includes(args.path as string)) {

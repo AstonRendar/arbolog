@@ -1,5 +1,5 @@
 use arbolog_preferences::domain::value_object::{
-    AutoSyncMinutes, Locale, RecentCommands, RecentVaults, Theme,
+    AutoSyncMinutes, KnownVaults, Locale, RecentCommands, Theme,
 };
 
 #[test]
@@ -64,7 +64,7 @@ fn limits_automatic_sync_to_a_day() {
 #[test]
 fn remembers_vaults_most_recent_first_without_duplicates() {
     // Arrange
-    let recent = RecentVaults::default()
+    let recent = KnownVaults::default()
         .remember(abs!("/vaults/a"))
         .and_then(|r| r.remember(abs!("/vaults/b")))
         .and_then(|r| r.remember(abs!("/vaults/a")))
@@ -78,10 +78,10 @@ fn remembers_vaults_most_recent_first_without_duplicates() {
 }
 
 #[test]
-fn keeps_at_most_eight_vaults() {
+fn remembers_every_vault() {
     // Arrange
-    let mut recent = RecentVaults::default();
-    for index in 0..10 {
+    let mut recent = KnownVaults::default();
+    for index in 0..30 {
         recent = recent
             .remember(&format!(abs!("/vaults/{}"), index))
             .expect("valid");
@@ -91,14 +91,14 @@ fn keeps_at_most_eight_vaults() {
     let paths = recent.paths();
 
     // Assert
-    assert_eq!(paths.len(), 8);
-    assert_eq!(paths[0], abs!("/vaults/9"));
+    assert_eq!(paths.len(), 30);
+    assert_eq!(paths[0], abs!("/vaults/29"));
 }
 
 #[test]
 fn forgets_a_vault() {
     // Arrange
-    let recent = RecentVaults::default()
+    let recent = KnownVaults::default()
         .remember(abs!("/vaults/a"))
         .and_then(|r| r.remember(abs!("/vaults/b")))
         .expect("valid");
@@ -114,7 +114,7 @@ fn forgets_a_vault() {
 fn only_remembers_absolute_paths() {
     // Arrange
     // Act
-    let result = RecentVaults::default().remember("relative/vault");
+    let result = KnownVaults::default().remember("relative/vault");
 
     // Assert
     assert!(result.is_err());

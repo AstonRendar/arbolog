@@ -66,11 +66,24 @@ Feature: Application flows across contexts
     And the app on "phone" cloned the remote vault
     And the app on "phone" created the vault "Work" in its storage
     When the app on "phone" lists its vaults
-    Then the vaults on "phone" are "journal, Work"
+    Then the vaults on "phone" are "Work, journal"
 
-  Scenario: Without app storage there are no vaults to list
-    When the app on "laptop" lists its vaults without app storage
-    Then there are no vaults on "laptop"
+  Scenario: Every vault opened is listed, the last used first
+    Given a folder "notes" with the note "a.md"
+    And a remote vault "journal" with "welcome.md" containing "hello"
+    When the app on "laptop" opens the folder "notes"
+    And the app on "laptop" clones the remote vault
+    And the app on "laptop" lists its vaults without app storage
+    Then the vaults on "laptop" are "journal, notes"
+    And the vault "journal" on "laptop" is saved in a repository
+    And the vault "notes" on "laptop" is only on the device
+
+  Scenario: A vault whose folder is gone is listed as missing
+    Given a folder "notes" with the note "a.md"
+    When the app on "laptop" opens the folder "notes"
+    And the folder "notes" disappears
+    And the app on "laptop" lists its vaults without app storage
+    Then the vault "notes" on "laptop" is missing
 
   Scenario: Only vaults kept by the app can be deleted
     Given a folder "notes" with the note "a.md"

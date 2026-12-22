@@ -1,6 +1,7 @@
 use arbolog_lib::view_models::{
     BaseTableView, CellView, ConflictCopyView, EmbeddedBaseView, FilterSettingsView,
-    PropertyTypeView, PropertyValueView, PropertyView, ViewEditView, ViewSettingsView,
+    KnownVaultView, PropertyTypeView, PropertyValueView, PropertyView, ViewEditView,
+    ViewSettingsView,
 };
 use cucumber::{given, then, when};
 
@@ -109,7 +110,7 @@ fn the_open_vault_is_named(world: &mut AppWorld, device: String, name: String) {
 fn the_most_recent_vault_is(world: &mut AppWorld, device: String, folder: String) {
     let expected = world.path(&folder).display().to_string();
     let preferences = world.app(&device).preferences().expect("preferences load");
-    assert_eq!(preferences.recent_vaults.first(), Some(&expected));
+    assert_eq!(preferences.known_vaults.first(), Some(&expected));
 }
 
 #[then(expr = "the vault on {string} lists {string}")]
@@ -304,7 +305,7 @@ fn first_revision_reads(world: &mut AppWorld, path: String, device: String, cont
 #[then(expr = "{string} remembers no vaults")]
 fn remembers_no_vaults(world: &mut AppWorld, device: String) {
     let preferences = world.app(&device).preferences().expect("preferences load");
-    assert!(preferences.recent_vaults.is_empty());
+    assert!(preferences.known_vaults.is_empty());
 }
 
 #[when(expr = "the app on {string} creates the vault {string} in the folder {string}")]
@@ -345,9 +346,33 @@ fn the_vaults_are(world: &mut AppWorld, device: String, names: String) {
     assert_eq!(listed, names.split(", ").collect::<Vec<_>>());
 }
 
-#[then(expr = "there are no vaults on {string}")]
-fn there_are_no_vaults(world: &mut AppWorld, device: String) {
-    assert!(world.vaults[&device].is_empty());
+#[when(expr = "the folder {string} disappears")]
+fn the_folder_disappears(world: &mut AppWorld, folder: String) {
+    std::fs::remove_dir_all(world.path(&folder)).expect("folder is removed");
+}
+
+#[then(expr = "the vault {string} on {string} is saved in a repository")]
+fn the_vault_is_saved_in_a_repository(world: &mut AppWorld, name: String, device: String) {
+    let remote = listed_vault(world, &device, &name).remote.as_deref();
+    assert!(remote.is_some_and(|remote| remote.ends_with(&name)));
+}
+
+#[then(expr = "the vault {string} on {string} is only on the device")]
+fn the_vault_is_only_on_the_device(world: &mut AppWorld, name: String, device: String) {
+    let vault = listed_vault(world, &device, &name);
+    assert_eq!((&vault.remote, vault.missing), (&None, false));
+}
+
+#[then(expr = "the vault {string} on {string} is missing")]
+fn the_vault_is_missing(world: &mut AppWorld, name: String, device: String) {
+    assert!(listed_vault(world, &device, &name).missing);
+}
+
+fn listed_vault<'a>(world: &'a AppWorld, device: &str, name: &str) -> &'a KnownVaultView {
+    world.vaults[device]
+        .iter()
+        .find(|vault| vault.name == name)
+        .expect("vault is listed")
 }
 
 fn list_vaults(world: &mut AppWorld, device: &str, container: Option<&str>) {
@@ -383,7 +408,7 @@ fn the_vault_is_gone(world: &mut AppWorld, name: String, device: String) {
 #[then(expr = "the app on {string} remembers no vaults")]
 fn the_app_remembers_no_vaults(world: &mut AppWorld, device: String) {
     let preferences = world.app(&device).preferences().expect("preferences load");
-    assert!(preferences.recent_vaults.is_empty());
+    assert!(preferences.known_vaults.is_empty());
 }
 
 #[then(expr = "listing the entries on {string} fails with {string}")]

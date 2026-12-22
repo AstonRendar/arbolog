@@ -1,6 +1,7 @@
 use std::fs;
 
 use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::find_remote::{FindRemote, FindRemoteRequest};
 use arbolog_sync::application::preview_publication::{
     PreviewPublication, PreviewPublicationRequest,
 };
@@ -84,4 +85,15 @@ fn preview_warns(world: &mut SyncWorld, path: String) {
         .map(|path| path.as_str())
         .collect();
     assert_eq!(oversized, vec![path.as_str()]);
+}
+
+#[then(expr = "the vault of {string} is saved in the new repository")]
+fn is_saved_in_the_new_repository(world: &mut SyncWorld, device: String) {
+    let remote = FindRemote::new(Git2VersionControl)
+        .execute(FindRemoteRequest {
+            working_directory: world.device_working_directory(&device),
+        })
+        .expect("remote is found")
+        .map(|url| url.as_str().to_string());
+    assert_eq!(remote, Some(world.remote_url()));
 }

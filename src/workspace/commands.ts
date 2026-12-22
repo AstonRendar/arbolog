@@ -184,7 +184,7 @@ export function shellCommands(
     },
     {
       id: "app:open-vault",
-      label: "vaults.openAnother",
+      label: "vaults.mine",
       run: actions.switchVault,
     },
   ];

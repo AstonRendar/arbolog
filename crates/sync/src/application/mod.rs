@@ -3,6 +3,7 @@ pub mod clone_repository;
 pub mod complete_sign_in;
 pub mod connect_remote;
 pub mod describe_credentials;
+pub mod find_remote;
 pub mod get_repository_status;
 pub mod init_repository;
 pub mod list_authorized_repositories;

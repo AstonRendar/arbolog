@@ -19,7 +19,7 @@ describe("followArbologLink", () => {
             locale: null,
             theme: "system",
             autoSyncMinutes: 5,
-            recentVaults: ["/vaults/home", "/vaults/work"],
+            knownVaults: ["/vaults/home", "/vaults/work"],
             recentCommands: [],
           };
         case "notes_open_vault": {

@@ -20,7 +20,7 @@ export async function followArbologLink(url: string): Promise<void> {
   const path = findVault(
     link.vault,
     open,
-    usePreferences.getState().preferences?.recentVaults ?? [],
+    usePreferences.getState().preferences?.knownVaults ?? [],
   );
   if (path === null) {
     throw failure("vault_not_found");

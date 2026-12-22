@@ -28,11 +28,15 @@
     "showNotes": "Mostrar notas"
   },
   "vaults": {
-    "switch": "Cambiar de bóveda",
     "placeholder": "Buscar una bóveda…",
     "current": "Bóveda actual",
-    "manage": "Gestionar bóvedas…",
-    "openAnother": "Abrir otra bóveda"
+    "mine": "Mis bóvedas",
+    "add": "Añadir una bóveda…",
+    "onlyHere": "Solo en este dispositivo",
+    "missing": "Su carpeta no está ahora",
+    "none": "Ninguna bóveda coincide.",
+    "forget": "Quitar {{name}} de la lista",
+    "forgetHint": "Quitar una bóveda de la lista no borra sus archivos."
   },
   "tree": {
     "label": "Bóveda",

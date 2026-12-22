@@ -11,6 +11,13 @@ Feature: Save a vault to GitHub
     And device "laptop" cloned the remote vault
     Then "laptop" has "Home.md" with "welcome"
 
+  Scenario: A vault saved to GitHub knows its repository
+    Given the device has a GitHub session that expires in 8 hours
+    And GitHub will create the repository on an empty remote
+    And a plain folder on device "desk"
+    When "desk" saves its vault to GitHub as "notes"
+    Then the vault of "desk" is saved in the new repository
+
   Scenario: The name is already taken
     Given the device has a GitHub session that expires in 8 hours
     And a plain folder on device "desk"

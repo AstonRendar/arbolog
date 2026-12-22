@@ -46,6 +46,17 @@ pub struct VaultView {
     pub name: String,
 }
 
+/// A vault of the "My vaults" list; `remote` names its repository without credentials.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct KnownVaultView {
+    pub path: String,
+    pub name: String,
+    pub remote: Option<String>,
+    pub missing: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -211,7 +222,7 @@ pub struct PreferencesView {
     pub locale: Option<String>,
     pub theme: String,
     pub auto_sync_minutes: u32,
-    pub recent_vaults: Vec<String>,
+    pub known_vaults: Vec<String>,
     pub recent_commands: Vec<String>,
 }
 
@@ -381,7 +392,7 @@ impl From<Preferences> for PreferencesView {
                 .map(|locale| locale.as_str().to_string()),
             theme: preferences.theme().as_str().to_string(),
             auto_sync_minutes: preferences.auto_sync_minutes().value(),
-            recent_vaults: preferences.recent_vaults().paths().to_vec(),
+            known_vaults: preferences.known_vaults().paths().to_vec(),
             recent_commands: preferences.recent_commands().ids().to_vec(),
         }
     }

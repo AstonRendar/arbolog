@@ -24,7 +24,7 @@ Feature: Preferences
     And the app restarts
     And the preferences are read
     Then the last vault is "/vaults/home"
-    And the recent vaults are "/vaults/home, /vaults/work"
+    And the known vaults are "/vaults/home, /vaults/work"
 
   Scenario: Recently run commands are remembered across restarts
     Given the app has never been started

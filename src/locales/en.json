@@ -28,11 +28,15 @@
     "showNotes": "Show notes"
   },
   "vaults": {
-    "switch": "Switch vault",
     "placeholder": "Find a vault…",
     "current": "Current vault",
-    "manage": "Manage vaults…",
-    "openAnother": "Open another vault"
+    "mine": "My vaults",
+    "add": "Add a vault…",
+    "onlyHere": "Only on this device",
+    "missing": "Its folder is not there now",
+    "none": "No vault matches.",
+    "forget": "Remove {{name}} from the list",
+    "forgetHint": "Removing a vault from the list does not delete its files."
   },
   "tree": {
     "label": "Vault",

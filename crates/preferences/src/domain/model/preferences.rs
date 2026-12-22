@@ -1,5 +1,5 @@
 use crate::domain::value_object::{
-    AutoSyncMinutes, Locale, RecentCommands, RecentVaults, RelativeVaultPathError, Theme,
+    AutoSyncMinutes, KnownVaults, Locale, RecentCommands, RelativeVaultPathError, Theme,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -7,7 +7,7 @@ pub struct Preferences {
     locale: Option<Locale>,
     theme: Theme,
     auto_sync_minutes: AutoSyncMinutes,
-    recent_vaults: RecentVaults,
+    known_vaults: KnownVaults,
     recent_commands: RecentCommands,
 }
 
@@ -16,14 +16,14 @@ impl Preferences {
         locale: Option<Locale>,
         theme: Theme,
         auto_sync_minutes: AutoSyncMinutes,
-        recent_vaults: RecentVaults,
+        known_vaults: KnownVaults,
         recent_commands: RecentCommands,
     ) -> Self {
         Self {
             locale,
             theme,
             auto_sync_minutes,
-            recent_vaults,
+            known_vaults,
             recent_commands,
         }
     }
@@ -44,7 +44,7 @@ impl Preferences {
 
     pub fn remember_vault(&self, path: &str) -> Result<Self, RelativeVaultPathError> {
         Ok(Self {
-            recent_vaults: self.recent_vaults.remember(path)?,
+            known_vaults: self.known_vaults.remember(path)?,
             ..self.clone()
         })
     }
@@ -58,7 +58,7 @@ impl Preferences {
 
     pub fn forget_vault(&self, path: &str) -> Self {
         Self {
-            recent_vaults: self.recent_vaults.forget(path),
+            known_vaults: self.known_vaults.forget(path),
             ..self.clone()
         }
     }
@@ -75,8 +75,8 @@ impl Preferences {
         self.auto_sync_minutes
     }
 
-    pub fn recent_vaults(&self) -> &RecentVaults {
-        &self.recent_vaults
+    pub fn known_vaults(&self) -> &KnownVaults {
+        &self.known_vaults
     }
 
     pub fn recent_commands(&self) -> &RecentCommands {
@@ -84,6 +84,6 @@ impl Preferences {
     }
 
     pub fn last_vault(&self) -> Option<&str> {
-        self.recent_vaults.paths().first().map(String::as_str)
+        self.known_vaults.paths().first().map(String::as_str)
     }
 }

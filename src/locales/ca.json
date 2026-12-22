@@ -28,11 +28,15 @@
     "showNotes": "Mostrar les notes"
   },
   "vaults": {
-    "switch": "Canvia de caixa",
     "placeholder": "Cerca una caixa…",
     "current": "Caixa actual",
-    "manage": "Gestiona les caixes…",
-    "openAnother": "Obre una altra caixa"
+    "mine": "Les meves caixes",
+    "add": "Afegeix una caixa…",
+    "onlyHere": "Només en aquest dispositiu",
+    "missing": "La seva carpeta no hi és ara",
+    "none": "Cap caixa coincideix.",
+    "forget": "Treu {{name}} de la llista",
+    "forgetHint": "Treure una caixa de la llista no n’esborra els fitxers."
   },
   "tree": {
     "label": "Caixa",

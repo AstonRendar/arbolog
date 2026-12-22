@@ -1,7 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { notesGateway } from "../notes/gateway/notesGateway";
 import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import { useAccount } from "../sync/store/accountStore";
@@ -9,25 +8,30 @@ import { GitHubAccount } from "../sync/ui/GitHubAccount";
 import { RepositoryPicker } from "../sync/ui/RepositoryPicker";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
-import { ConfirmDialog, DialogFrame } from "../shared/ui/Dialog";
+import { DialogFrame } from "../shared/ui/Dialog";
 import dialogStyles from "../shared/ui/Dialog.module.css";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { usePublication } from "../sync/store/publicationStore";
+import { MyVaultsDialog } from "./MyVaultsDialog";
 import { usePlatform } from "./platformStore";
 import { SettingsDialog } from "./SettingsDialog";
 import { folderName, openVault } from "./vaults";
 import styles from "./WelcomeScreen.module.css";
 
+const MAX_RECENT_VAULTS = 5;
+
 export function WelcomeScreen() {
   const { t } = useTranslation();
   const preferences = usePreferences((state) => state.preferences);
   const capabilities = usePlatform((state) => state.capabilities);
-  const recentVaults = preferences?.recentVaults ?? [];
-  const [form, setForm] = useState<"clone" | "create" | "settings" | null>(
-    null,
+  const recentVaults = (preferences?.knownVaults ?? []).slice(
+    0,
+    MAX_RECENT_VAULTS,
   );
+  const [form, setForm] = useState<
+    "clone" | "create" | "settings" | "vaults" | null
+  >(null);
   const [cloning, setCloning] = useState(false);
-  const [deleting, setDeleting] = useState<string | null>(null);
 
   useEffect(() => {
     void reportingErrors(() => usePreferences.getState().load());
@@ -41,15 +45,6 @@ export function WelcomeScreen() {
     if (typeof folder === "string") {
       await openVault(folder);
     }
-  };
-
-  const deleteVault = async (path: string) => {
-    setDeleting(null);
-    await reportingErrors(async () =>
-      usePreferences.setState({
-        preferences: await notesGateway.deleteVault(path),
-      }),
-    );
   };
 
   const clone = async (capabilities: CapabilitiesView, url: string) => {
@@ -135,36 +130,20 @@ export function WelcomeScreen() {
                     <strong>{folderName(path)}</strong>
                     <span className={styles.muted}>{path}</span>
                   </button>
-                  {capabilities?.managedVaultsFolder != null && (
-                    <button
-                      type="button"
-                      className={styles.delete}
-                      aria-label={t("welcome.deleteVault", {
-                        name: folderName(path),
-                      })}
-                      title={t("welcome.deleteVault", {
-                        name: folderName(path),
-                      })}
-                      onClick={() => setDeleting(path)}
-                    >
-                      <TrashIcon />
-                    </button>
-                  )}
                 </li>
               ))}
             </ul>
           )}
+          <button
+            type="button"
+            className={styles.mine}
+            onClick={() => setForm("vaults")}
+          >
+            {t("vaults.mine")}
+          </button>
         </section>
+        {form === "vaults" && <MyVaultsDialog onClose={() => setForm(null)} />}
       </main>
-      {deleting !== null && (
-        <ConfirmDialog
-          title={t("welcome.deleteVaultTitle", { name: folderName(deleting) })}
-          message={t("welcome.deleteVaultMessage")}
-          confirmLabel={t("welcome.delete")}
-          onConfirm={() => void deleteVault(deleting)}
-          onCancel={() => setDeleting(null)}
-        />
-      )}
       {cloning && (
         <BusyOverlay
           message={t("welcome.cloning")}
@@ -295,23 +274,5 @@ function CloneForm({
         </button>
       </div>
     </form>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-    </svg>
   );
 }

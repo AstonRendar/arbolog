@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::domain::model::Preferences;
 use crate::domain::port::{PreferencesRepository, PreferencesStorageError};
-use crate::domain::value_object::{AutoSyncMinutes, Locale, RecentCommands, RecentVaults, Theme};
+use crate::domain::value_object::{AutoSyncMinutes, KnownVaults, Locale, RecentCommands, Theme};
 
 #[derive(Debug, Clone)]
 pub struct JsonFilePreferencesRepository {
@@ -17,7 +17,8 @@ struct PreferencesDocument {
     locale: Option<String>,
     theme: String,
     auto_sync_minutes: u32,
-    recent_vaults: Vec<String>,
+    #[serde(alias = "recent_vaults")]
+    known_vaults: Vec<String>,
     #[serde(default)]
     recent_commands: Vec<String>,
 }
@@ -56,7 +57,7 @@ fn to_document(preferences: &Preferences) -> PreferencesDocument {
             .map(|locale| locale.as_str().to_string()),
         theme: preferences.theme().as_str().to_string(),
         auto_sync_minutes: preferences.auto_sync_minutes().value(),
-        recent_vaults: preferences.recent_vaults().paths().to_vec(),
+        known_vaults: preferences.known_vaults().paths().to_vec(),
         recent_commands: preferences.recent_commands().ids().to_vec(),
     }
 }
@@ -70,9 +71,9 @@ fn to_preferences(document: PreferencesDocument) -> Result<Preferences, Preferen
         .map_err(storage)?;
     let theme = Theme::parse(&document.theme).map_err(storage)?;
     let auto_sync_minutes = AutoSyncMinutes::new(document.auto_sync_minutes).map_err(storage)?;
-    let mut recent_vaults = RecentVaults::default();
-    for path in document.recent_vaults.iter().rev() {
-        recent_vaults = recent_vaults.remember(path).map_err(storage)?;
+    let mut known_vaults = KnownVaults::default();
+    for path in document.known_vaults.iter().rev() {
+        known_vaults = known_vaults.remember(path).map_err(storage)?;
     }
     let recent_commands = document
         .recent_commands
@@ -83,7 +84,7 @@ fn to_preferences(document: PreferencesDocument) -> Result<Preferences, Preferen
         locale,
         theme,
         auto_sync_minutes,
-        recent_vaults,
+        known_vaults,
         recent_commands,
     ))
 }

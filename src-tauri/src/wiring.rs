@@ -107,6 +107,7 @@ use arbolog_sync::application::complete_sign_in::{
 };
 use arbolog_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
 use arbolog_sync::application::describe_credentials::DescribeCredentials;
+use arbolog_sync::application::find_remote::{FindRemote, FindRemoteRequest};
 use arbolog_sync::application::get_repository_status::{
     GetRepositoryStatus, GetRepositoryStatusRequest,
 };
@@ -135,7 +136,7 @@ use crate::view_models::{
     AppearanceView, AttachmentView, AuthorizedRepositoriesView, BacklinkView, BaseTableView,
     BookmarkView, BranchListView, CanvasView, CommandHotkeysView, CredentialKindView,
     EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
-    GraphView, HostedRepositoryView, HotkeyView, InsertedTemplateView, MentionView,
+    GraphView, HostedRepositoryView, HotkeyView, InsertedTemplateView, KnownVaultView, MentionView,
     NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, PublicationPreviewView, RepositoryStatusView,
     ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView, SignInProgressView, SignInView,
@@ -1198,14 +1199,22 @@ where
     }
 
     /// Lists the vaults kept by the app in `container` (mobile app storage); none without it.
-    pub fn list_vaults(&self, container: Option<&str>) -> Result<Vec<VaultView>, ErrorView> {
-        let Some(container) = container else {
-            return Ok(Vec::new());
-        };
-        let vaults = ListVaults::new(FsNoteRepository).execute(ListVaultsRequest {
-            container: container.to_string(),
-        })?;
-        Ok(vaults.into_iter().map(VaultView::from).collect())
+    /// Every vault opened on this device, the last used first, and those only kept in the app
+    /// storage (`container`).
+    pub fn list_vaults(&self, container: Option<&str>) -> Result<Vec<KnownVaultView>, ErrorView> {
+        let preferences = GetPreferences::new(&self.preferences).execute(())?;
+        let mut paths = preferences.known_vaults().paths().to_vec();
+        if let Some(container) = container {
+            let stored = ListVaults::new(FsNoteRepository).execute(ListVaultsRequest {
+                container: container.to_string(),
+            })?;
+            for vault in stored.into_iter().map(VaultView::from) {
+                if !paths.contains(&vault.path) {
+                    paths.push(vault.path);
+                }
+            }
+        }
+        Ok(paths.into_iter().map(known_vault).collect())
     }
 
     /// Deletes a vault folder kept by the app in `container` (mobile app storage),
@@ -1243,6 +1252,27 @@ where
 
     fn exclusive(&self) -> Result<MutexGuard<'_, ()>, ErrorView> {
         self.exclusive.lock().map_err(poisoned)
+    }
+}
+
+fn known_vault(path: String) -> KnownVaultView {
+    let folder = Path::new(&path);
+    let name = folder
+        .file_name()
+        .map_or_else(|| path.clone(), |name| name.to_string_lossy().into_owned());
+    let missing = !folder.is_dir();
+    let remote = FindRemote::new(Git2VersionControl)
+        .execute(FindRemoteRequest {
+            working_directory: path.clone(),
+        })
+        .ok()
+        .flatten()
+        .map(|url| url.display_name());
+    KnownVaultView {
+        path,
+        name,
+        remote,
+        missing,
     }
 }
 

@@ -8,8 +8,8 @@ use crate::errors::ErrorView;
 use crate::view_models::{
     AppearanceView, AttachmentView, BacklinkView, BaseTableView, BookmarkView, CanvasView,
     CommandHotkeysView, EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView,
-    FollowedLinkView, GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView,
-    NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    FollowedLinkView, GraphView, HotkeyView, InsertedTemplateView, KnownVaultView, MentionView,
+    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
     PropertyValueView, PropertyView, ResolvedLinkView, SearchHitView, SearchOrderView,
     SnapshotView, TagView, TemplateInsertionView, VaultView, ViewEditView, WorkspaceLayoutView,
     WorkspaceListView,
@@ -619,7 +619,7 @@ pub async fn notes_follow_link(
 pub async fn notes_list_vaults(
     app: AppHandle,
     arbolog: State<'_, Arc<AppArbolog>>,
-) -> Result<Vec<VaultView>, ErrorView> {
+) -> Result<Vec<KnownVaultView>, ErrorView> {
     let container = super::app::app_capabilities(app)?.managed_vaults_folder;
     blocking(&arbolog, move |arbolog| {
         arbolog.list_vaults(container.as_deref())

@@ -125,10 +125,10 @@ fn the_recent_commands_are(world: &mut PreferencesWorld, ids: String) {
     assert_eq!(world.preferences().recent_commands().ids(), expected);
 }
 
-#[then(expr = "the recent vaults are {string}")]
-fn the_recent_vaults_are(world: &mut PreferencesWorld, paths: String) {
+#[then(expr = "the known vaults are {string}")]
+fn the_known_vaults_are(world: &mut PreferencesWorld, paths: String) {
     let expected: Vec<String> = paths.split(", ").map(absolute).collect();
-    assert_eq!(world.preferences().recent_vaults().paths(), expected);
+    assert_eq!(world.preferences().known_vaults().paths(), expected);
 }
 
 #[then("reading the preferences fails")]

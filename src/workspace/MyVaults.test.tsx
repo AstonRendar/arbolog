@@ -1,5 +1,11 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useEditor } from "../notes/store/editorStore";
@@ -17,24 +23,16 @@ const DESKTOP: CapabilitiesView = {
   canOpenWindows: true,
   managedVaultsFolder: null,
 };
-const MOBILE: CapabilitiesView = {
-  canOpenFolders: false,
-  canPrint: false,
-  canOpenWindows: false,
-  managedVaultsFolder: "/data/vaults",
-};
 
-describe("vault switcher", () => {
+describe("my vaults", () => {
   let calls: Call[];
-  let capabilities: CapabilitiesView;
-  let recentVaults: string[];
+  let knownVaults: string[];
   let missing: string[];
 
   beforeEach(() => {
     resetStores();
     calls = [];
-    capabilities = DESKTOP;
-    recentVaults = ["/vaults/work", "/vaults/diary"];
+    knownVaults = ["/vaults/work", "/vaults/diary", "/vaults/old"];
     missing = [];
     mockIPC(
       (command, args) => {
@@ -52,53 +50,46 @@ describe("vault switcher", () => {
     clearMocks();
   });
 
-  it("lists every vault in the app storage on mobile", async () => {
+  it("lists every vault with where it is saved", async () => {
     // Arrange
-    capabilities = MOBILE;
-    recentVaults = ["/data/vaults/work"];
     await openVault("work");
 
     // Act
-    await openSwitcher();
+    await openMyVaults();
 
     // Assert
-    expect(await optionLabels()).toEqual([
-      "journal",
-      "Recipes",
-      "workCurrent vault",
-      "Manage vaults…",
+    expect(await vaultLabels()).toEqual([
+      "workCurrent vaultgithub.com/me/work",
+      "diaryOnly on this device",
+      "oldIts folder is not there now",
     ]);
   });
 
-  it("lists the recent vaults on desktop", async () => {
+  it("filters the vaults by name or repository", async () => {
     // Arrange
     await openVault("work");
+    await openMyVaults();
 
     // Act
-    await openSwitcher();
+    await userEvent.type(screen.getByRole("searchbox"), "github");
 
     // Assert
-    expect(await optionLabels()).toEqual([
-      "workCurrent vault",
-      "diary/vaults/diary",
-      "Manage vaults…",
+    expect(await vaultLabels()).toEqual([
+      "workCurrent vaultgithub.com/me/work",
     ]);
-    expect(commands()).not.toContain("notes_list_vaults");
   });
 
-  it("filters the vaults by name", async () => {
+  it("opens the first match with Enter", async () => {
     // Arrange
     await openVault("work");
-    await openSwitcher();
+    await openMyVaults();
+    await vaultLabels();
 
     // Act
-    await userEvent.type(screen.getByRole("combobox"), "dia");
+    await userEvent.type(screen.getByRole("searchbox"), "dia{Enter}");
 
     // Assert
-    expect(await optionLabels()).toEqual([
-      "diary/vaults/diary",
-      "Manage vaults…",
-    ]);
+    await waitFor(() => expect(vaultName()).toHaveTextContent("diary"));
   });
 
   it("saves pending edits and opens the chosen vault", async () => {
@@ -107,10 +98,12 @@ describe("vault switcher", () => {
     await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
     await waitFor(() => expect(useEditor.getState().path).toBe("ideas.md"));
     useEditor.getState().edit("changed");
-    await openSwitcher();
+    await openMyVaults();
 
     // Act
-    await userEvent.click(await screen.findByRole("option", { name: /diary/ }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^diary/ }),
+    );
 
     // Assert
     await waitFor(() => expect(vaultName()).toHaveTextContent("diary"));
@@ -126,12 +119,12 @@ describe("vault switcher", () => {
   it("keeps the open vault when the current one is chosen", async () => {
     // Arrange
     await openVault("work");
-    await openSwitcher();
+    await openMyVaults();
     const opened = commands().filter((c) => c === "notes_open_vault").length;
 
     // Act
     await userEvent.click(
-      await screen.findByRole("option", { name: /Current vault/ }),
+      await screen.findByRole("button", { name: /Current vault/ }),
     );
 
     // Assert
@@ -141,33 +134,52 @@ describe("vault switcher", () => {
     );
   });
 
-  it("forgets a recent vault that no longer exists", async () => {
+  it("forgets a vault that no longer exists when opening it", async () => {
     // Arrange
-    missing = ["/vaults/diary"];
+    missing = ["/vaults/old"];
     await openVault("work");
-    await openSwitcher();
+    await openMyVaults();
 
     // Act
-    await userEvent.click(await screen.findByRole("option", { name: /diary/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /^old/ }));
 
     // Assert
     await waitFor(() =>
       expect(calls).toContainEqual({
         command: "preferences_forget_vault",
-        args: { path: "/vaults/diary" },
+        args: { path: "/vaults/old" },
       }),
     );
     expect(vaultName()).toHaveTextContent("work");
   });
 
-  it("goes to the welcome screen to manage vaults", async () => {
+  it("takes a vault off the list without deleting it", async () => {
     // Arrange
     await openVault("work");
-    await openSwitcher();
+    await openMyVaults();
 
     // Act
     await userEvent.click(
-      await screen.findByRole("option", { name: "Manage vaults…" }),
+      await screen.findByRole("button", { name: "Remove diary from the list" }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: /^diary/ }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(commands()).not.toContain("notes_delete_vault");
+  });
+
+  it("goes to the welcome screen to add a vault", async () => {
+    // Arrange
+    await openVault("work");
+    await openMyVaults();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add a vault…" }),
     );
 
     // Assert
@@ -184,12 +196,12 @@ describe("vault switcher", () => {
     );
 
     // Act
-    await userEvent.type(screen.getByRole("combobox"), "another vault");
+    await userEvent.type(screen.getByRole("combobox"), "my vaults");
     await userEvent.keyboard("{Enter}");
 
     // Assert
     expect(
-      await screen.findByRole("dialog", { name: "Switch vault" }),
+      await screen.findByRole("dialog", { name: "My vaults" }),
     ).toBeInTheDocument();
   });
 
@@ -202,24 +214,23 @@ describe("vault switcher", () => {
     await screen.findByRole("treeitem", { name: "ideas" });
   }
 
-  async function openSwitcher() {
+  async function openMyVaults() {
     await userEvent.click(vaultName());
-    await screen.findByRole("dialog", { name: "Switch vault" });
+    await screen.findByRole("dialog", { name: "My vaults" });
   }
 
   function vaultName() {
-    const [button] = screen.getAllByRole("button", { name: /Switch vault/ });
+    const [button] = screen.getAllByRole("button", { name: /My vaults/ });
     if (!button) {
-      throw new Error("no vault switcher button");
+      throw new Error("no vault button");
     }
     return button;
   }
 
-  async function optionLabels() {
-    await waitFor(() =>
-      expect(screen.getAllByRole("option").length).toBeGreaterThan(1),
-    );
-    return screen.getAllByRole("option").map((option) => option.textContent);
+  async function vaultLabels() {
+    const dialog = within(screen.getByRole("dialog", { name: "My vaults" }));
+    const items = await dialog.findAllByRole("listitem");
+    return items.map((item) => item.textContent);
   }
 
   function commands() {
@@ -229,20 +240,24 @@ describe("vault switcher", () => {
   function respond(command: string, args: Record<string, unknown>) {
     switch (command) {
       case "app_capabilities":
-        return capabilities;
-      case "preferences_get":
+        return DESKTOP;
       case "preferences_forget_vault":
+        knownVaults = knownVaults.filter((path) => path !== args.path);
+        return respond("preferences_get", {});
+      case "preferences_get":
         return {
           locale: "en",
           theme: "system",
           autoSyncMinutes: 5,
-          recentVaults: recentVaults.filter((path) => path !== args.path),
+          knownVaults,
           recentCommands: [],
         };
       case "notes_list_vaults":
-        return ["journal", "Recipes", "work"].map((name) => ({
-          name,
-          path: `/data/vaults/${name}`,
+        return knownVaults.map((path) => ({
+          path,
+          name: path.split("/").pop(),
+          remote: path === "/vaults/work" ? "github.com/me/work" : null,
+          missing: path === "/vaults/old",
         }));
       case "notes_open_vault": {
         const path = String(args.path);

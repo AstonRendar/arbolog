@@ -114,6 +114,10 @@ use arbolog_sync::application::init_repository::{InitRepository, InitRepositoryR
 use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
 use arbolog_sync::application::list_branches::{ListBranches, ListBranchesRequest};
 use arbolog_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
+use arbolog_sync::application::preview_publication::{
+    PreviewPublication, PreviewPublicationRequest,
+};
+use arbolog_sync::application::publish_vault::{PublishVault, PublishVaultRequest};
 use arbolog_sync::application::read_note_revision::{ReadNoteRevision, ReadNoteRevisionRequest};
 use arbolog_sync::application::renewing_credential_store::RenewingCredentialStore;
 use arbolog_sync::application::start_sign_in::StartSignIn;
@@ -121,7 +125,7 @@ use arbolog_sync::application::store_access_token::{StoreAccessToken, StoreAcces
 use arbolog_sync::application::switch_branch::{SwitchBranch, SwitchBranchRequest};
 use arbolog_sync::application::synchronize_vault::{SynchronizeVault, SynchronizeVaultRequest};
 use arbolog_sync::domain::port::{
-    AuthorizationServer, Clock, CredentialRepository, DeviceInfo, RepositoryCatalog,
+    AuthorizationServer, Clock, CredentialRepository, DeviceInfo, RepositoryCatalog, RepositoryHost,
 };
 use arbolog_sync::domain::value_object::RemoteUrl;
 use arbolog_sync::infrastructure::Git2VersionControl;
@@ -131,11 +135,12 @@ use crate::view_models::{
     AppearanceView, AttachmentView, AuthorizedRepositoriesView, BacklinkView, BaseTableView,
     BookmarkView, BranchListView, CanvasView, CommandHotkeysView, CredentialKindView,
     EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
-    GraphView, HotkeyView, InsertedTemplateView, MentionView, NewBookmarkView, NotePropertiesView,
-    OutgoingMentionView, PreferencesView, PropertySummaryView, PropertyValueView, PropertyView,
-    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView,
-    SignInProgressView, SignInView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
-    VaultView, ViewEditView, WorkspaceLayoutView, WorkspaceListView,
+    GraphView, HostedRepositoryView, HotkeyView, InsertedTemplateView, MentionView,
+    NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
+    PropertyValueView, PropertyView, PublicationPreviewView, RepositoryStatusView,
+    ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView, SignInProgressView, SignInView,
+    SnapshotView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
+    WorkspaceLayoutView, WorkspaceListView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -159,7 +164,7 @@ where
     K: Clock + Clone,
     D: DeviceInfo,
     T: SystemTrash,
-    G: AuthorizationServer + RepositoryCatalog + Clone,
+    G: AuthorizationServer + RepositoryCatalog + RepositoryHost + Clone,
 {
     pub fn new(
         preferences_file: PathBuf,
@@ -1030,6 +1035,29 @@ where
                 working_directory: self.vault()?,
             })?,
         )
+    }
+
+    pub fn preview_publication(&self) -> Result<PublicationPreviewView, ErrorView> {
+        let contents =
+            PreviewPublication::new(Git2VersionControl).execute(PreviewPublicationRequest {
+                working_directory: self.vault()?,
+            })?;
+        Ok(contents.into())
+    }
+
+    pub fn publish_vault(
+        &self,
+        name: &str,
+        private: bool,
+    ) -> Result<HostedRepositoryView, ErrorView> {
+        let _exclusive = self.exclusive()?;
+        let repository = PublishVault::new(Git2VersionControl, &self.credentials, &self.github)
+            .execute(PublishVaultRequest {
+                working_directory: self.vault()?,
+                name: name.to_string(),
+                private,
+            })?;
+        Ok(repository.into())
     }
 
     pub fn connect_remote(&self, url: &str) -> Result<(), ErrorView> {

@@ -6,8 +6,9 @@ use super::{blocking, expose_vault_files, AppArbolog};
 use crate::errors::ErrorView;
 use crate::flush::{FlushCoordinator, FlushRequestView, FLUSH_REQUESTED, FLUSH_TIMEOUT};
 use crate::view_models::{
-    AuthorizedRepositoriesView, BranchListView, CredentialKindView, RepositoryStatusView,
-    RevisionView, SignInProgressView, SignInView, SyncReportView, VaultView,
+    AuthorizedRepositoriesView, BranchListView, CredentialKindView, HostedRepositoryView,
+    PublicationPreviewView, RepositoryStatusView, RevisionView, SignInProgressView, SignInView,
+    SyncReportView, VaultView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -74,6 +75,25 @@ pub async fn sync_switch_branch(
 #[tauri::command]
 pub async fn sync_init_repository(arbolog: State<'_, Arc<AppArbolog>>) -> Result<(), ErrorView> {
     blocking(&arbolog, |arbolog| arbolog.init_repository()).await
+}
+
+#[tauri::command]
+pub async fn sync_preview_publication(
+    arbolog: State<'_, Arc<AppArbolog>>,
+) -> Result<PublicationPreviewView, ErrorView> {
+    blocking(&arbolog, |arbolog| arbolog.preview_publication()).await
+}
+
+#[tauri::command]
+pub async fn sync_publish_vault(
+    arbolog: State<'_, Arc<AppArbolog>>,
+    name: String,
+    private: bool,
+) -> Result<HostedRepositoryView, ErrorView> {
+    blocking(&arbolog, move |arbolog| {
+        arbolog.publish_vault(&name, private)
+    })
+    .await
 }
 
 #[tauri::command]

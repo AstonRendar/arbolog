@@ -128,6 +128,8 @@ pub fn run() {
             sync::sync_switch_branch,
             sync::sync_init_repository,
             sync::sync_connect_remote,
+            sync::sync_preview_publication,
+            sync::sync_publish_vault,
             sync::sync_clone_repository,
             sync::sync_list_note_history,
             sync::sync_read_note_revision,

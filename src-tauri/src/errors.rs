@@ -10,6 +10,8 @@ use arbolog_sync::application::init_repository::InitRepositoryError;
 use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
 use arbolog_sync::application::list_branches::ListBranchesError;
 use arbolog_sync::application::list_note_history::ListNoteHistoryError;
+use arbolog_sync::application::preview_publication::PreviewPublicationError;
+use arbolog_sync::application::publish_vault::PublishVaultError;
 use arbolog_sync::application::read_note_revision::ReadNoteRevisionError;
 use arbolog_sync::application::store_access_token::StoreAccessTokenError;
 use arbolog_sync::application::switch_branch::SwitchBranchError;
@@ -40,6 +42,10 @@ pub enum ErrorCode {
     InvalidCanvas,
     NotARepository,
     AlreadyARepository,
+    AlreadyPublished,
+    InvalidRepositoryName,
+    RepositoryNameTaken,
+    RepositoryCreationNotAllowed,
     AuthRequired,
     AuthFailed,
     Network,
@@ -145,6 +151,8 @@ impl From<HostingError> for ErrorView {
     fn from(error: HostingError) -> Self {
         match error {
             HostingError::Rejected => Self::new(ErrorCode::AuthFailed),
+            HostingError::CreationNotAllowed => Self::new(ErrorCode::RepositoryCreationNotAllowed),
+            HostingError::NameTaken => Self::new(ErrorCode::RepositoryNameTaken),
             HostingError::Network(detail) => Self::with(ErrorCode::Network, "detail", detail),
             HostingError::Unexpected(detail) => Self::unexpected(detail),
         }
@@ -168,6 +176,35 @@ impl From<ListAuthorizedRepositoriesError> for ErrorView {
             ListAuthorizedRepositoriesError::SignInRequired => Self::new(ErrorCode::AuthRequired),
             ListAuthorizedRepositoriesError::Hosting(error) => error.into(),
             ListAuthorizedRepositoriesError::Credentials(error) => error.into(),
+        }
+    }
+}
+
+impl From<PreviewPublicationError> for ErrorView {
+    fn from(error: PreviewPublicationError) -> Self {
+        match error {
+            PreviewPublicationError::InvalidWorkingDirectory(error) => {
+                Self::with(ErrorCode::InvalidPath, "path", error.0)
+            }
+            PreviewPublicationError::VersionControl(error) => error.into(),
+        }
+    }
+}
+
+impl From<PublishVaultError> for ErrorView {
+    fn from(error: PublishVaultError) -> Self {
+        match error {
+            PublishVaultError::InvalidWorkingDirectory(error) => {
+                Self::with(ErrorCode::InvalidPath, "path", error.0)
+            }
+            PublishVaultError::InvalidName(error) => {
+                Self::with(ErrorCode::InvalidRepositoryName, "value", error.0)
+            }
+            PublishVaultError::SignInRequired => Self::new(ErrorCode::AuthRequired),
+            PublishVaultError::AlreadyPublished => Self::new(ErrorCode::AlreadyPublished),
+            PublishVaultError::Hosting(error) => error.into(),
+            PublishVaultError::VersionControl(error) => error.into(),
+            PublishVaultError::Credentials(error) => error.into(),
         }
     }
 }

@@ -106,3 +106,19 @@ Feature: Application flows across contexts
     And the app on "laptop" signed in with GitHub
     When the app on "laptop" signs out
     Then the app on "laptop" is not signed in
+
+  Scenario: Saving a new vault to GitHub uploads its notes
+    Given GitHub will authorize the sign-in after 0 pending polls
+    And the app on "laptop" signed in with GitHub
+    And GitHub will create repositories on an empty remote
+    And the app on "laptop" created the vault "journal" with "welcome.md" containing "hello"
+    When the app on "laptop" saves the vault to GitHub as "journal"
+    And the app on "laptop" synchronizes
+    Then the remote has "welcome.md"
+
+  Scenario: Saving to GitHub before accepting the permission fails
+    Given GitHub will authorize the sign-in after 0 pending polls
+    And the app on "laptop" signed in with GitHub
+    And the app on "laptop" created the vault "journal" with "welcome.md" containing "hello"
+    When the app on "laptop" saves the vault to GitHub as "journal"
+    Then the app on "laptop" fails with "repository_creation_not_allowed"

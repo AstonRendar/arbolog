@@ -33,7 +33,7 @@ use arbolog_sync::application::describe_credentials::CredentialKind;
 use arbolog_sync::application::get_repository_status::RepositoryState;
 use arbolog_sync::application::list_branches::BranchList;
 use arbolog_sync::application::synchronize_vault::SyncReport;
-use arbolog_sync::domain::port::Revision;
+use arbolog_sync::domain::port::{FolderContents, Revision};
 use arbolog_sync::domain::value_object::{DeviceAuthorization, HostedRepository};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -1372,6 +1372,27 @@ pub struct HostedRepositoryView {
     pub full_name: String,
     pub url: String,
     pub private: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct PublicationPreviewView {
+    pub files: usize,
+    pub oversized: Vec<String>,
+}
+
+impl From<FolderContents> for PublicationPreviewView {
+    fn from(contents: FolderContents) -> Self {
+        Self {
+            files: contents.files,
+            oversized: contents
+                .oversized
+                .iter()
+                .map(|path| path.as_str().to_string())
+                .collect(),
+        }
+    }
 }
 
 impl From<HostedRepository> for HostedRepositoryView {

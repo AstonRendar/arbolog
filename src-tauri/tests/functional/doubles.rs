@@ -6,10 +6,11 @@ use std::sync::{Arc, Mutex};
 use arbolog_sync::domain::model::GrantedTokens;
 use arbolog_sync::domain::port::{
     AuthorizationPoll, AuthorizationServer, Clock, DeviceInfo, HostingError, RepositoryCatalog,
+    RepositoryHost,
 };
 use arbolog_sync::domain::value_object::{
     AccessToken, DeviceAuthorization, DeviceName, HostedRepository, RefreshToken, RemoteUrl,
-    Timestamp, UnixTime,
+    RepositoryName, Timestamp, UnixTime,
 };
 
 #[derive(Clone)]
@@ -45,6 +46,7 @@ impl SystemTrash for NoSystemTrash {
 pub struct ScriptedGitHub {
     polls: Arc<Mutex<VecDeque<AuthorizationPoll>>>,
     repositories: Arc<Mutex<Vec<HostedRepository>>>,
+    new_repository_url: Arc<Mutex<Option<String>>>,
 }
 
 impl ScriptedGitHub {
@@ -57,6 +59,10 @@ impl ScriptedGitHub {
             refresh: Some(RefreshToken::new("ghr_app").expect("valid token")),
             refresh_expires_in_seconds: Some(15_897_600),
         }));
+    }
+
+    pub fn create_repositories_at(&self, url: &str) {
+        *self.new_repository_url.lock().expect("url") = Some(url.to_string());
     }
 
     pub fn give_access_to(&self, full_name: &str) {
@@ -98,5 +104,22 @@ impl AuthorizationServer for ScriptedGitHub {
 impl RepositoryCatalog for ScriptedGitHub {
     fn repositories(&self, _token: &AccessToken) -> Result<Vec<HostedRepository>, HostingError> {
         Ok(self.repositories.lock().expect("repositories").clone())
+    }
+}
+
+impl RepositoryHost for ScriptedGitHub {
+    fn create_repository(
+        &self,
+        name: &RepositoryName,
+        private: bool,
+        _token: &AccessToken,
+    ) -> Result<HostedRepository, HostingError> {
+        let url = self.new_repository_url.lock().expect("url").clone();
+        let url = url.ok_or(HostingError::CreationNotAllowed)?;
+        Ok(HostedRepository::new(
+            &format!("me/{}", name.as_str()),
+            RemoteUrl::parse(&url).expect("valid url"),
+            private,
+        ))
     }
 }

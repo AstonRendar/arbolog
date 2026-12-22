@@ -912,3 +912,49 @@ fn may_clone(world: &mut AppWorld, device: String, full_name: String) {
     assert_eq!(names, vec![full_name.as_str()]);
     assert!(listed.manage_url.starts_with("https://github.com/apps/"));
 }
+
+#[given("GitHub will create repositories on an empty remote")]
+fn github_creates_repositories(world: &mut AppWorld) {
+    let remote = world.path("remotes/created.git");
+    let mut options = git2::RepositoryInitOptions::new();
+    options.bare(true).initial_head("main");
+    git2::Repository::init_opts(&remote, &options).expect("remote is created");
+    world.remote = Some(remote);
+    world.github.create_repositories_at(&world.remote_url());
+}
+
+#[given(expr = "the app on {string} created the vault {string} with {string} containing {string}")]
+fn created_vault_with_a_note(
+    world: &mut AppWorld,
+    device: String,
+    vault: String,
+    note: String,
+    content: String,
+) {
+    let parent = world.device_folder(&device).display().to_string();
+    let app = world.app(&device);
+    app.create_vault(&parent, &vault).expect("vault is created");
+    app.save_note(&note, &content).expect("note is saved");
+}
+
+#[when(expr = "the app on {string} saves the vault to GitHub as {string}")]
+fn saves_the_vault_to_github(world: &mut AppWorld, device: String, name: String) {
+    let preview = world
+        .app(&device)
+        .preview_publication()
+        .expect("preview is made");
+    assert_eq!((preview.files, preview.oversized.len()), (1, 0));
+    let result = world.app(&device).publish_vault(&name, true);
+    world.record(&device, result);
+}
+
+#[then(expr = "the remote has {string}")]
+fn the_remote_has(world: &mut AppWorld, path: String) {
+    let remote = world.remote.as_ref().expect("remote exists");
+    let repository = git2::Repository::open_bare(remote).expect("remote opens");
+    let tree = repository
+        .revparse_single("refs/heads/main^{tree}")
+        .and_then(|object| object.peel_to_tree())
+        .expect("remote has main");
+    assert!(tree.get_path(std::path::Path::new(&path)).is_ok());
+}

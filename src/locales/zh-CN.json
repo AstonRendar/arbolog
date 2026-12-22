@@ -20,7 +20,13 @@
     "deleteVaultMessage": "它的文件将从此设备中删除以释放空间。尚未同步的更改将会丢失；远程仓库不受影响。",
     "delete": "删除",
     "signInToChoose": "使用 GitHub 登录以选择你的仓库，或输入仓库地址。",
-    "alsoOnGitHub": "同时保存到 GitHub"
+    "alsoOnGitHub": "同时保存到 GitHub",
+    "connect": {
+      "button": "连接 GitHub",
+      "why": "你的笔记保存在自己的账户中，并在所有设备上保持同步。",
+      "createAccount": "没有账户？免费创建一个",
+      "skip": "不使用 GitHub 继续"
+    }
   },
   "layout": {
     "selectNote": "选择或新建一篇笔记。",

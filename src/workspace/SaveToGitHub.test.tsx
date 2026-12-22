@@ -88,6 +88,7 @@ describe("saving a vault to GitHub", () => {
   it("asks to sign in when there is no account", async () => {
     // Arrange
     credentialKind = "none";
+    localStorage.setItem("arbolog:without-github", "true");
     await openVault();
 
     // Act

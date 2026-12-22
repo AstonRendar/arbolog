@@ -20,7 +20,13 @@
     "deleteVaultMessage": "Sus archivos se borrarán de este dispositivo para liberar espacio. Los cambios que no se hayan sincronizado se perderán; el repositorio remoto no se toca.",
     "delete": "Eliminar",
     "signInToChoose": "Inicia sesión con GitHub para elegir uno de tus repositorios, o escribe su dirección.",
-    "alsoOnGitHub": "Guardarla también en GitHub"
+    "alsoOnGitHub": "Guardarla también en GitHub",
+    "connect": {
+      "button": "Conectar con GitHub",
+      "why": "Tus notas se guardan en tu propia cuenta y están al día en todos tus dispositivos.",
+      "createAccount": "¿No tienes cuenta? Créala gratis",
+      "skip": "Seguir sin GitHub"
+    }
   },
   "layout": {
     "selectNote": "Selecciona o crea una nota.",

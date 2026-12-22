@@ -20,7 +20,13 @@
     "deleteVaultMessage": "Its files will be removed from this device to free space. Changes that were not synchronised will be lost; the remote repository is not touched.",
     "delete": "Delete",
     "signInToChoose": "Sign in with GitHub to choose one of your repositories, or type its address.",
-    "alsoOnGitHub": "Save it to GitHub too"
+    "alsoOnGitHub": "Save it to GitHub too",
+    "connect": {
+      "button": "Connect with GitHub",
+      "why": "Your notes are saved in your own account and stay in sync on every device.",
+      "createAccount": "No account? Create one for free",
+      "skip": "Continue without GitHub"
+    }
   },
   "layout": {
     "selectNote": "Select or create a note.",

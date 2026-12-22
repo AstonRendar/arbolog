@@ -36,6 +36,7 @@ describe("welcome screen on each platform", () => {
     cloneFinishes = () => Promise.resolve();
     knownVaults = [];
     credentialKind = "none";
+    localStorage.setItem("arbolog:without-github", "true");
     mockIPC(
       (command, args) => {
         const values = (args ?? {}) as Record<string, unknown>;
@@ -250,6 +251,91 @@ describe("welcome screen on each platform", () => {
     expect(await screen.findAllByText("journal")).not.toHaveLength(0);
   });
 
+  it("starts by offering to connect GitHub", async () => {
+    // Arrange
+    localStorage.clear();
+
+    // Act
+    await renderWorkspace();
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Connect with GitHub" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Create vault" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the code to enter on GitHub when connecting", async () => {
+    // Arrange
+    localStorage.clear();
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Connect with GitHub" }),
+    );
+
+    // Assert
+    expect(await screen.findByText("ABCD-1234")).toBeInTheDocument();
+  });
+
+  it("takes to GitHub those who have no account", async () => {
+    // Arrange
+    localStorage.clear();
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "No account? Create one for free",
+      }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("plugin:opener|open_url")).toMatchObject([
+        { url: "https://github.com/signup" },
+      ]),
+    );
+  });
+
+  it("remembers that someone continues without GitHub", async () => {
+    // Arrange
+    localStorage.clear();
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Continue without GitHub" }),
+    );
+    cleanup();
+    await renderWorkspace();
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Create vault" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Connect with GitHub" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("goes straight to the vaults with an account", async () => {
+    // Arrange
+    localStorage.clear();
+    credentialKind = "github_session";
+
+    // Act
+    await renderWorkspace();
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Create vault" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows only the five vaults used last", async () => {
     // Arrange
     knownVaults = ["a", "b", "c", "d", "e", "f"].map(
@@ -413,6 +499,12 @@ describe("welcome screen on each platform", () => {
         return [];
       case "sync_has_access_token":
         return false;
+      case "sync_start_sign_in":
+        return {
+          userCode: "ABCD-1234",
+          verificationUri: "https://github.example.com/login/device",
+          intervalSeconds: 60,
+        };
       case "sync_get_credential_kind":
         return credentialKind;
       case "sync_list_authorized_repositories":

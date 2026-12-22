@@ -20,7 +20,13 @@
     "deleteVaultMessage": "Els seus fitxers s'esborraran d'aquest dispositiu per alliberar espai. Els canvis que no s'hagin sincronitzat es perdran; el repositori remot no es toca.",
     "delete": "Eliminar",
     "signInToChoose": "Inicia la sessió amb GitHub per triar un dels teus repositoris, o escriu-ne l’adreça.",
-    "alsoOnGitHub": "Desar-la també a GitHub"
+    "alsoOnGitHub": "Desar-la també a GitHub",
+    "connect": {
+      "button": "Connecta amb GitHub",
+      "why": "Les teves notes es desen al teu propi compte i estan al dia a tots els teus dispositius.",
+      "createAccount": "No tens compte? Crea’l gratis",
+      "skip": "Continua sense GitHub"
+    }
   },
   "layout": {
     "selectNote": "Selecciona o crea una nota.",

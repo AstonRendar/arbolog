@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import { useAccount } from "../sync/store/accountStore";
+import { ConnectGitHub } from "../sync/ui/ConnectGitHub";
 import { GitHubAccount } from "../sync/ui/GitHubAccount";
 import { RepositoryPicker } from "../sync/ui/RepositoryPicker";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
@@ -19,6 +20,7 @@ import { folderName, openVault } from "./vaults";
 import styles from "./WelcomeScreen.module.css";
 
 const MAX_RECENT_VAULTS = 5;
+const WITHOUT_GITHUB_KEY = "arbolog:without-github";
 
 export function WelcomeScreen() {
   const { t } = useTranslation();
@@ -33,7 +35,18 @@ export function WelcomeScreen() {
   >(null);
   const [cloning, setCloning] = useState(false);
 
+  const [skipped, setSkipped] = useState(
+    () => localStorage.getItem(WITHOUT_GITHUB_KEY) !== null,
+  );
+  const connecting = useAccount((state) => state.kind === "none") && !skipped;
+
+  const continueWithoutGitHub = () => {
+    localStorage.setItem(WITHOUT_GITHUB_KEY, "true");
+    setSkipped(true);
+  };
+
   useEffect(() => {
+    void reportingErrors(() => useAccount.getState().load());
     void reportingErrors(() => usePreferences.getState().load());
   }, []);
 
@@ -78,7 +91,8 @@ export function WelcomeScreen() {
         <img className={styles.logo} src="/arbolog.svg" alt="" />
         <h1>{t("welcome.title")}</h1>
         <p className={styles.subtitle}>{t("welcome.subtitle")}</p>
-        {capabilities && (
+        {connecting && <ConnectGitHub onSkip={continueWithoutGitHub} />}
+        {capabilities && !connecting && (
           <div className={styles.actions}>
             {capabilities.canOpenFolders && (
               <button
@@ -118,30 +132,32 @@ export function WelcomeScreen() {
             onCancel={() => setForm(null)}
           />
         )}
-        <section className={styles.recent}>
-          <h2>{t("welcome.recentVaults")}</h2>
-          {recentVaults.length === 0 ? (
-            <p className={styles.muted}>{t("welcome.noRecentVaults")}</p>
-          ) : (
-            <ul>
-              {recentVaults.map((path) => (
-                <li key={path}>
-                  <button type="button" onClick={() => openVault(path)}>
-                    <strong>{folderName(path)}</strong>
-                    <span className={styles.muted}>{path}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <button
-            type="button"
-            className={styles.mine}
-            onClick={() => setForm("vaults")}
-          >
-            {t("vaults.mine")}
-          </button>
-        </section>
+        {(!connecting || recentVaults.length > 0) && (
+          <section className={styles.recent}>
+            <h2>{t("welcome.recentVaults")}</h2>
+            {recentVaults.length === 0 ? (
+              <p className={styles.muted}>{t("welcome.noRecentVaults")}</p>
+            ) : (
+              <ul>
+                {recentVaults.map((path) => (
+                  <li key={path}>
+                    <button type="button" onClick={() => openVault(path)}>
+                      <strong>{folderName(path)}</strong>
+                      <span className={styles.muted}>{path}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button
+              type="button"
+              className={styles.mine}
+              onClick={() => setForm("vaults")}
+            >
+              {t("vaults.mine")}
+            </button>
+          </section>
+        )}
         {form === "vaults" && <MyVaultsDialog onClose={() => setForm(null)} />}
       </main>
       {cloning && (

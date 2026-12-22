@@ -102,7 +102,7 @@ justification.
 |---|---|
 | `notes` | Vault contents: notes, folders, paths, wikilinks and their resolution, backlinks, search, properties and Bases |
 | `sync` | Versioning and synchronisation: repository lifecycle, commits, remote, merge and conflict policy, note history, credentials |
-| `preferences` | App preferences: language, theme, auto-sync interval, recent vaults |
+| `preferences` | App preferences: language, theme, sync interval and mode, known vaults |
 
 Contexts do not import each other. Each one models what it needs with its own types
 (e.g. `notes` has `VaultRoot`, `sync` has `WorkingDirectory`); the composition root
@@ -365,20 +365,24 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
 **`sync`**
 - Value objects: `WorkingDirectory`, `TrackedPath` (repository-relative path),
   `RemoteUrl` (normalises SSH forms to HTTPS for network use; `file://` kept for local
-  remotes), `BranchName`, `CommitId`, `CommitMessage` (`Sync from <device>`,
+  remotes), `BranchName`, `CommitId`, `CommitMessage` (the user's words, a `ChangeSummary` or
   `Merge remote changes`), `DeviceName`, `AccessToken`, `SyncInterval`, `Timestamp`
   (local wall-clock minute, supplied by `Clock`), `UnixTime` (seconds since the epoch, also from
   `Clock`, for token expiry), `ConflictCopyName`
   (`Name (conflict YYYY-MM-DD HHMM).ext`, numbered ` 2`, ` 3`… when taken), `RefreshToken`
   (redacted like `AccessToken`), `DeviceAuthorization` (a pending device flow sign-in: device code,
   redacted, user code, `https` verification address, poll interval — 5 s when GitHub gives none —
-  and lifetime), `HostedRepository` (full name, clone URL, private flag).
+  and lifetime), `HostedRepository` (full name, clone URL, private flag), `RepositoryName` (what GitHub accepts:
+  1–100 ASCII letters, digits, `-`, `_` and `.`, not ending in `.git`).
 - Model: `StoredCredential` (`PersonalToken` or `GitHubSession`), `GitHubSession` (access token,
   refresh token and their expiry; `renewal(now)` answers `Current` while the access token has more
   than five minutes left, `Due` with the refresh token when it is near and the refresh token lives,
   else `Current` until it expires and then `Ended`), `GrantedTokens`.
 - Domain services: `ConflictResolutionPolicy` (`FileChange` × `FileChange` →
-  `ConflictResolution`, table in §5), `SyncRetryPolicy`.
+  `ConflictResolution`, table in §5), `SyncRetryPolicy`, `ChangeSummary` (names the version after its
+  `PendingChange`s: `Update Home, Glossary and 3 more`; `Add`, `Delete` or `Rename` when every change
+  is of that kind; notes first, then attachments, then hidden files; `Sync from <device>` as the
+  body, or as the whole message when nothing is listed).
 - Ports: `VersionControl` (with its types `MergeOutcome` — `UpToDate`,
   `FastForwarded`, `Diverged` —, `Conflict`, `ResolvedConflict`, `PushOutcome`,
   `RepositoryStatus`, `Revision`, `VersionControlError`), `CredentialStore`
@@ -387,12 +391,17 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
   a session as a JSON document — and `InMemoryCredentialRepository`), `AuthorizationServer`
   (device code, poll — `AuthorizationPoll`: pending, slow down, granted, denied, expired — and
   refresh), `RepositoryCatalog` (the repositories of every installation of the app the account
-  sees), both implemented by `GitHubClient` and failing with `HostingError` (rejected, network,
-  unexpected), `Clock`, `DeviceInfo`.
+  sees), `RepositoryHost` (creates a repository in the account), the three implemented by
+  `GitHubClient` and failing with `HostingError` (rejected, creation not allowed, name taken,
+  network, unexpected), `Clock`, `DeviceInfo`.
   The merge is two-phase: the adapter reports conflicts (`merge_remote`), the use case
   decides with the policy, the adapter applies the decisions (`conclude_merge`).
-- Use cases: `InitRepository`, `CloneRepository`, `ConnectRemote`, `SynchronizeVault`
-  (returns a `SyncReport`), `GetRepositoryStatus`, `ListNoteHistory`,
+- Use cases: `InitRepository`, `CloneRepository`, `ConnectRemote`, `PreviewPublication` (how many
+  files a first upload holds and which ones GitHub would refuse, without touching the folder),
+  `PublishVault` (creates the repository and connects the vault to it; everything that can fail
+  locally is checked before creating it, and the next sync uploads the notes), `FindRemote`,
+  `SynchronizeVault` (`LocalChanges`: `Describe`, `Name` with the user's words or `LeavePending`;
+  returns a `SyncReport`), `GetRepositoryStatus`, `ListNoteHistory`,
   `ReadNoteRevision`, `StoreAccessToken` (an empty token deletes it),
   `CheckAccessToken`, `StartSignIn`, `CompleteSignIn` (one poll: `SignInProgress` pending, slow down
   or signed in, saving the session; denied and expired are errors), `DescribeCredentials`
@@ -409,8 +418,9 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
 
 **`preferences`**
 - Value objects: `Locale` (`en`, `es`, `zh-CN`, `ca` only), `Theme` (`system`, `light`,
-  `dark`), `AutoSyncMinutes` (0 disables, max a day, default 5), `RecentVaults`
-  (absolute paths, deduplicated, most recent first, max 8), `RecentCommands` (command ids
+  `dark`), `AutoSyncMinutes` (0 disables, max a day, default 5), `SyncMode`
+  (`automatic` by default, or `manual`), `KnownVaults` (absolute paths, deduplicated, last used first,
+  without a limit; read from `recent_vaults` in files written before 0.9.0), `RecentCommands` (command ids
   run from the palette, most recent first, max 10).
 - Aggregate: `Preferences` (no locale means "follow the system").
 - Port: `PreferencesRepository`; adapter `JsonFilePreferencesRepository` (atomic writes).
@@ -430,8 +440,9 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `notes_get_hotkeys`, `notes_set_hotkeys` (`null` hotkeys restore the command's default);
 - `notes_get_pinned_commands`, `notes_set_pinned_commands` (Obsidian command ids);
 - `notes_open_vault`, `notes_create_vault`, `notes_delete_vault` (mobile only: deletes a
-  vault kept in the app storage, closes it if open and forgets it), `notes_list_vaults` (`VaultView`s
-  of every vault kept in the app storage; empty on desktop), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
+  vault kept in the app storage, closes it if open and forgets it), `notes_list_vaults` (`KnownVaultView`s:
+  every vault opened on the device, last used first, plus those only kept in the app storage, with
+  their repository — without credentials — and whether the folder is missing), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
   `notes_create_note`, `notes_create_base`, `notes_create_canvas`, `notes_read_canvas`,
   `notes_save_canvas` (`CanvasView`: flat nodes with `kind` `text`, `file`, `link` or `group`), `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
@@ -450,7 +461,9 @@ Tauri commands are named `<context>_<action>` in snake_case:
   (`bodyStart` in UTF-16 units, as JavaScript slices strings), `notes_write_properties`,
   `notes_list_properties`, `notes_resolve_files`, `notes_save_attachment` (raw bytes in the
   body, note and file name percent-encoded in the `x-note` and `x-file-name` headers);
-- `sync_synchronize`, `sync_get_status`, `sync_init_repository`, `sync_connect_remote`,
+- `sync_synchronize` (`message`: the user's words or `null`), `sync_get_status`,
+  `sync_init_repository`, `sync_preview_publication` (`PublicationPreviewView`),
+  `sync_publish_vault` (`HostedRepositoryView`; call `sync_synchronize` next), `sync_connect_remote`,
   `sync_clone_repository`, `sync_list_note_history`, `sync_read_note_revision`,
   `sync_store_access_token`, `sync_has_access_token`, `sync_list_branches`,
   `sync_switch_branch`, `sync_get_credential_kind` (`none`, `personal_token` or `github_session`),
@@ -474,7 +487,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 `invalid_path`, `already_exists`, `not_found`, `invalid_move`, `empty_query`,
 `invalid_url`, `invalid_token`, `invalid_preference`, `not_a_repository`,
 `already_a_repository`, `auth_required`, `auth_failed`, `network`, `file_too_large`,
-`push_rejected`, `credentials_unavailable`, `sign_in_denied`, `sign_in_expired`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `invalid_settings`, `invalid_canvas`, `io`,
+`push_rejected`, `already_published`, `invalid_repository_name`, `repository_name_taken`,
+`repository_creation_not_allowed`, `credentials_unavailable`, `sign_in_denied`, `sign_in_expired`, `invalid_base`, `invalid_property`, `invalid_date`, `invalid_bookmarks`, `invalid_settings`, `invalid_canvas`, `io`,
 `unexpected`.
 
 ### 4.8 Frontend conventions
@@ -545,11 +559,24 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   renders `PopoutWorkspace` there: only the panes, following file changes and flush requests,
   without remembering its tabs (`stopRememberingLayout`). Every window shares the core's open
   vault and lock.
-- Vault switcher (`VaultPicker`): the vault name in the sidebar header (and in the mobile bar) and
-  `app:open-vault` open it. It lists every vault in the app storage on mobile (`notes_list_vaults`)
-  and the recent vaults on desktop; picking one runs `flushEditors` and opens it (`openVault` in
-  `workspace/vaults.ts`, which forgets a recent vault whose folder is gone), and "Manage vaults…"
-  flushes and closes the vault to show the welcome screen. `⏏` still closes the vault.
+- **My vaults** and **Recent vaults** are different lists (decision of 2026-12-23). `MyVaultsDialog`
+  holds every known vault with where it is saved, and opens from the vault name in the sidebar header
+  (and in the mobile bar), from `app:open-vault` and from the welcome screen: picking one runs
+  `flushEditors` and opens it (`openVault` in `workspace/vaults.ts`, which forgets a vault whose folder
+  is gone); each one can be taken off the list, which deletes nothing on desktop and, after
+  confirming, deletes the copy kept in the app on mobile; "Add a vault…" flushes and closes the vault
+  to show the welcome screen. The welcome screen shows only the five vaults used last. `⏏` still
+  closes the vault.
+- First start: without an account, the welcome screen offers `ConnectGitHub` (connect, create an
+  account or continue without GitHub, remembered in `localStorage` as `arbolog:without-github`)
+  before anything else.
+- Saving a vault to GitHub: `PublishDialog`, open while `usePublication` says so, from the status bar
+  of a vault without a remote, from `arbolog:save-to-github` and after creating a vault with "Save it
+  to GitHub too". It suggests a name from the folder, is private unless changed, and refuses files
+  over 100 MB before creating anything.
+- Uploading by hand: with `syncMode` `manual`, `AppShell` saves the editors, refreshes the status and,
+  if something is pending, asks "What have you done?" (`VersionDialog`). In automatic mode the same
+  dialog names a version on request (`arbolog:name-version`).
 - Workspaces (`workspaces:save-and-load`, `WorkspacesDialog`): save the open panes and tabs
   under a name (`savedLayout`), load one (`restoreLayout`, missing files left out) or delete it.
 - One editor per pane, or per tab in a stacked pane (`editorFor(editorKey(pane, tab))`): `useEditor`
@@ -681,7 +708,9 @@ written during checkout or merge.
    { id }` to every window, each one saves and calls `editor_flush_completed(id)`, and the core
    waits for one answer per window, at most 2 s in all (`FlushCoordinator`), before continuing.
 2. Stage everything (respecting `.gitignore`, including deletions). If the tree differs
-   from `HEAD`, commit with message `Sync from <device-name>`.
+   from `HEAD`, commit it: with the user's words if they gave any, else with a `ChangeSummary`. In
+   manual mode the scheduled sync stops here, before staging, while anything is pending: local
+   changes wait for the user and remote ones arrive only when nothing is pending.
 3. Fetch `refs/heads/<branch>` from `origin` into `refs/remotes/origin/<branch>`.
 4. Merge: up to date → nothing; fast-forward (or unborn local branch) → move the ref and
    check out; divergent → merge, resolve every conflict with `ConflictResolutionPolicy`,
@@ -707,8 +736,9 @@ operations; the stored remote is left untouched.
 | deleted | modified | keep remote |
 | deleted | deleted | delete |
 
-Text written into the repository (commit messages, conflict suffix) is **always English
-and fixed**, regardless of UI language.
+Text Arbolog writes into the repository (commit messages, conflict suffix) is **always English
+and fixed**, regardless of UI language; only the names of the notes and the words the user types
+are theirs.
 
 **Open note changed on disk** (by a sync or by another app): if the editor has no
 unsaved edits it reloads the note. If it has unsaved edits, it keeps them and they are
@@ -717,7 +747,8 @@ makes this rare; the accepted risk is that a change made by another app to the o
 note while it has unsaved edits can be overwritten in the working tree (it stays in
 the Git history if it had been committed).
 
-Auto-sync every N minutes (default 5, `0` disables), plus a manual button and `Mod+S`.
+Auto-sync every N minutes (default 5, `0` disables), plus a manual button and `Mod+S`. In manual
+mode the interval only brings changes from other devices.
 Auto-save to disk 600 ms after the last keystroke.
 
 ## 6. Vault and Git details
@@ -735,7 +766,8 @@ Auto-save to disk 600 ms after the last keystroke.
 - Authentication: HTTPS with a token (username `x-access-token`): the access token of a session
   of the **Arbolog Notes Sync** GitHub App (`arbolog-notes-sync`, client ID in
   `src-tauri/src/github_app.rs`; device flow on, expiring user tokens, webhook off, repository
-  permission *Contents: read and write* only), signed in with the device flow — no client secret,
+  permissions *Contents: read and write* and *Repository creation: read and write* only, never
+  *Administration*, which could also delete repositories; decision of 2026-12-23), signed in with the device flow — no client secret,
   GitHub does not ask for one to refresh device flow tokens —, or a token pasted in Settings. The
   app reaches only the repositories each user installs it on.
   Credential callbacks give up after 2 attempts to avoid libgit2 retry loops.

@@ -12,6 +12,7 @@
   flex: 0 1 200px;
   align-items: center;
   min-width: 96px;
+  scroll-margin-inline-end: 42px;
   border-inline-end: 1px solid var(--border);
   color: var(--muted);
 }
@@ -48,6 +49,23 @@
 .tab[data-active="true"] .close,
 .close:focus {
   visibility: visible;
+}
+
+.newTab {
+  position: sticky;
+  inset-inline-end: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 12px;
+  border: none;
+  border-radius: 0;
+  background: var(--sidebar, var(--bg));
+  color: var(--muted);
+}
+
+.newTab:hover {
+  color: var(--text);
 }
 
 @media (hover: none) {

@@ -380,6 +380,7 @@
   },
   "tabs": {
     "label": "Notes obertes",
+    "new": "Pestanya nova",
     "close": "Tanca {{name}}",
     "openInNewTab": "Obre en una pestanya nova",
     "closeTab": "Tanca",

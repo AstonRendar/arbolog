@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { useVault, type Pane } from "../notes/store/vaultStore";
@@ -38,6 +38,13 @@ export function TabBar({ pane }: { pane: Pane }) {
   } = useVault.getState();
   const [menu, setMenu] = useState<Menu | null>(null);
   const [choosingNote, setChoosingNote] = useState(false);
+  const selectedTab = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    selectedTab.current?.scrollIntoView?.({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [selected]);
 
   if (tabs.length === 0) {
     return null;
@@ -71,6 +78,7 @@ export function TabBar({ pane }: { pane: Pane }) {
           return (
             <div
               key={path}
+              ref={path === selected ? selectedTab : undefined}
               className={styles.tab}
               data-active={path === selected}
               title={path}

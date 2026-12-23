@@ -480,6 +480,24 @@ describe("navigation, history, sync and settings", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("scrolls the tab bar to the tab that has just been opened", async () => {
+    // Arrange
+    const scrolledTo: (string | null)[] = [];
+    Element.prototype.scrollIntoView = function () {
+      scrolledTo.push(this.getAttribute("title"));
+    };
+    await openVault();
+    useVault.getState().select("ideas.md");
+    await screen.findByRole("tab", { name: "ideas" });
+
+    // Act
+    act(() => useVault.getState().openInNewTab("projects/plan.md"));
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+
+    // Assert
+    expect(scrolledTo.at(-1)).toBe("projects/plan.md");
+  });
+
   it("opens the new tab in the pane whose button was pressed", async () => {
     // Arrange
     await openVault();

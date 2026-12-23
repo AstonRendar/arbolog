@@ -12,6 +12,7 @@
   flex: 0 1 200px;
   align-items: center;
   min-width: 96px;
+  scroll-margin-inline-end: 42px;
   border-inline-end: 1px solid var(--border);
   color: var(--muted);
 }

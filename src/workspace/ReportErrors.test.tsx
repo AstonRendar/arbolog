@@ -117,6 +117,8 @@ describe("reporting errors", () => {
 
   it("notices the errors nobody handled, but not the harmless ones", () => {
     // Arrange
+    const ignore = () => {};
+    window.addEventListener("error", ignore);
     const stop = watchUncaughtErrors();
 
     // Act
@@ -133,6 +135,7 @@ describe("reporting errors", () => {
     window.dispatchEvent(
       new ErrorEvent("error", { message: "Late", error: new Error("Late") }),
     );
+    window.removeEventListener("error", ignore);
 
     // Assert
     expect(useNotifications.getState().notifications).toMatchObject([

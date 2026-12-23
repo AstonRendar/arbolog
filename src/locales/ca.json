@@ -238,6 +238,7 @@
     "vimMode": "Dreceres de Vim",
     "save": "Desar",
     "livePreview": "Vista en viu",
+    "version": "Versió {{version}}",
     "github": "GitHub",
     "upload": "Pujar els canvis",
     "uploadAutomatic": "Automàticament",

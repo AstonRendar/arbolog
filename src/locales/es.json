@@ -238,6 +238,7 @@
     "vimMode": "Atajos de Vim",
     "save": "Guardar",
     "livePreview": "Vista en vivo",
+    "version": "Versión {{version}}",
     "github": "GitHub",
     "upload": "Subir los cambios",
     "uploadAutomatic": "Automáticamente",

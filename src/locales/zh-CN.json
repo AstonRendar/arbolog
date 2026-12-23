@@ -238,6 +238,7 @@
     "vimMode": "Vim 键位",
     "save": "保存",
     "livePreview": "实时预览",
+    "version": "版本 {{version}}",
     "github": "GitHub",
     "upload": "上传更改",
     "uploadAutomatic": "自动",

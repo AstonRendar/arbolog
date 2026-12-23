@@ -238,6 +238,7 @@
     "vimMode": "Vim key bindings",
     "save": "Save",
     "livePreview": "Live preview",
+    "version": "Version {{version}}",
     "github": "GitHub",
     "upload": "Upload changes",
     "uploadAutomatic": "Automatically",

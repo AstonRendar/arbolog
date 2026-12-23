@@ -13,6 +13,7 @@ import { syncGateway } from "../sync/gateway/syncGateway";
 import { useAccount } from "../sync/store/accountStore";
 import { useSync } from "../sync/store/syncStore";
 import { GitHubAccount } from "../sync/ui/GitHubAccount";
+import { usePlatform } from "./platformStore";
 import styles from "./SettingsDialog.module.css";
 
 const LANGUAGES = [
@@ -37,6 +38,7 @@ export function SettingsDialog({
   const preferences = usePreferences((state) => state.preferences);
   const vaultOpen = useVault((state) => state.vault !== null);
   const status = useSync((state) => state.status);
+  const version = usePlatform((state) => state.capabilities?.version);
   const [locale, setLocale] = useState(preferences?.locale ?? "");
   const [theme, setTheme] = useState(preferences?.theme ?? "system");
   const [minutes, setMinutes] = useState(
@@ -284,6 +286,9 @@ export function SettingsDialog({
             {t("settings.save")}
           </button>
         </div>
+        {version && (
+          <p className={styles.version}>{t("settings.version", { version })}</p>
+        )}
       </form>
     </div>
   );

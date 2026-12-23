@@ -73,6 +73,12 @@ export function Preview({
   const [notes, setNotes] = useState<HTMLElement[]>([]);
 
   useLayoutEffect(() => {
+    if (article.current) {
+      article.current.scrollTop = 0;
+    }
+  }, [path]);
+
+  useLayoutEffect(() => {
     setBases(
       Array.from(
         article.current?.querySelectorAll<HTMLElement>(EMBEDDED_BASES) ?? [],

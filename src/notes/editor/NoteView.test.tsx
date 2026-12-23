@@ -214,6 +214,36 @@ describe("NoteView", () => {
     expect(followed).toEqual(["Plan"]);
   });
 
+  it("shows another note from its beginning in the preview", async () => {
+    // Arrange
+    await renderNote("ideas.md");
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+    screen.getByRole("article").scrollTop = 500;
+
+    // Act
+    await useEditor.getState().load("sections.md");
+    await screen.findByRole("heading", { name: "Two" });
+
+    // Assert
+    expect(screen.getByRole("article").scrollTop).toBe(0);
+  });
+
+  it("keeps the reading position while the note itself changes", async () => {
+    // Arrange
+    await renderNote("tasks.md");
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+    screen.getByRole("article").scrollTop = 500;
+
+    // Act
+    await userEvent.click(screen.getAllByRole("checkbox")[1] as HTMLElement);
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toContain("- [x] Write"),
+    );
+
+    // Assert
+    expect(screen.getByRole("article").scrollTop).toBe(500);
+  });
+
   it("previews a linked note while hovering it with the modifier key", async () => {
     // Arrange
     await renderNote("ideas.md");

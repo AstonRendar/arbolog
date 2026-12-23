@@ -881,8 +881,8 @@ tests never send files to the real trash).
   `core (ubuntu)`, `frontend` and `android` are required to merge; `macos` and `windows` are
   not (Windows installers are only built by `release.yml`). `release.yml`: on tag `v*` → `tauri-action` builds macOS (universal `.dmg`),
   Linux (`.deb`, `.rpm`, AppImage, built on Ubuntu 22.04 for older glibc) and Windows (`.msi`,
-  NSIS `.exe`) and publishes the release; then a debug arm64 Android APK is attached to
-  it. Run manually (`workflow_dispatch`) → the same installers as downloadable
+  NSIS `.exe`) and publishes the release, and a debug arm64 Android APK is attached to
+  it without waiting for them (GitHub may take hours to lend a macOS runner). Run manually (`workflow_dispatch`) → the same installers as downloadable
   artifacts for testing. Installers are not signed yet; the README explains how to open
   them. iOS is built locally until signing is set up.
 - `pages.yml`: on push to `main` touching `site/` → publishes the static landing page in

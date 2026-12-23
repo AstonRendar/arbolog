@@ -576,6 +576,13 @@
     "allow": "Permitir en GitHub"
   },
   "help": {
-    "giveAccess": "Dar acceso en GitHub"
+    "giveAccess": "Dar acceso en GitHub",
+    "report": "Informar del error"
+  },
+  "crash": {
+    "title": "Arbolog ha tenido un problema",
+    "message": "Tus notas siguen en el disco. Recarga Arbolog para continuar.",
+    "reload": "Recargar",
+    "privacy": "El informe se abre en GitHub para que lo revises y lo envíes. No incluye tus notas, ni sus nombres, ni sus carpetas."
   }
 }

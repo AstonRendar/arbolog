@@ -28,6 +28,7 @@ import { SyncStatus } from "../sync/ui/SyncStatus";
 import { VersionDialog } from "../sync/ui/VersionDialog";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import { flushEditors } from "../notes/store/editorStore";
+import { rememberOperation } from "../shared/gateway/operations";
 import { usePlatform } from "./platformStore";
 import styles from "./AppShell.module.css";
 import { BranchPicker } from "./BranchPicker";
@@ -98,6 +99,7 @@ export function AppShell() {
     void reportingErrors(() => useAppearance.getState().load());
     const subscriptions = [
       notesGateway.onChanged((paths) => {
+        void reportingErrors(() => useSync.getState().refresh());
         void reportingErrors(() => useImages.getState().refresh());
         void reportingErrors(async () => {
           await useVault.getState().refresh();
@@ -115,6 +117,7 @@ export function AppShell() {
         void reportingErrors(() => useSync.getState().finished(report));
       }),
       syncGateway.onFailed((error) => {
+        rememberOperation(error, "sync_synchronize");
         useNotifications.getState().report(error);
         void reportingErrors(() => useSync.getState().failed());
       }),
@@ -143,6 +146,8 @@ export function AppShell() {
       useVault.subscribe((state, previous) => {
         if (state.vault?.path !== previous.vault?.path) {
           useImages.getState().forget();
+          useSync.setState({ status: null });
+          void reportingErrors(() => useSync.getState().refresh());
           void reportingErrors(() => useBookmarks.getState().load());
           void reportingErrors(() => usePinnedCommands.getState().load());
           void reportingErrors(() => usePropertiesDisplay.getState().load());

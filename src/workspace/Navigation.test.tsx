@@ -195,6 +195,8 @@ describe("navigation, history, sync and settings", () => {
         canPrint: true,
         canOpenWindows: true,
         managedVaultsFolder: null,
+        version: "0.9.0",
+        system: "macos aarch64",
       },
     });
     await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
@@ -803,6 +805,24 @@ describe("navigation, history, sync and settings", () => {
         { message: "Close the budget" },
       ]),
     );
+  });
+
+  it("offers to upload as soon as something changes", async () => {
+    // Arrange
+    preferences = { ...preferences, syncMode: "manual" };
+    status = { ...status, pendingChanges: 0 };
+    await openVault();
+    await screen.findByRole("button", { name: "Sync now" });
+
+    // Act
+    status = { ...status, pendingChanges: 1 };
+    await emit("notes://changed", { paths: ["ideas.md"] });
+
+    // Assert
+    expect(
+      await screen.findByRole("button", { name: "Upload changes" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("1 pending")).toBeInTheDocument();
   });
 
   it("does not ask by hand when there is nothing to upload", async () => {

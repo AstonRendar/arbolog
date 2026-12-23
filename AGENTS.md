@@ -430,7 +430,7 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
 
 Tauri commands are named `<context>_<action>` in snake_case:
 - `app_capabilities` (`CapabilitiesView`: can the platform open any folder, print and open more
-  windows, where managed vaults live);
+  windows, where managed vaults live, the version of the app and the system);
 - `notes_get_properties_display`, `notes_set_properties_display` (`visible`, `hidden` or `source`);
 - `notes_get_editor_settings`, `notes_set_editor_setting` (`spellcheck`, `vimMode` or `livePreview`, on
   or off);
@@ -697,7 +697,14 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   (`RepositoryPicker`: filter, pick, reload, and a button to choose repositories on GitHub); a
   pasted token stays available in Settings.
 - `errorHelp` (`workspace/errorHelp.ts`) gives an error notice its button: `auth_failed` on a GitHub
-  repository offers to give Arbolog access to it.
+  repository offers to give Arbolog access to it, and the failures the user cannot solve (`unexpected`,
+  `io`, `credentials_unavailable`) offer to report them.
+- Reporting an error (decision of 2026-12-23): `issueUrl` opens a GitHub issue already filled in with
+  the version, the system, the error code, the command that failed and a `Diagnosis`; the user reviews
+  it and sends it. **Nothing is sent on its own, and messages, names and paths are never included**:
+  `diagnose` keeps only what it recognises as harmless (`os error N`, an HTTP status, the frames of an
+  interface failure). `CrashBoundary` replaces an empty window with a way to reload and report, and
+  `watchUncaughtErrors` shows the errors nobody handled.
 - Tests use `mockIPC(..., { shouldMockEvents: true })`, record the commands invoked and
   assert on them; they unmount and flush pending promises before `clearMocks`.
 

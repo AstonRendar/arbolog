@@ -8,12 +8,14 @@ import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import { applyTheme } from "../preferences/ui/applyTheme";
 import { resolveLocale } from "../shared/i18n";
+import { CrashBoundary } from "./CrashBoundary";
 import { errorHelp } from "./errorHelp";
 import { Notifications } from "../shared/ui/Notifications";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { Panes } from "./Panes";
 import { titleOf, type Popout } from "./popout";
 import styles from "./PopoutWorkspace.module.css";
+import { watchUncaughtErrors } from "./uncaughtErrors";
 
 /** A desktop window with one file of the vault the main window has open. */
 export function PopoutWorkspace({
@@ -62,9 +64,13 @@ export function PopoutWorkspace({
 
   useEffect(() => applyTheme(theme), [theme]);
 
+  useEffect(() => watchUncaughtErrors(), []);
+
   return (
     <I18nextProvider i18n={i18n}>
-      <main className={styles.popout}>{vault && <Panes />}</main>
+      <CrashBoundary>
+        <main className={styles.popout}>{vault && <Panes />}</main>
+      </CrashBoundary>
       <Notifications actionFor={errorHelp} />
     </I18nextProvider>
   );

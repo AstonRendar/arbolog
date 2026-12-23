@@ -22,12 +22,15 @@ const DESKTOP: CapabilitiesView = {
   canPrint: true,
   canOpenWindows: true,
   managedVaultsFolder: null,
+  version: "0.9.0",
+  system: "macos aarch64",
 };
 
 describe("my vaults", () => {
   let calls: Call[];
   let knownVaults: string[];
   let missing: string[];
+  let opened: string;
 
   beforeEach(() => {
     resetStores();
@@ -116,11 +119,29 @@ describe("my vaults", () => {
     });
   });
 
+  it("shows the state of the vault it has switched to", async () => {
+    // Arrange
+    await openVault("work");
+    await screen.findByText("0 pending");
+    await openMyVaults();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^diary/ }),
+    );
+
+    // Assert
+    expect(await screen.findByText("Not versioned")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Save to GitHub" }),
+    ).toBeInTheDocument();
+  });
+
   it("keeps the open vault when the current one is chosen", async () => {
     // Arrange
     await openVault("work");
     await openMyVaults();
-    const opened = commands().filter((c) => c === "notes_open_vault").length;
+    const times = commands().filter((c) => c === "notes_open_vault").length;
 
     // Act
     await userEvent.click(
@@ -130,7 +151,7 @@ describe("my vaults", () => {
     // Assert
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(commands().filter((c) => c === "notes_open_vault").length).toBe(
-      opened,
+      times,
     );
   });
 
@@ -265,6 +286,7 @@ describe("my vaults", () => {
         if (missing.includes(path)) {
           return Promise.reject({ code: "vault_not_found", params: {} });
         }
+        opened = path;
         return { path, name: path.split("/").pop() };
       }
       case "notes_list_entries":
@@ -288,9 +310,10 @@ describe("my vaults", () => {
         return [];
       case "sync_get_status":
         return {
-          isRepository: false,
-          branch: null,
-          remote: null,
+          isRepository: opened === "/vaults/work",
+          branch: opened === "/vaults/work" ? "main" : null,
+          remote:
+            opened === "/vaults/work" ? "https://github.com/me/work" : null,
           pendingChanges: 0,
           ahead: 0,
           behind: 0,

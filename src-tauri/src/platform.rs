@@ -13,6 +13,8 @@ pub struct CapabilitiesView {
     pub can_print: bool,
     pub can_open_windows: bool,
     pub managed_vaults_folder: Option<String>,
+    pub version: String,
+    pub system: String,
 }
 
 pub fn capabilities(is_mobile: bool, data_dir: &Path) -> CapabilitiesView {
@@ -22,5 +24,7 @@ pub fn capabilities(is_mobile: bool, data_dir: &Path) -> CapabilitiesView {
         can_open_windows: !is_mobile,
         managed_vaults_folder: is_mobile
             .then(|| data_dir.join(MANAGED_VAULTS_FOLDER).display().to_string()),
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        system: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
     }
 }

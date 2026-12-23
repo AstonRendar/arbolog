@@ -14,12 +14,16 @@ const DESKTOP: CapabilitiesView = {
   canPrint: true,
   canOpenWindows: true,
   managedVaultsFolder: null,
+  version: "0.9.0",
+  system: "macos aarch64",
 };
 const MOBILE: CapabilitiesView = {
   canOpenFolders: false,
   canPrint: false,
   canOpenWindows: false,
   managedVaultsFolder: "/data/arbolog/vaults",
+  version: "0.9.0",
+  system: "macos aarch64",
 };
 
 describe("welcome screen on each platform", () => {

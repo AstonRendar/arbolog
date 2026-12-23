@@ -10,8 +10,10 @@ import { reportingErrors } from "../shared/ui/notificationStore";
 import { deepLinkGateway } from "../shared/gateway/deepLinkGateway";
 import { AppShell } from "./AppShell";
 import { followArbologLink } from "./followArbologLink";
+import { CrashBoundary } from "./CrashBoundary";
 import { errorHelp } from "./errorHelp";
 import { usePlatform } from "./platformStore";
+import { watchUncaughtErrors } from "./uncaughtErrors";
 import { WelcomeScreen } from "./WelcomeScreen";
 
 export function Workspace({ i18n }: { i18n: i18n }) {
@@ -24,6 +26,8 @@ export function Workspace({ i18n }: { i18n: i18n }) {
     void reportingErrors(() => usePlatform.getState().load());
   }, []);
 
+  useEffect(() => watchUncaughtErrors(), []);
+
   useEffect(() => followArbologLinks(), []);
 
   useEffect(() => {
@@ -34,7 +38,7 @@ export function Workspace({ i18n }: { i18n: i18n }) {
 
   return (
     <I18nextProvider i18n={i18n}>
-      {vault ? <AppShell /> : <WelcomeScreen />}
+      <CrashBoundary>{vault ? <AppShell /> : <WelcomeScreen />}</CrashBoundary>
       <Notifications actionFor={errorHelp} />
     </I18nextProvider>
   );

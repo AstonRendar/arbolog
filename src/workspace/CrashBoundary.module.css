@@ -1,0 +1,27 @@
+.crash {
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+.crash h1,
+.crash p {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.privacy {
+  max-width: 420px;
+  color: var(--muted);
+  font-size: 0.85em;
+}

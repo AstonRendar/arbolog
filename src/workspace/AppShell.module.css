@@ -20,7 +20,9 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 4px;
   padding: 8px;
   border-bottom: 1px solid var(--border);
@@ -51,6 +53,10 @@
   font-size: inherit;
   font-weight: 600;
   text-align: start;
+}
+
+.header .vaultName {
+  flex-basis: 100%;
 }
 
 .vaultName span {

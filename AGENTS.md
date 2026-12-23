@@ -682,8 +682,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   (`PropertiesView`). The editor store keeps what both sides share per pane: `mode`, `head` (properties
   and where the body starts) and `writeProperties`, which writes to the note the fields belong to even
   if another one is opened meanwhile. Up to 900 px wide the panel covers the note: the button at the
-  end of the tabs opens it, and it closes when tapping outside, opening another note or going to a
-  place in this one. `propertiesInDocument` only decides whether the YAML is edited as text in the
+  end of the tabs opens it, and it closes when tapping outside, opening another note, going to a
+  place in this one or searching. `propertiesInDocument` only decides whether the YAML is edited as text in the
   note (`source`); `visible` and `hidden` look the same.
 - Outline: headings can be dragged onto another one to move their whole section
   before it or after its section (`moveSection`). The editor and the preview report the

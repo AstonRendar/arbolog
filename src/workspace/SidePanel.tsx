@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LocalGraphPanel } from "../notes/graph/LocalGraphPanel";
 import { PropertiesView } from "../notes/properties/PropertiesView";
 import { useReveal } from "../notes/store/revealStore";
+import { useSearch } from "../notes/store/searchStore";
 import { BookmarksPanel } from "../notes/ui/BookmarksPanel";
 import { BacklinksPanel } from "../notes/ui/BacklinksPanel";
 import { FootnotesPanel } from "../notes/ui/FootnotesPanel";
@@ -50,6 +51,7 @@ export function SidePanel({ path }: { path: string }) {
 
   useEffect(() => hide, [path, hide]);
   useEffect(() => useReveal.subscribe(hide), [hide]);
+  useEffect(() => useSearch.subscribe(hide), [hide]);
 
   const labels: Record<Tab, string> = {
     backlinks: t("navigation.backlinks"),

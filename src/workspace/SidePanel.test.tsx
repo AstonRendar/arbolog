@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useReveal } from "../notes/store/revealStore";
+import { useSearch } from "../notes/store/searchStore";
 import { useVault } from "../notes/store/vaultStore";
 import type { PropertyView } from "../shared/bindings/PropertyView";
 import { createI18n } from "../shared/i18n";
@@ -118,6 +119,20 @@ describe("side panel", () => {
 
     // Assert
     expect(afterRevealing).toBe("false");
+    expect(panel()).toHaveAttribute("data-open", "false");
+  });
+
+  it("gets out of the way of the search it starts", async () => {
+    // Arrange
+    await openNote("A.md");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show side panel" }),
+    );
+
+    // Act
+    act(() => useSearch.getState().show("#saga"));
+
+    // Assert
     expect(panel()).toHaveAttribute("data-open", "false");
   });
 

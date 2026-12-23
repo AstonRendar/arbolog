@@ -192,7 +192,7 @@ describe("NoteView", () => {
     screen.getByRole("article").scrollTop = 500;
 
     // Act
-    await userEvent.click(screen.getAllByRole("checkbox")[1] as HTMLElement);
+    await userEvent.click(screen.getAllByRole("checkbox")[0] as HTMLElement);
     await waitFor(() =>
       expect(useEditor.getState().draft).toContain("- [x] Write"),
     );

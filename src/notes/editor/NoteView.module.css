@@ -59,9 +59,8 @@
   min-height: 0;
 }
 
-.content > section {
-  max-height: 40vh;
-  overflow: auto;
+.content > :last-child {
+  grid-row: 2;
 }
 
 .editor {

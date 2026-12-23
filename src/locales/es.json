@@ -31,7 +31,8 @@
   "layout": {
     "selectNote": "Selecciona o crea una nota.",
     "closeVault": "Cerrar bóveda",
-    "showNotes": "Mostrar notas"
+    "showNotes": "Mostrar notas",
+    "showPanel": "Mostrar panel lateral"
   },
   "vaults": {
     "placeholder": "Buscar una bóveda…",
@@ -227,7 +228,6 @@
     "remote": "Repositorio remoto",
     "versionFolder": "Versionar esta carpeta",
     "propertiesInDocument": "Propiedades en el documento",
-    "propertiesVisible": "Visibles",
     "propertiesHidden": "Ocultas",
     "propertiesSource": "Código fuente",
     "spellcheck": "Corrector ortográfico",
@@ -353,6 +353,7 @@
   },
   "properties": {
     "title": "Propiedades",
+    "all": "Todas las propiedades",
     "add": "Añadir propiedad",
     "name": "Nombre de la propiedad",
     "remove": "Eliminar {{name}}",

@@ -29,6 +29,17 @@ describe("pop-out windows", () => {
             ];
           case "notes_read_note":
             return "# Plan\n";
+          case "notes_read_properties":
+            return {
+              properties: [
+                { key: "status", value: { type: "text", value: "draft" } },
+              ],
+              bodyStart: 0,
+              valid: true,
+            };
+          case "notes_list_bookmarks":
+          case "notes_list_properties":
+            return [];
           case "preferences_get":
             return {
               locale: "en",
@@ -113,5 +124,8 @@ describe("pop-out windows", () => {
       "ideas.md",
     );
     expect(commands).not.toContain("sync_get_status");
+    expect(await screen.findByRole("combobox", { name: "status" })).toHaveValue(
+      "draft",
+    );
   });
 });

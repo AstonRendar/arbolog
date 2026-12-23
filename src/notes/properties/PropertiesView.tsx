@@ -5,15 +5,18 @@ import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { usePropertyCatalog } from "../store/propertyStore";
+import panelStyles from "../ui/SidePanel.module.css";
+import { NoteProperties } from "./NoteProperties";
 import styles from "./PropertiesView.module.css";
 import { ICONS, isAssignable, TypeMenu } from "./TypeMenu";
 
-export function PropertiesView() {
+export function PropertiesView({ path }: { path: string }) {
+  const { t } = useTranslation();
   const catalog = usePropertyCatalog((state) => state.catalog);
 
   useEffect(() => {
     void reportingErrors(() => usePropertyCatalog.getState().load());
-  }, []);
+  }, [path]);
 
   const changing = (change: () => Promise<unknown>) =>
     void reportingErrors(async () => {
@@ -22,22 +25,26 @@ export function PropertiesView() {
     });
 
   return (
-    <ul className={styles.list}>
-      {[...catalog]
-        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
-        .map((summary) => (
-          <PropertyRow
-            key={summary.name}
-            summary={summary}
-            onRename={(to) =>
-              changing(() => notesGateway.renameProperty(summary.name, to))
-            }
-            onChangeType={(kind: PropertyTypeView) =>
-              changing(() => notesGateway.setPropertyType(summary.name, kind))
-            }
-          />
-        ))}
-    </ul>
+    <>
+      <NoteProperties path={path} />
+      <h3 className={panelStyles.heading}>{t("properties.all")}</h3>
+      <ul className={styles.list}>
+        {[...catalog]
+          .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+          .map((summary) => (
+            <PropertyRow
+              key={summary.name}
+              summary={summary}
+              onRename={(to) =>
+                changing(() => notesGateway.renameProperty(summary.name, to))
+              }
+              onChangeType={(kind: PropertyTypeView) =>
+                changing(() => notesGateway.setPropertyType(summary.name, kind))
+              }
+            />
+          ))}
+      </ul>
+    </>
   );
 }
 

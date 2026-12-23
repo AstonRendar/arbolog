@@ -31,7 +31,8 @@
   "layout": {
     "selectNote": "Selecciona o crea una nota.",
     "closeVault": "Tancar la caixa",
-    "showNotes": "Mostrar les notes"
+    "showNotes": "Mostrar les notes",
+    "showPanel": "Mostrar el panell lateral"
   },
   "vaults": {
     "placeholder": "Cerca una caixa…",
@@ -227,7 +228,6 @@
     "remote": "Repositori remot",
     "versionFolder": "Versionar aquesta carpeta",
     "propertiesInDocument": "Propietats al document",
-    "propertiesVisible": "Visibles",
     "propertiesHidden": "Amagades",
     "propertiesSource": "Codi font",
     "spellcheck": "Corrector ortogràfic",
@@ -353,6 +353,7 @@
   },
   "properties": {
     "title": "Propietats",
+    "all": "Totes les propietats",
     "add": "Afegeix una propietat",
     "name": "Nom de la propietat",
     "remove": "Elimina {{name}}",

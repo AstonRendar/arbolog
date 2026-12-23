@@ -16,6 +16,28 @@
   min-height: 0;
 }
 
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.showPanel {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .showPanel {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--sidebar);
+    color: var(--muted);
+  }
+}
+
 .pane + .pane {
   border-inline-start: 1px solid var(--border);
 }

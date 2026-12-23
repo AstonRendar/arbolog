@@ -193,12 +193,11 @@ export function SettingsDialog({
           <label>
             {t("settings.propertiesInDocument")}
             <select
-              value={display}
+              value={display === "source" ? "source" : "hidden"}
               onChange={(event) =>
                 setDisplay(event.target.value as PropertiesDisplay)
               }
             >
-              <option value="visible">{t("settings.propertiesVisible")}</option>
               <option value="hidden">{t("settings.propertiesHidden")}</option>
               <option value="source">{t("settings.propertiesSource")}</option>
             </select>

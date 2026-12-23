@@ -1,3 +1,4 @@
+import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -6,6 +7,7 @@ import type { EntryView } from "../shared/bindings/EntryView";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import { createI18n } from "../shared/i18n";
 import { useVault } from "../notes/store/vaultStore";
+import { useAppearance } from "../notes/store/appearanceStore";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { resetStores } from "../shared/testing/resetStores";
 import { Workspace } from "./Workspace";
@@ -152,6 +154,44 @@ describe("Workspace", () => {
     );
   });
 
+  it("says an open note was deleted, and not that it is missing", async () => {
+    // Arrange
+    await openWorkVault();
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+    await screen.findByRole("heading", { name: "ideas" });
+    await userEvent.pointer({
+      keys: "[MouseRight]",
+      target: screen.getByRole("treeitem", { name: "ideas" }),
+    });
+
+    // Act
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await screen.findByText("“ideas” was deleted.");
+    await emit("notes://changed", { paths: ["ideas.md"] });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    // Assert
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("says an open note is missing when its file goes some other way", async () => {
+    // Arrange
+    await openWorkVault();
+    await userEvent.click(screen.getByRole("treeitem", { name: "ideas" }));
+    await screen.findByRole("heading", { name: "ideas" });
+
+    // Act
+    entries = entries.filter((entry) => entry.path !== "ideas.md");
+    await emit("notes://changed", { paths: ["ideas.md"] });
+
+    // Assert
+    expect(
+      await screen.findByText("“ideas.md” was not found."),
+    ).toBeInTheDocument();
+  });
+
   it("renames keeping the note extension", async () => {
     // Arrange
     await openWorkVault();
@@ -230,6 +270,8 @@ describe("Workspace", () => {
         return { spellcheck: true, vimMode: false, livePreview: true };
       case "notes_get_hotkeys":
         return [];
+      case "notes_get_appearance":
+        return useAppearance.getInitialState();
       case "notes_get_files_and_links":
         return useFilesAndLinks.getInitialState();
       case "notes_list_bookmarks":
@@ -237,7 +279,13 @@ describe("Workspace", () => {
       case "notes_list_tags":
         return [];
       case "notes_read_note":
+        if (!entries.some((entry) => entry.path === args.path)) {
+          throw { code: "not_found", params: { path: args.path } };
+        }
         return "";
+      case "notes_delete_entry":
+        entries = entries.filter((entry) => entry.path !== args.path);
+        return null;
       case "notes_find_backlinks":
       case "notes_find_unlinked_mentions":
       case "sync_list_note_history":

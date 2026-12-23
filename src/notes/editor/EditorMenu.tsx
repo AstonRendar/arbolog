@@ -8,6 +8,7 @@ import { useSearch } from "../store/searchStore";
 import { useTreeReveal } from "../store/treeRevealStore";
 import { useVault } from "../store/vaultStore";
 import { parentOf } from "../ui/buildTree";
+import { deleteFile } from "../ui/deleteFile";
 import type { EditorMenuRequest } from "./MarkdownEditor";
 
 type FileDialog = { kind: "rename" | "delete"; path: string } | null;
@@ -87,7 +88,7 @@ export function EditorMenu({
           confirmLabel={t("tree.delete")}
           onConfirm={() => {
             close();
-            void reportingErrors(() => useVault.getState().remove(dialog.path));
+            void reportingErrors(() => deleteFile(dialog.path, name));
           }}
           onCancel={close}
         />

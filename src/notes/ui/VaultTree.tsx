@@ -16,6 +16,7 @@ import { isImage } from "../images/imageFiles";
 import { useTreeReveal } from "../store/treeRevealStore";
 import { useVault } from "../store/vaultStore";
 import { buildTree, parentOf, type TreeNode } from "./buildTree";
+import { deleteFile } from "./deleteFile";
 import styles from "./VaultTree.module.css";
 
 const ROW_PADDING = 8;
@@ -263,7 +264,7 @@ export function TreeDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { createNote, createBase, createCanvas, createFolder, rename, remove } =
+  const { createNote, createBase, createCanvas, createFolder, rename } =
     useVault.getState();
   const run = (action: () => Promise<void>) => {
     onClose();
@@ -326,7 +327,9 @@ export function TreeDialog({
           title={t("tree.delete")}
           message={t("tree.deleteConfirm", { name: dialog.node.name })}
           confirmLabel={t("tree.delete")}
-          onConfirm={() => run(() => remove(dialog.node.path))}
+          onConfirm={() =>
+            run(() => deleteFile(dialog.node.path, dialog.node.name))
+          }
           onCancel={onClose}
         />
       );

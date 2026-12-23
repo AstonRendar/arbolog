@@ -802,6 +802,22 @@ describe("navigation, history, sync and settings", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("says what the commits to upload and download are", async () => {
+    // Arrange
+    status = { ...status, ahead: 1, behind: 3 };
+
+    // Act
+    await openVault();
+
+    // Assert
+    expect(
+      await screen.findByRole("img", { name: "1 to upload" }),
+    ).toHaveTextContent("1");
+    expect(
+      screen.getByRole("img", { name: "3 to download" }),
+    ).toHaveTextContent("3");
+  });
+
   it("shows the repository state", async () => {
     // Arrange
     // Act

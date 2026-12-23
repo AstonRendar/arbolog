@@ -185,6 +185,8 @@
     "notVersioned": "Sin versionar",
     "pending_one": "{{count}} pendiente",
     "pending_other": "{{count}} pendientes",
+    "ahead": "{{count}} por subir",
+    "behind": "{{count}} por bajar",
     "localOnly": "solo local",
     "conflictCopy": "Los dos dispositivos cambiaron «{{original}}». La otra versión se ha guardado como «{{copy}}».",
     "chooseBranch": "Elegir rama",

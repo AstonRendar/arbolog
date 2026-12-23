@@ -185,6 +185,8 @@
     "notVersioned": "Not versioned",
     "pending_one": "{{count}} pending",
     "pending_other": "{{count}} pending",
+    "ahead": "{{count}} to upload",
+    "behind": "{{count}} to download",
     "localOnly": "local only",
     "conflictCopy": "Both devices changed “{{original}}”. The other version was saved as “{{copy}}”.",
     "chooseBranch": "Choose branch",

@@ -77,10 +77,22 @@ export function SyncStatus({
       t("sync.pending", { count: status.pendingChanges }),
     ];
     if (status.ahead > 0) {
-      parts.push(<Commits icon="arrowUp" count={status.ahead} />);
+      parts.push(
+        <Commits
+          icon="arrowUp"
+          count={status.ahead}
+          label={t("sync.ahead", { count: status.ahead })}
+        />,
+      );
     }
     if (status.behind > 0) {
-      parts.push(<Commits icon="arrowDown" count={status.behind} />);
+      parts.push(
+        <Commits
+          icon="arrowDown"
+          count={status.behind}
+          label={t("sync.behind", { count: status.behind })}
+        />,
+      );
     }
     if (status.remote === null) {
       parts.push(t("sync.localOnly"));
@@ -92,12 +104,19 @@ export function SyncStatus({
 function Commits({
   icon,
   count,
+  label,
 }: {
   icon: "arrowUp" | "arrowDown";
   count: number;
+  label: string;
 }) {
   return (
-    <span className={styles.commits}>
+    <span
+      className={styles.commits}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
       <Icon name={icon} small />
       {count}
     </span>

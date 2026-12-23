@@ -1,6 +1,8 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resetStores } from "../../shared/testing/resetStores";
+import { editorFor, reloadEditors } from "./editorStore";
+import { editorKey } from "./panes";
 import { useVault } from "./vaultStore";
 
 describe("vault tabs", () => {
@@ -385,4 +387,182 @@ describe("remembered tabs", () => {
       selected: "b.md",
     });
   });
+});
+
+describe("deleting open notes", () => {
+  let disk: Record<string, string>;
+  let calls: string[];
+  let failure: { code: string; params: Record<string, string> } | null;
+
+  beforeEach(() => {
+    resetStores();
+    disk = { "a.md": "first", "b.md": "second", "trips/c.md": "third" };
+    calls = [];
+    failure = null;
+    mockIPC((command, args) => {
+      const { path = "", content = "" } = (args ?? {}) as Record<
+        string,
+        string
+      >;
+      switch (command) {
+        case "notes_list_entries":
+          return Object.keys(disk).map((file) => ({
+            path: file,
+            kind: "note",
+          }));
+        case "notes_read_note":
+          calls.push(`read ${path}`);
+          if (!(path in disk)) {
+            throw { code: "not_found", params: { path } };
+          }
+          return disk[path];
+        case "notes_save_note":
+          calls.push(`save ${path}`);
+          disk[path] = content;
+          return null;
+        case "notes_delete_entry":
+          calls.push(`delete ${path}`);
+          if (failure) {
+            throw failure;
+          }
+          disk = Object.fromEntries(
+            Object.entries(disk).filter(
+              ([file]) => file !== path && !file.startsWith(`${path}/`),
+            ),
+          );
+          return null;
+        default:
+          return null;
+      }
+    });
+    useVault.setState({ vault: { path: "/vaults/work", name: "work" } });
+  });
+
+  afterEach(() => {
+    clearMocks();
+  });
+
+  it("never reads a deleted note again", async () => {
+    // Arrange
+    useVault.getState().select("a.md");
+    await loadEveryPane();
+
+    // Act
+    await useVault.getState().remove("a.md");
+    await reloadEditors(["a.md"]);
+
+    // Assert
+    expect(calls).toEqual(["read a.md", "delete a.md"]);
+  });
+
+  it("lets go of the note in every pane before deleting it", async () => {
+    // Arrange
+    useVault.getState().select("b.md");
+    useVault.getState().openInNewTab("a.md");
+    useVault.getState().split("row", "a.md");
+    await loadEveryPane();
+    calls = [];
+
+    // Act
+    const removing = useVault.getState().remove("a.md");
+    await Promise.all([removing, reloadEditors(["a.md"])]);
+
+    // Assert
+    expect(calls.slice(calls.indexOf("delete a.md"))).toEqual(["delete a.md"]);
+    expect(useVault.getState().panes.flatMap((pane) => pane.tabs)).toEqual([
+      "b.md",
+    ]);
+  });
+
+  it("saves what was just typed before deleting the note, never after", async () => {
+    // Arrange
+    useVault.getState().select("a.md");
+    await loadEveryPane();
+    calls = [];
+    activeEditor().edit("just typed");
+
+    // Act
+    const removing = useVault.getState().remove("a.md");
+    activeEditor().edit("typed while deleting");
+    await removing;
+    await reloadEditors(["a.md"]);
+
+    // Assert
+    expect(calls).toEqual(["save a.md", "delete a.md"]);
+    expect(disk).not.toHaveProperty("a.md");
+  });
+
+  it("lets go of the open notes of a deleted folder", async () => {
+    // Arrange
+    useVault.getState().select("trips/c.md");
+    await loadEveryPane();
+    calls = [];
+
+    // Act
+    await useVault.getState().remove("trips");
+    await reloadEditors(["trips/c.md", "trips"]);
+
+    // Assert
+    expect(calls).toEqual(["delete trips"]);
+    expect(useVault.getState().selected).toBeNull();
+  });
+
+  it("keeps the note open when it cannot be deleted", async () => {
+    // Arrange
+    useVault.getState().select("a.md");
+    await loadEveryPane();
+    failure = { code: "io", params: {} };
+
+    // Act
+    const removing = useVault.getState().remove("a.md");
+
+    // Assert
+    await expect(removing).rejects.toEqual(failure);
+    expect(useVault.getState().selected).toBe("a.md");
+  });
+
+  it("still says a note is missing when its file goes some other way", async () => {
+    // Arrange
+    useVault.getState().select("a.md");
+    await loadEveryPane();
+    disk = {};
+
+    // Act
+    const reloading = reloadEditors(["a.md"]);
+
+    // Assert
+    await expect(reloading).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it.each([
+    ["the last tab closes", () => useVault.getState().closeTab("a.md")],
+    ["the pane shows an image", () => useVault.getState().select("tower.png")],
+  ])("saves and lets go of a note when %s", async (_, leave) => {
+    // Arrange
+    useVault.getState().select("a.md");
+    await loadEveryPane();
+    calls = [];
+    activeEditor().show("preview");
+    activeEditor().edit("just typed");
+
+    // Act
+    leave();
+    await reloadEditors(["a.md"]);
+
+    // Assert
+    expect(calls).toEqual(["save a.md"]);
+    expect(activeEditor()).toMatchObject({ path: null, mode: "preview" });
+  });
+
+  function activeEditor() {
+    return editorFor(`${useVault.getState().activePane}`).getState();
+  }
+
+  async function loadEveryPane() {
+    for (const pane of useVault.getState().panes) {
+      await editorFor(editorKey(pane))
+        .getState()
+        .load(pane.selected ?? "");
+    }
+  }
 });

@@ -593,7 +593,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   reads the editor it is rendered under (`EditorContext`), or the active one outside panes and in
   `getState()`; editors no pane shows are saved and dropped (`keepEditors`). A note
   open in two panes shares its draft and is saved once; `flushEditors` (before syncs, renames,
-  merges and branch switches) and `reloadEditors` cover every pane.
+  merges and branch switches) and `reloadEditors` cover every pane. An editor lets go of its note
+  as soon as its pane shows something else or nothing (`leaveNotes`), and deleting a file closes its
+  tabs first (`forgetNotes`): a file change never makes the app read or save a note that is gone.
 - Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`
   with Obsidian's command ids where Obsidian has one (`arbolog:` otherwise). With no query it
   lists pinned commands, then recent ones, then the rest by name; a query ranks them with

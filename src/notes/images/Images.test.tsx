@@ -1,5 +1,6 @@
 import { clearMocks, mockConvertFileSrc, mockIPC } from "@tauri-apps/api/mocks";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -246,6 +247,8 @@ describe("images", () => {
     await waitFor(() =>
       expect(useVault.getState().selected).toBe("Recursos/torre.png"),
     );
+    await act(() => useEditor.getState().load("Lore/Torre.md"));
+    await waitFor(() => expect(image()).not.toBeNull());
     fireEvent.contextMenu(image());
     await userEvent.click(
       screen.getByRole("menuitem", { name: "Show in file tree" }),

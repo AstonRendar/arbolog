@@ -4,6 +4,7 @@ import { BaseView } from "../notes/bases/BaseView";
 import { isBase } from "../notes/bases/isBase";
 import { CanvasBoard } from "../notes/canvas/CanvasBoard";
 import { isCanvas } from "../notes/canvas/isCanvas";
+import { isNote } from "../notes/editor/isNote";
 import { NoteView } from "../notes/editor/NoteView";
 import { isImage } from "../notes/images/imageFiles";
 import { ImageView } from "../notes/images/ImageView";
@@ -102,7 +103,7 @@ function PaneView({
 }
 
 function FileView({ path, editor }: { path: string; editor: string }) {
-  const note = !isBase(path) && !isImage(path) && !isCanvas(path);
+  const note = isNote(path);
 
   useEffect(() => {
     if (note) {

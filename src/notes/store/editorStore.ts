@@ -27,6 +27,8 @@ type EditorState = {
   readHead: () => Promise<void>;
   writeProperties: (properties: PropertyView[]) => Promise<void>;
   flush: () => Promise<void>;
+  /** Lets go of the note without saving it, keeping the mode for the next one. */
+  forget: () => void;
   reloadIfChanged: (paths: string[]) => Promise<void>;
   answerFlushRequest: (id: number) => Promise<void>;
   reset: () => void;
@@ -65,6 +67,28 @@ export async function keepEditors(keys: string[]) {
       editors.delete(key);
       await editor.getState().flush();
       editor.getState().reset();
+    }
+  }
+}
+
+/** Saves the notes these editors no longer show and lets go of them. */
+export async function leaveNotes(keys: string[]) {
+  await Promise.all(
+    keys.map(async (key) => {
+      const editor = editors.get(key)?.getState();
+      const saving = editor?.flush();
+      editor?.forget();
+      await saving;
+    }),
+  );
+}
+
+/** Lets go of notes that are about to be deleted, so nothing reads or saves them again. */
+export function forgetNotes(deleted: (path: string) => boolean) {
+  for (const editor of editors.values()) {
+    const { path, forget } = editor.getState();
+    if (path !== null && deleted(path)) {
+      forget();
     }
   }
 }
@@ -171,14 +195,24 @@ function createEditor(): Editor {
         }
       }
     },
+    forget: () => {
+      cancelAutosave();
+      set({ path: null, saved: "", draft: "", viewedLine: 1 });
+    },
     reloadIfChanged: async (paths) => {
       const { path } = get();
       if (path === null || !paths.includes(path) || get().isDirty()) {
         return;
       }
-      const content = await notesGateway.readNote(path);
-      if (get().path === path && !get().isDirty()) {
-        set({ saved: content, draft: content });
+      try {
+        const content = await notesGateway.readNote(path);
+        if (get().path === path && !get().isDirty()) {
+          set({ saved: content, draft: content });
+        }
+      } catch (error) {
+        if (get().path === path) {
+          throw error;
+        }
       }
     },
     answerFlushRequest: async (id) => {
@@ -186,15 +220,8 @@ function createEditor(): Editor {
       await notesGateway.acknowledgeFlush(id);
     },
     reset: () => {
-      cancelAutosave();
-      set({
-        path: null,
-        saved: "",
-        draft: "",
-        mode: "edit",
-        head: null,
-        viewedLine: 1,
-      });
+      get().forget();
+      set({ mode: "edit", head: null });
     },
   }));
   return editor;

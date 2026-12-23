@@ -2,10 +2,13 @@ import { create } from "zustand";
 import type { EntryView } from "../../shared/bindings/EntryView";
 import type { VaultView } from "../../shared/bindings/VaultView";
 import { syncGateway } from "../../sync/gateway/syncGateway";
+import { isNote } from "../editor/isNote";
 import { notesGateway } from "../gateway/notesGateway";
 import {
   flushEditors,
+  forgetNotes,
   keepEditors,
+  leaveNotes,
   reloadEditors,
   setActiveEditor,
 } from "./editorStore";
@@ -224,11 +227,19 @@ export const useVault = create<VaultState>((set, get) => {
       changeEvery((pane) => withoutTabs(pane, (tab) => !existing.has(tab)));
     },
     remove: async (path) => {
-      await notesGateway.deleteEntry(path);
+      const deleted = (file: string) =>
+        file === path || file.startsWith(`${path}/`);
+      await flushEditors();
+      const { panes, activePane, direction } = get();
+      forgetNotes(deleted);
+      changeEvery((pane) => withoutTabs(pane, deleted));
+      try {
+        await notesGateway.deleteEntry(path);
+      } catch (error) {
+        set(layout(panes, activePane, direction));
+        throw error;
+      }
       await get().refresh();
-      changeEvery((pane) =>
-        withoutTabs(pane, (tab) => tab === path || tab.startsWith(`${path}/`)),
-      );
     },
     merge: async (source, target) => {
       await flushEditors();
@@ -247,12 +258,17 @@ setActiveEditor(activeEditorKey(useVault.getState()));
 useVault.subscribe((state, previous) => {
   setActiveEditor(activeEditorKey(state));
   if (state.panes !== previous.panes) {
-    void keepEditors(
-      state.panes.flatMap((pane) =>
-        pane.stacked
-          ? pane.tabs.map((tab) => editorKey(pane, tab))
-          : [editorKey(pane)],
-      ),
+    const shown = state.panes.flatMap((pane) =>
+      (pane.stacked ? pane.tabs : [pane.selected]).map((path) => ({
+        key: editorKey(pane, path),
+        path,
+      })),
+    );
+    void keepEditors(shown.map(({ key }) => key));
+    void leaveNotes(
+      shown
+        .filter(({ path }) => path === null || !isNote(path))
+        .map(({ key }) => key),
     );
   }
   if (

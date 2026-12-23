@@ -63,8 +63,9 @@
 }
 
 .tabs button {
-  font-size: 1.05rem;
-  padding: 6px 0;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
 }
 
 .title {

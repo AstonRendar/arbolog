@@ -211,10 +211,10 @@ describe("side views", () => {
     await userEvent.click(screen.getByRole("button", { name: "#torre" }));
 
     // Assert
-    expect(top).toEqual(["#idea1", "▸#Lugar4"]);
+    expect(top).toEqual(["#idea1", "#Lugar4"]);
     expect(nested).toEqual([
       "#idea1",
-      "▾#Lugar4#torre2#Bosque1",
+      "#Lugar4#torre2#Bosque1",
       "#torre2",
       "#Bosque1",
     ]);

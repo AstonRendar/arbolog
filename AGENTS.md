@@ -521,13 +521,18 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   every sync stalled (measured on a Pixel 8 on 2026-11-25; the same requests from the
   Mac on the same network took 0.2 s). Commits are named after the device model
   (`ro.product.model`) because Android's hostname is always `localhost`.
-- Sidebar: the file tree (indent guides per open folder) or, with `⌕` / `Mod+Shift+F`, the
+- Sidebar: the file tree (indent guides per open folder) or, with the search button / `Mod+Shift+F`, the
   search panel: files by fuzzy name (`fuzzyMatch`: letters in order, word starts and
   consecutive letters score higher, at most one jump into the middle of a word; folders
   are matched only when the query has a `/`) and note text grouped by file. A note that matches
   without a line to show (a tag or a property of its YAML, `path:`, `task:`) is listed by its
   title, unless the files already have it. `Mod+O` uses the same file matching.
-- Icons are inline SVGs in `shared/ui/Icon.tsx`, not emoji. The window has
+- Icons are one set of our own stroke drawings in `shared/ui/icons.ts`, always in the colour of the
+  text around them: `Icon` in React, `iconMarkup` in rendered Markdown and the editor. There are two
+  sizes, set in `global.css`: regular for buttons on their own and `small` beside text. No emoji or
+  symbol characters as icons (`icons.test.tsx` fails if one appears); the key names in
+  `hotkeyLabel.ts` are text.
+- The window has
   `dragDropEnabled: false` so files dropped from the system reach the editor's HTML drop
   events instead of Tauri's native handler.
 - Images in the editor show below their line; dragging the corner of a vault image's frame
@@ -575,8 +580,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `flushEditors` and opens it (`openVault` in `workspace/vaults.ts`, which forgets a vault whose folder
   is gone); each one can be taken off the list, which deletes nothing on desktop and, after
   confirming, deletes the copy kept in the app on mobile; "Add a vault…" flushes and closes the vault
-  to show the welcome screen. The welcome screen shows only the five vaults used last. `⏏` still
-  closes the vault.
+  to show the welcome screen. The welcome screen shows only the five vaults used last. The eject
+  button still closes the vault.
 - First start: without an account, the welcome screen offers `ConnectGitHub` (connect, create an
   account or continue without GitHub, remembered in `localStorage` as `arbolog:without-github`)
   before anything else.

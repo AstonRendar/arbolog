@@ -8,6 +8,7 @@ import {
   mediaKind,
   safeDecode,
 } from "../images/imageFiles";
+import { iconMarkup } from "../../shared/ui/icons";
 import { isBase } from "../bases/isBase";
 import { installMath } from "./mathRules";
 import { installRules } from "./markdownRules";
@@ -79,7 +80,8 @@ markdown.renderer.rules.wikilink = (tokens, index) => {
   const escape = markdown.utils.escapeHtml;
   const kind = embed ? "wikilink embed" : "wikilink";
   const linked = heading ? ` data-subpath="${escape(heading)}"` : "";
-  const card = `<a class="${kind}" href="#" data-target="${escape(target)}"${linked}>${escape(label)}</a>`;
+  const icon = embed ? iconMarkup("linkOut") : "";
+  const card = `<a class="${kind}" href="#" data-target="${escape(target)}"${linked}>${icon}${escape(label)}</a>`;
   if (!embed || !isNote(target)) {
     return card;
   }
@@ -122,7 +124,7 @@ markdown.renderer.rules.media_embed = (tokens, index, _options, env) => {
   const escape = markdown.utils.escapeHtml;
   const url = (env as ImageEnv | undefined)?.images?.[target];
   if (!url) {
-    return `<span class="embed-image missing" data-media="${escape(target)}">${escape(target)}</span>`;
+    return `<span class="embed-image missing" data-media="${escape(target)}">${iconMarkup("image")} ${escape(target)}</span>`;
   }
   const source = escape(url);
   switch (mediaKind(target)) {
@@ -155,7 +157,7 @@ function imageTag(
   const escape = markdown.utils.escapeHtml;
   const url = isExternal(target) ? target : images?.[target];
   if (!url) {
-    return `<span class="embed-image missing" data-image="${escape(target)}">${escape(target)}</span>`;
+    return `<span class="embed-image missing" data-image="${escape(target)}">${iconMarkup("image")} ${escape(target)}</span>`;
   }
   const size = `${width ? ` width="${width}"` : ""}${height ? ` height="${height}"` : ""}`;
   return `<img class="embed-image" src="${escape(url)}" alt="${escape(alt)}" data-image="${escape(target)}"${size} loading="lazy">`;

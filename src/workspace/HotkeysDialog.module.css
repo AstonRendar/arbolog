@@ -64,7 +64,8 @@
 
 .key button,
 .commands li > button {
-  padding: 0 6px;
+  display: flex;
+  padding: 3px;
   border: none;
   background: none;
   color: var(--muted);

@@ -112,7 +112,7 @@ export function TabBar({ pane }: { pane: Pane }) {
                 aria-label={t("tabs.close", { name })}
                 onClick={() => closeTab(path)}
               >
-                ×
+                <Icon name="close" small />
               </button>
             </div>
           );

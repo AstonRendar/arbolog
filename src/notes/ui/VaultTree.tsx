@@ -8,6 +8,7 @@ import {
   type MouseEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../../shared/ui/Icon";
 import { ConfirmDialog, PromptDialog } from "../../shared/ui/Dialog";
 import { ContextMenu, type MenuItem } from "../../shared/ui/ContextMenu";
 import { reportingErrors } from "../../shared/ui/notificationStore";
@@ -21,7 +22,7 @@ import styles from "./VaultTree.module.css";
 
 const ROW_PADDING = 8;
 const INDENT = 14;
-const CHEVRON_CENTER = 5;
+const CHEVRON_CENTER = 7;
 
 type Dialog =
   | { kind: "newNote"; folder: string | null }
@@ -219,7 +220,7 @@ function TreeItem({ node, depth, expanded, onToggle, onMenu }: TreeItemProps) {
         style={{ paddingInlineStart: `${rowIndent(depth)}px` }}
       >
         {isFolder && (
-          <span className={styles.chevron}>{isOpen ? "▾" : "▸"}</span>
+          <Icon name={isOpen ? "chevronDown" : "chevronRight"} small />
         )}
         {node.name}
       </span>

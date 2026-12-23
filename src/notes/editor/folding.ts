@@ -10,13 +10,14 @@ import {
 } from "@codemirror/language";
 import type { EditorState, Transaction } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
+import { iconMarkup } from "../../shared/ui/icons";
 
 const PARSE_BUDGET_MS = 200;
 
 function marker(open: boolean): HTMLElement {
   const element = document.createElement("span");
   element.className = "cm-fold-marker";
-  element.textContent = open ? "▾" : "▸";
+  element.innerHTML = iconMarkup(open ? "chevronDown" : "chevronRight");
   return element;
 }
 

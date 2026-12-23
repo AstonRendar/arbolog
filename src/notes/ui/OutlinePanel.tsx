@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import { Icon } from "../../shared/ui/Icon";
 import { ContextMenu } from "../../shared/ui/ContextMenu";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { useTranslation } from "react-i18next";
@@ -79,7 +80,7 @@ export function OutlinePanel() {
                   })}
                   onClick={() => toggle(index)}
                 >
-                  {open ? "▾" : "▸"}
+                  <Icon name={open ? "chevronDown" : "chevronRight"} small />
                 </button>
               ) : (
                 <span className={styles.toggle} />

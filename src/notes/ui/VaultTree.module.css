@@ -68,8 +68,7 @@
   cursor: default;
 }
 
-.chevron {
-  width: 12px;
+.row svg {
   color: var(--muted);
 }
 

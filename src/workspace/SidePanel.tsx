@@ -10,6 +10,8 @@ import { FootnotesPanel } from "../notes/ui/FootnotesPanel";
 import { OutgoingLinksPanel } from "../notes/ui/OutgoingLinksPanel";
 import { OutlinePanel } from "../notes/ui/OutlinePanel";
 import { TagsPanel } from "../notes/ui/TagsPanel";
+import { Icon } from "../shared/ui/Icon";
+import type { IconName } from "../shared/ui/icons";
 import { HistoryPanel } from "../sync/ui/HistoryPanel";
 import styles from "./SidePanel.module.css";
 import { useSidePanel } from "./sidePanelStore";
@@ -25,16 +27,16 @@ type Tab =
   | "bookmarks"
   | "history";
 
-const TABS: Array<{ tab: Tab; icon: string }> = [
-  { tab: "properties", icon: "≡" },
-  { tab: "backlinks", icon: "↩" },
-  { tab: "outgoing", icon: "↪" },
-  { tab: "graph", icon: "⋰" },
-  { tab: "outline", icon: "☰" },
-  { tab: "footnotes", icon: "¹" },
-  { tab: "tags", icon: "#" },
-  { tab: "bookmarks", icon: "🔖" },
-  { tab: "history", icon: "◷" },
+const TABS: Array<{ tab: Tab; icon: IconName }> = [
+  { tab: "properties", icon: "properties" },
+  { tab: "backlinks", icon: "linkIn" },
+  { tab: "outgoing", icon: "linkOut" },
+  { tab: "graph", icon: "graph" },
+  { tab: "outline", icon: "outline" },
+  { tab: "footnotes", icon: "footnotes" },
+  { tab: "tags", icon: "hash" },
+  { tab: "bookmarks", icon: "bookmark" },
+  { tab: "history", icon: "clock" },
 ];
 
 const TAB_KEY = "arbolog:side-panel-tab";
@@ -99,7 +101,7 @@ export function SidePanel({ path }: { path: string }) {
                 localStorage.setItem(TAB_KEY, option);
               }}
             >
-              {icon}
+              <Icon name={icon} />
             </button>
           ))}
         </div>

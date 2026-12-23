@@ -186,6 +186,8 @@
     "notVersioned": "未启用版本管理",
     "pending_one": "{{count}} 项待提交",
     "pending_other": "{{count}} 项待提交",
+    "ahead": "{{count}} 项待上传",
+    "behind": "{{count}} 项待下载",
     "localOnly": "仅本地",
     "conflictCopy": "两台设备都修改了“{{original}}”。另一版本已保存为“{{copy}}”。",
     "chooseBranch": "选择分支",

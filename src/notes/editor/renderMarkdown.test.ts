@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { iconMarkup } from "../../shared/ui/icons";
 import { renderMarkdown } from "./renderMarkdown";
 
 describe("renderMarkdown", () => {
@@ -215,7 +216,9 @@ describe("renderMarkdown", () => {
       '<span class="embedded-note" data-embed-target="Capítulo 1" data-embed-subpath="^cita"><a class="wikilink embed" href="#" data-target="Capítulo 1" data-subpath="^cita">',
     );
     expect(html).toContain(
-      '<a class="wikilink embed" href="#" data-target="Mapa.canvas">Mapa.canvas</a>',
+      '<a class="wikilink embed" href="#" data-target="Mapa.canvas">' +
+        iconMarkup("linkOut") +
+        "Mapa.canvas</a>",
     );
     expect(html).toContain('<a class="wikilink" href="#" data-target="Plan">');
     expect(html).not.toContain("!<a");
@@ -252,9 +255,13 @@ describe("renderMarkdown", () => {
 
     // Assert
     expect(html).toContain(
-      '<span class="embed-image missing" data-image="Missing.png">Missing.png</span>',
+      '<span class="embed-image missing" data-image="Missing.png">' +
+        iconMarkup("image") +
+        " Missing.png</span>",
     );
-    expect(html).toContain('data-image="nope.jpg">nope.jpg</span>');
+    expect(html).toContain(
+      `data-image="nope.jpg">${iconMarkup("image")} nope.jpg</span>`,
+    );
   });
 
   it("plays audio and video embeds and shows PDFs at the requested page", () => {
@@ -281,7 +288,9 @@ describe("renderMarkdown", () => {
       '<iframe class="embed-pdf" src="asset://guion.pdf#page=3" title="guion.pdf" data-media="guion.pdf"></iframe>',
     );
     expect(html).toContain(
-      '<span class="embed-image missing" data-media="falta.mp3">falta.mp3</span>',
+      '<span class="embed-image missing" data-media="falta.mp3">' +
+        iconMarkup("image") +
+        " falta.mp3</span>",
     );
   });
 

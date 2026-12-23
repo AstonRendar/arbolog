@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHotkeys } from "../notes/store/hotkeyStore";
 import type { HotkeyView } from "../shared/bindings/HotkeyView";
+import { Icon } from "../shared/ui/Icon";
 import dialogStyles from "../shared/ui/Dialog.module.css";
 import { hotkeyLabel } from "../shared/ui/hotkeyLabel";
 import { reportingErrors } from "../shared/ui/notificationStore";
@@ -108,7 +109,7 @@ export function HotkeysDialog({ commands, onClose }: HotkeysDialogProps) {
                             )
                           }
                         >
-                          ×
+                          <Icon name="close" small />
                         </button>
                       </span>
                     );
@@ -130,7 +131,7 @@ export function HotkeysDialog({ commands, onClose }: HotkeysDialogProps) {
                     title={t("hotkeys.restore", { command: name })}
                     onClick={() => change(command.id, null)}
                   >
-                    ↺
+                    <Icon name="restore" />
                   </button>
                 )}
                 <button
@@ -142,7 +143,7 @@ export function HotkeysDialog({ commands, onClose }: HotkeysDialogProps) {
                     dialog.current?.focus();
                   }}
                 >
-                  +
+                  <Icon name="plus" />
                 </button>
               </li>
             );

@@ -52,9 +52,9 @@ describe("PropertiesView", () => {
 
     // Assert
     expect(rows.map((row) => row.textContent)).toEqual([
-      "⌗tags3",
-      "≡tipo2",
-      "#edad1",
+      "tags3",
+      "tipo2",
+      "edad1",
     ]);
   });
 

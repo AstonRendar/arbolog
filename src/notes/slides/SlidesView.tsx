@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Preview } from "../editor/Preview";
 import { slidesOf } from "./slides";
 import styles from "./SlidesView.module.css";
+import { Icon } from "../../shared/ui/Icon";
 
 type SlidesViewProps = {
   path: string;
@@ -69,7 +70,7 @@ export function SlidesView({ path, source, onClose }: SlidesViewProps) {
           disabled={index === 0}
           onClick={() => move(-1)}
         >
-          ‹
+          <Icon name="chevronLeft" />
         </button>
         <span>
           {index + 1} / {slides.length}
@@ -80,10 +81,10 @@ export function SlidesView({ path, source, onClose }: SlidesViewProps) {
           disabled={index === last}
           onClick={() => move(1)}
         >
-          ›
+          <Icon name="chevronRight" />
         </button>
         <button type="button" aria-label={t("common.close")} onClick={onClose}>
-          ✕
+          <Icon name="close" />
         </button>
       </nav>
     </div>,

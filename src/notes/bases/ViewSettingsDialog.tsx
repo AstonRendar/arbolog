@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { FilterSettingsView } from "../../shared/bindings/FilterSettingsView";
 import type { SortSettingView } from "../../shared/bindings/SortSettingView";
 import type { ViewSettingsView } from "../../shared/bindings/ViewSettingsView";
+import { Icon } from "../../shared/ui/Icon";
 import dialogStyles from "../../shared/ui/Dialog.module.css";
 import { DialogFrame } from "../../shared/ui/Dialog";
 import { columnLabel } from "./BaseCell";
@@ -88,7 +89,7 @@ export function ViewSettingsDialog({
                     change({ order: moved(settings.order, index, -1) })
                   }
                 >
-                  ↑
+                  <Icon name="arrowUp" />
                 </button>
                 <button
                   type="button"
@@ -100,7 +101,7 @@ export function ViewSettingsDialog({
                     change({ order: moved(settings.order, index, 1) })
                   }
                 >
-                  ↓
+                  <Icon name="arrowDown" />
                 </button>
                 <button
                   type="button"
@@ -111,7 +112,7 @@ export function ViewSettingsDialog({
                     })
                   }
                 >
-                  ×
+                  <Icon name="close" />
                 </button>
               </li>
             ))}
@@ -288,7 +289,7 @@ function SortRow({
         })}
         onClick={onRemove}
       >
-        ×
+        <Icon name="close" />
       </button>
     </div>
   );
@@ -354,7 +355,7 @@ function Filters({
               update(conditions.filter((_, position) => position !== index))
             }
           >
-            ×
+            <Icon name="close" />
           </button>
         </div>
       ))}

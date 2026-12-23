@@ -65,6 +65,7 @@ import {
 } from "./wikilinks";
 import type { LinkTarget } from "../ui/followLink";
 import { livePreview } from "./livePreview";
+import { iconMask } from "../../shared/ui/icons";
 
 export type EditorMenuRequest = {
   x: number;
@@ -185,6 +186,7 @@ export function MarkdownEditor({
           }),
           syntaxHighlighting(markdownStyle),
           autocompletion({
+            icons: false,
             override: [
               (context) =>
                 completeNote(
@@ -749,7 +751,16 @@ const editorTheme = EditorView.theme({
   },
   ".cm-search button[name=close]": {
     color: "var(--muted)",
-    fontSize: "1.1rem",
+    fontSize: "0",
+  },
+  ".cm-search button[name=close]::before": {
+    content: '""',
+    display: "block",
+    width: "var(--icon-size-small)",
+    height: "var(--icon-size-small)",
+    backgroundColor: "currentColor",
+    WebkitMask: iconMask("close"),
+    mask: iconMask("close"),
   },
   ".cm-searchMatch": {
     backgroundColor: "color-mix(in srgb, var(--accent) 25%, transparent)",

@@ -106,12 +106,8 @@
   cursor: pointer;
 }
 
-.table th[aria-sort="ascending"] button::after {
-  content: " ↑";
-}
-
-.table th[aria-sort="descending"] button::after {
-  content: " ↓";
+.table th button svg {
+  margin-inline-start: 4px;
 }
 
 .chips {
@@ -157,14 +153,8 @@
   text-align: start;
 }
 
-.groupTitle::before {
-  content: "▾";
+.groupTitle svg {
   color: var(--muted);
-  transition: transform 0.15s ease;
-}
-
-.groupTitle[aria-expanded="false"]::before {
-  transform: rotate(-90deg);
 }
 
 .groupCount {

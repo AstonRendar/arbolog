@@ -15,6 +15,14 @@
   white-space: nowrap;
 }
 
+.commits {
+  white-space: nowrap;
+}
+
+.commits svg {
+  margin-inline: -3px;
+}
+
 .status button {
   padding: 2px 8px;
 }

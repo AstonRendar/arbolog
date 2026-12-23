@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import styles from "./PropertiesPanel.module.css";
 import type { PropertyKind } from "./propertyKind";
+import { Icon } from "../../shared/ui/Icon";
+import type { IconName } from "../../shared/ui/icons";
 
 export function TypeMenu({
   name,
@@ -41,7 +43,7 @@ export function TypeMenu({
         title={t(`properties.types.${kind}`)}
         onClick={() => setOpen(!open)}
       >
-        {ICONS[kind]}
+        <Icon name={ICONS[kind]} small />
       </button>
       {open && (
         <span role="menu" className={styles.types}>
@@ -59,7 +61,7 @@ export function TypeMenu({
               }}
             >
               <span className={styles.icon} aria-hidden="true">
-                {ICONS[type]}
+                <Icon name={ICONS[type]} small />
               </span>
               {t(`properties.types.${type}`)}
             </button>
@@ -83,14 +85,14 @@ export function isAssignable(kind: PropertyKind): kind is PropertyTypeView {
   return (ASSIGNABLE_TYPES as PropertyKind[]).includes(kind);
 }
 
-export const ICONS: Record<PropertyKind, string> = {
-  text: "≡",
-  list: "☰",
-  number: "#",
-  checkbox: "☑",
-  date: "▦",
-  dateTime: "◷",
-  tags: "⌗",
-  aliases: "↪",
-  object: "{}",
+export const ICONS: Record<PropertyKind, IconName> = {
+  text: "text",
+  list: "list",
+  number: "hash",
+  checkbox: "checkbox",
+  date: "calendar",
+  dateTime: "clock",
+  tags: "tag",
+  aliases: "linkOut",
+  object: "braces",
 };

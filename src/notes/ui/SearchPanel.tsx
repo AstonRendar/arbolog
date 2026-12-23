@@ -15,6 +15,7 @@ import styles from "./SearchPanel.module.css";
 const SEARCH_DELAY_MS = 200;
 const CONTEXT_BEFORE_MATCH = 24;
 const MAX_FILES = 50;
+const TITLE_LINE = 0;
 
 type FileResult = {
   path: string;
@@ -77,7 +78,10 @@ export function SearchPanel() {
       )
     : [];
   const loading = searching && (found.query !== query || found.order !== order);
-  const groups = searching && !loading ? groupByFile(found.hits) : [];
+  const groups =
+    searching && !loading
+      ? groupByNote(found.hits, new Set(files.map((file) => file.path)))
+      : [];
 
   return (
     <section className={styles.panel} aria-label={t("search.title")}>
@@ -165,7 +169,7 @@ export function SearchPanel() {
               ) : (
                 <span className={styles.count}>
                   {groups.reduce(
-                    (total, group) => total + group.hits.length,
+                    (total, group) => total + Math.max(group.hits.length, 1),
                     0,
                   )}
                 </span>
@@ -180,7 +184,9 @@ export function SearchPanel() {
                   onClick={(event) => openFrom(event, group.path)}
                 >
                   {titleOf(group.path)}
-                  <span className={styles.count}>{group.hits.length}</span>
+                  {group.hits.length > 0 && (
+                    <span className={styles.count}>{group.hits.length}</span>
+                  )}
                 </button>
                 <ul className={styles.list}>
                   {group.hits.map((hit) => (
@@ -245,20 +251,23 @@ export function matchingFiles(paths: string[], query: string): FileResult[] {
     }));
 }
 
-function groupByFile(hits: SearchHitView[]): HitGroup[] {
-  const groups: HitGroup[] = [];
+function groupByNote(
+  hits: SearchHitView[],
+  foundByName: Set<string>,
+): HitGroup[] {
+  const groups = new Map<string, HitGroup>();
   for (const hit of hits) {
-    if (hit.line === 0) {
+    const isTitle = hit.line === TITLE_LINE;
+    if (isTitle && foundByName.has(hit.path)) {
       continue;
     }
-    const group = groups.find((candidate) => candidate.path === hit.path);
-    if (group) {
+    const group = groups.get(hit.path) ?? { path: hit.path, hits: [] };
+    groups.set(hit.path, group);
+    if (!isTitle) {
       group.hits.push(hit);
-    } else {
-      groups.push({ path: hit.path, hits: [hit] });
     }
   }
-  return groups;
+  return [...groups.values()];
 }
 
 function highlightPositions(text: string, positions: number[]): ReactNode[] {

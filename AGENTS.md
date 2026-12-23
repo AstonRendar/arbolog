@@ -518,8 +518,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Sidebar: the file tree (indent guides per open folder) or, with `⌕` / `Mod+Shift+F`, the
   search panel: files by fuzzy name (`fuzzyMatch`: letters in order, word starts and
   consecutive letters score higher, at most one jump into the middle of a word; folders
-  are matched only when the query has a `/`) and note text grouped by file. `Mod+O`
-  uses the same file matching.
+  are matched only when the query has a `/`) and note text grouped by file. A note that matches
+  without a line to show (a tag or a property of its YAML, `path:`, `task:`) is listed by its
+  title, unless the files already have it. `Mod+O` uses the same file matching.
 - Icons are inline SVGs in `shared/ui/Icon.tsx`, not emoji. The window has
   `dragDropEnabled: false` so files dropped from the system reach the editor's HTML drop
   events instead of Tauri's native handler.

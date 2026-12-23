@@ -9,6 +9,26 @@
       content="Arbolog is a free, open-source Markdown notes app compatible with Obsidian vaults. Your notes live in a Git repository: automatic commit, pull and push, full history and sync across macOS, Linux, Windows and Android."
     />
     <link rel="canonical" href="https://astonrendar.github.io/arbolog/" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://astonrendar.github.io/arbolog/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://astonrendar.github.io/arbolog/es/"
+    />
+    <link
+      rel="alternate"
+      hreflang="ca"
+      href="https://astonrendar.github.io/arbolog/ca/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://astonrendar.github.io/arbolog/"
+    />
     <link rel="icon" href="arbolog.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-256.png" />
     <meta name="theme-color" content="#1c6e4f" />
@@ -28,6 +48,7 @@
       content="An Obsidian-compatible notes app where every vault is a Git repository. Automatic sync, full history, no proprietary sync service."
     />
     <meta property="og:url" content="https://astonrendar.github.io/arbolog/" />
+    <meta property="og:locale" content="en_GB" />
     <meta
       property="og:image"
       content="https://astonrendar.github.io/arbolog/og-image.png"
@@ -43,150 +64,22 @@
         "applicationCategory": "ProductivityApplication",
         "operatingSystem": "macOS, Linux, Windows, Android",
         "url": "https://astonrendar.github.io/arbolog/",
+        "inLanguage": "en",
         "downloadUrl": "https://github.com/AstonRendar/arbolog/releases/latest",
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
       }
     </script>
 
-    <style>
-      :root {
-        --bg: #f6faf8;
-        --fg: #0a1511;
-        --muted: #3d524a;
-        --card: #ffffff;
-        --border: #d5e6de;
-        --accent: #1c6e4f;
-        --accent-fg: #ffffff;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0b1310;
-          --fg: #e6f2ec;
-          --muted: #a3bcb1;
-          --card: #121d19;
-          --border: #22362e;
-          --accent: #56c595;
-          --accent-fg: #0a1511;
-        }
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family:
-          system-ui,
-          -apple-system,
-          "Segoe UI",
-          Roboto,
-          sans-serif;
-        line-height: 1.6;
-        background: var(--bg);
-        color: var(--fg);
-      }
-      main,
-      footer {
-        max-width: 960px;
-        margin: 0 auto;
-        padding: 0 24px;
-      }
-      a {
-        color: var(--accent);
-      }
-      .hero {
-        text-align: center;
-        padding: 72px 0 48px;
-      }
-      .hero img {
-        width: 96px;
-        height: auto;
-      }
-      h1 {
-        font-size: clamp(2.2rem, 5vw, 3.2rem);
-        margin: 16px 0 8px;
-        letter-spacing: -0.02em;
-      }
-      .tagline {
-        font-size: 1.25rem;
-        color: var(--muted);
-        max-width: 640px;
-        margin: 0 auto 32px;
-      }
-      .actions {
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
-      .button {
-        display: inline-block;
-        padding: 12px 24px;
-        border-radius: 8px;
-        font-weight: 600;
-        text-decoration: none;
-        border: 1px solid var(--accent);
-      }
-      .button.primary {
-        background: var(--accent);
-        color: var(--accent-fg);
-      }
-      .status {
-        margin-top: 16px;
-        font-size: 0.9rem;
-        color: var(--muted);
-      }
-      h2 {
-        font-size: 1.6rem;
-        margin: 56px 0 20px;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 16px;
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-      }
-      .card h3 {
-        margin: 0 0 8px;
-        font-size: 1.1rem;
-      }
-      .card p {
-        margin: 0;
-        color: var(--muted);
-      }
-      code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.9em;
-      }
-      ol li {
-        margin-bottom: 6px;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
-      th,
-      td {
-        text-align: left;
-        padding: 10px 8px;
-        border-bottom: 1px solid var(--border);
-        vertical-align: top;
-      }
-      footer {
-        padding-top: 48px;
-        padding-bottom: 48px;
-        color: var(--muted);
-        font-size: 0.9rem;
-      }
-    </style>
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <main>
+      <nav class="languages" aria-label="Language">
+        <a href="./" hreflang="en" lang="en" aria-current="true">English</a>
+        <a href="es/" hreflang="es" lang="es">Español</a>
+        <a href="ca/" hreflang="ca" lang="ca">Català</a>
+      </nav>
       <section class="hero">
         <img src="arbolog.svg" alt="Arbolog logo" width="128" height="128" />
         <h1>Arbolog</h1>
@@ -388,21 +281,6 @@
         >Report an issue</a
       >
     </footer>
-    <script>
-      fetch("https://api.github.com/repos/AstonRendar/arbolog/releases/latest")
-        .then((response) => (response.ok ? response.json() : null))
-        .then((release) => {
-          if (!release) return;
-          document.getElementById("release-version").textContent =
-            ` (${release.tag_name})`;
-          for (const link of document.querySelectorAll("a[data-asset]")) {
-            const asset = release.assets.find((candidate) =>
-              candidate.name.endsWith(link.dataset.asset),
-            );
-            if (asset) link.href = asset.browser_download_url;
-          }
-        })
-        .catch(() => {});
-    </script>
+    <script src="download.js"></script>
   </body>
 </html>

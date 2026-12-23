@@ -556,7 +556,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Pop-out windows (desktop only, `canOpenWindows`): the tab menu's "Move to new window" and
   `workspace:move-to-new-window` open the file in a `popout-*` window (`windowGateway`, capability
   `core:webview:allow-create-webview-window`) that loads `index.html?vault=…&file=…`; `main.tsx`
-  renders `PopoutWorkspace` there: only the panes, following file changes and flush requests,
+  renders `PopoutWorkspace` there: the panes and the side panel, following file changes and flush requests,
   without remembering its tabs (`stopRememberingLayout`). Every window shares the core's open
   vault and lock.
 - **My vaults** and **Recent vaults** are different lists (decision of 2026-12-23). `MyVaultsDialog`
@@ -675,6 +675,16 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   leaves the link and the popover, or with `Escape`.
 - Footnotes panel: `[^label]:` definitions and inline `^[…]` footnotes of the open note
   (`footnotesOf`); a click reveals the line.
+- Side panel (`SidePanel`, `useSidePanel`): the properties of the open note live here, never above its
+  text (decision of 2026-12-23): on a phone the fields and the keyboard left no room for the note. The
+  Properties tab, the first one and the default, holds the note's fields (`NoteProperties`), editable
+  while the note is in edit mode and with links to follow in preview, and every property of the vault
+  (`PropertiesView`). The editor store keeps what both sides share per pane: `mode`, `head` (properties
+  and where the body starts) and `writeProperties`, which writes to the note the fields belong to even
+  if another one is opened meanwhile. Up to 900 px wide the panel covers the note: the button at the
+  end of the tabs opens it, and it closes when tapping outside, opening another note, going to a
+  place in this one or searching. `propertiesInDocument` only decides whether the YAML is edited as text in the
+  note (`source`); `visible` and `hidden` look the same.
 - Outline: headings can be dragged onto another one to move their whole section
   before it or after its section (`moveSection`). The editor and the preview report the
   body line at the top of the screen (`viewLine`, `viewedLine` in the editor store), and the
@@ -921,7 +931,7 @@ renaming a note updates links to it.
 **Phase 3 — Android.** Vaults in app storage (clone-based), Android credential store,
 mobile layout.
 
-**Phase 4 — Properties and Bases.** Frontmatter properties shown as fields when reading
+**Phase 4 — Properties and Bases.** Frontmatter properties shown as fields in the side panel when reading
 and edited as a form (text, list, number, checkbox, date, date and time, tags, aliases),
 value suggestions from the vault, property types in `.obsidian/types.json`, properties
 view; `.base` files with every view type (table, cards, list, kanban), the full

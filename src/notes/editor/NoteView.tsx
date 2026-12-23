@@ -1,13 +1,9 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
-import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
-import type { PropertyView } from "../../shared/bindings/PropertyView";
 import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { pastedImageName } from "../images/imageFiles";
-import { PropertiesPanel } from "../properties/PropertiesPanel";
 import { findFileBookmark, useBookmarks } from "../store/bookmarkStore";
 import { usePropertiesDisplay } from "../store/propertiesDisplayStore";
 import { useReveal } from "../store/revealStore";
@@ -19,7 +15,6 @@ import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { EditorContext, isActiveEditor, useEditor } from "../store/editorStore";
-import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
 import { EditorMenu } from "./EditorMenu";
@@ -41,9 +36,6 @@ import styles from "./NoteView.module.css";
 import { bodyOf, countWords, subpathLine } from "./outline";
 import { Preview } from "./Preview";
 
-type Mode = "edit" | "preview";
-type Head = NotePropertiesView & { content: string };
-
 export function NoteView() {
   const { t } = useTranslation();
   const editorKey = useContext(EditorContext);
@@ -51,13 +43,16 @@ export function NoteView() {
   const draft = useEditor((state) => state.draft);
   const edit = useEditor((state) => state.edit);
   const viewLine = useEditor((state) => state.viewLine);
+  const mode = useEditor((state) => state.mode);
+  const show = useEditor((state) => state.show);
+  const head = useEditor((state) => state.head);
+  const readHead = useEditor((state) => state.readHead);
   const entries = useVault((state) => state.entries);
   const vault = useVault((state) => state.vault);
   const folds = useMemo(
     () => (vault && path ? readFolds(vault.path, path) : []),
     [vault, path],
   );
-  const catalog = usePropertyCatalog((state) => state.catalog);
   const imageUrls = useImages((state) => state.urls);
   const bookmarks = useBookmarks((state) => state.items);
   const display = usePropertiesDisplay((state) => state.display);
@@ -70,13 +65,7 @@ export function NoteView() {
   const pendingReveal = useReveal((state) => state.pending);
   const [pickingTemplate, setPickingTemplate] = useState(false);
   const [menu, setMenu] = useState<EditorMenuRequest | null>(null);
-  const [mode, setMode] = useState<Mode>("edit");
-  const [head, setHead] = useState<Head | null>(null);
   const [tags, setTags] = useState<string[]>([]);
-
-  useEffect(() => {
-    void reportingErrors(() => usePropertyCatalog.getState().load());
-  }, [path]);
 
   useEffect(() => {
     if (
@@ -106,7 +95,7 @@ export function NoteView() {
         if (pending === null || !isActiveEditor(editorKey)) {
           return;
         }
-        setMode("edit");
+        show("edit");
         if (pending === "template") {
           handled();
           setPickingTemplate(true);
@@ -124,21 +113,12 @@ export function NoteView() {
           void reportingErrors(() => useRecorder.getState().toggle());
         }
       }),
-    [editorKey],
+    [editorKey, show],
   );
 
   useEffect(() => {
-    let current = true;
-    void reportingErrors(async () => {
-      const read = await notesGateway.readProperties(draft);
-      if (current) {
-        setHead({ ...read, content: draft });
-      }
-    });
-    return () => {
-      current = false;
-    };
-  }, [draft]);
+    void reportingErrors(readHead);
+  }, [draft, readHead]);
 
   if (path === null) {
     return null;
@@ -156,8 +136,6 @@ export function NoteView() {
       ? conflictCopyOf
       : null;
   const source = display === "source" && mode === "edit";
-  const showsProperties =
-    display === "visible" || (display === "source" && mode === "preview");
   const bodyStart = source ? 0 : (head?.bodyStart ?? 0);
   const body = draft.slice(bodyStart);
 
@@ -199,7 +177,7 @@ export function NoteView() {
         minute: now.getMinutes(),
       });
       const read = await notesGateway.readProperties(inserted.content);
-      setHead({ ...read, content: inserted.content });
+      useEditor.setState({ head: read });
       edit(inserted.content);
       useReveal
         .getState()
@@ -216,18 +194,6 @@ export function NoteView() {
       );
       await useVault.getState().refresh();
     });
-  const changeType = (name: string, kind: PropertyTypeView) =>
-    void reportingErrors(async () => {
-      await notesGateway.setPropertyType(name, kind);
-      await usePropertyCatalog.getState().load();
-    });
-  const changeProperties = (properties: PropertyView[]) => {
-    void reportingErrors(async () => {
-      const current = useEditor.getState().draft;
-      edit(await notesGateway.writeProperties(current, properties));
-      await usePropertyCatalog.getState().load();
-    });
-  };
 
   return (
     <section
@@ -283,7 +249,7 @@ export function NoteView() {
               key={option}
               type="button"
               aria-pressed={mode === option}
-              onClick={() => setMode(option)}
+              onClick={() => show(option)}
             >
               {t(`editor.${option}`)}
             </button>
@@ -300,19 +266,8 @@ export function NoteView() {
         <div />
       ) : (
         <div className={styles.content}>
-          {!showsProperties ? null : head.valid ? (
-            <PropertiesPanel
-              properties={head.properties}
-              catalog={catalog}
-              editable={mode === "edit"}
-              onChange={changeProperties}
-              onChangeType={changeType}
-              onFollow={followLink}
-            />
-          ) : (
-            <p role="alert" className={styles.invalidProperties}>
-              {t("properties.invalid")}
-            </p>
+          {!head.valid && !source && (
+            <p role="alert">{t("properties.invalid")}</p>
           )}
           {mode === "edit" ? (
             <MarkdownEditor

@@ -22,6 +22,7 @@ import { useAccount } from "../../sync/store/accountStore";
 import { usePublication } from "../../sync/store/publicationStore";
 import { useSync } from "../../sync/store/syncStore";
 import { usePlatform } from "../../workspace/platformStore";
+import { useSidePanel } from "../../workspace/sidePanelStore";
 import { useNotifications } from "../ui/notificationStore";
 
 export function resetStores() {
@@ -51,4 +52,5 @@ export function resetStores() {
   useAccount.getState().cancelSignIn();
   useAccount.setState(useAccount.getInitialState(), true);
   usePlatform.setState(usePlatform.getInitialState(), true);
+  useSidePanel.setState(useSidePanel.getInitialState(), true);
 }

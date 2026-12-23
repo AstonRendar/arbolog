@@ -57,6 +57,7 @@
     "rename": "Renombrar",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar «{{name}}»? Podrás recuperarla del historial si ya se había sincronizado.",
+    "deleted": "Se ha eliminado «{{name}}».",
     "newBase": "Nueva base",
     "newCanvas": "Nuevo lienzo"
   },

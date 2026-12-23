@@ -57,6 +57,7 @@
     "rename": "Rename",
     "delete": "Delete",
     "deleteConfirm": "Delete “{{name}}”? You can recover it from the history once it has been synchronised.",
+    "deleted": "“{{name}}” was deleted.",
     "newBase": "New base",
     "newCanvas": "New canvas"
   },

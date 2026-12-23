@@ -24,6 +24,9 @@ describe("editor store", () => {
       const values = (args ?? {}) as Record<string, unknown>;
       calls.push({ command, args: values });
       if (command === "notes_read_note") {
+        if (!((values.path as string) in disk)) {
+          throw { code: "not_found", params: { path: values.path } };
+        }
         return disk[values.path as string];
       }
       if (command === "notes_write_properties") {
@@ -221,6 +224,19 @@ describe("editor store", () => {
     // Assert
     expect(saves()).toEqual([{ path: "ideas.md", content: "edited" }]);
     expect(editorFor("2").getState().draft).toBe("from another device");
+  });
+
+  it("does not complain about a missing note it no longer shows", async () => {
+    // Arrange
+    await useEditor.getState().load("ideas.md");
+    delete disk["ideas.md"];
+
+    // Act
+    const reloading = useEditor.getState().reloadIfChanged(["ideas.md"]);
+    useEditor.getState().forget();
+
+    // Assert
+    await expect(reloading).resolves.toBeUndefined();
   });
 
   function saves() {

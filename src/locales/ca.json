@@ -57,6 +57,7 @@
     "rename": "Canviar el nom",
     "delete": "Eliminar",
     "deleteConfirm": "Vols eliminar «{{name}}»? La podràs recuperar de l'historial si ja s'havia sincronitzat.",
+    "deleted": "S'ha eliminat «{{name}}».",
     "newBase": "Nova base",
     "newCanvas": "Nou llenç"
   },

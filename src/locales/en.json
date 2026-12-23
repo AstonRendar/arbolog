@@ -31,7 +31,8 @@
   "layout": {
     "selectNote": "Select or create a note.",
     "closeVault": "Close vault",
-    "showNotes": "Show notes"
+    "showNotes": "Show notes",
+    "showPanel": "Show side panel"
   },
   "vaults": {
     "placeholder": "Find a vault…",
@@ -227,7 +228,6 @@
     "remote": "Remote repository",
     "versionFolder": "Version this folder",
     "propertiesInDocument": "Properties in document",
-    "propertiesVisible": "Visible",
     "propertiesHidden": "Hidden",
     "propertiesSource": "Source",
     "spellcheck": "Spellcheck",
@@ -353,6 +353,7 @@
   },
   "properties": {
     "title": "Properties",
+    "all": "All properties",
     "add": "Add property",
     "name": "Property name",
     "remove": "Remove {{name}}",

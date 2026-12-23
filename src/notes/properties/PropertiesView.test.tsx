@@ -91,7 +91,7 @@ describe("PropertiesView", () => {
     const i18n = await createI18n("en");
     render(
       <I18nextProvider i18n={i18n}>
-        <PropertiesView />
+        <PropertiesView path="ana.md" />
       </I18nextProvider>,
     );
   }

@@ -576,6 +576,7 @@ describe("navigation, history, sync and settings", () => {
     await openNote("projects/plan.md");
 
     // Act
+    await userEvent.click(screen.getByRole("tab", { name: "Backlinks" }));
     const panel = await screen.findByRole("tabpanel", { name: "Backlinks" });
     await userEvent.click(
       within(panel).getByRole("button", { name: /see \[\[plan\]\]/ }),
@@ -588,6 +589,7 @@ describe("navigation, history, sync and settings", () => {
   it("links an unlinked mention of the open note", async () => {
     // Arrange
     await openNote("projects/plan.md");
+    await userEvent.click(screen.getByRole("tab", { name: "Backlinks" }));
     const panel = await screen.findByRole("tabpanel", { name: "Backlinks" });
     await userEvent.click(
       within(panel).getByText("Unlinked mentions (1)", { exact: false }),
@@ -757,10 +759,11 @@ describe("navigation, history, sync and settings", () => {
       within(dialog).getByLabelText("Theme"),
       "dark",
     );
-    await userEvent.selectOptions(
-      within(dialog).getByLabelText("Properties in document"),
-      "source",
-    );
+    const properties = within(dialog).getByLabelText("Properties in document");
+    const choices = within(properties)
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    await userEvent.selectOptions(properties, "source");
     const minutes = within(dialog).getByLabelText(
       "Sync every (minutes, 0 = off)",
     );
@@ -780,6 +783,7 @@ describe("navigation, history, sync and settings", () => {
     await waitFor(() =>
       expect(document.documentElement.dataset.theme).toBe("dark"),
     );
+    expect(choices).toEqual(["Hidden", "Source"]);
     expect(called("notes_set_properties_display")).toEqual([
       { mode: "source" },
     ]);

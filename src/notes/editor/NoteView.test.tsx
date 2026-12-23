@@ -20,8 +20,6 @@ import { useReveal } from "../store/revealStore";
 import { useSearch } from "../store/searchStore";
 import { useVault } from "../store/vaultStore";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
-import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
-import type { PropertyView } from "../../shared/bindings/PropertyView";
 import { NoteView } from "./NoteView";
 import { followLink } from "../ui/followLink";
 
@@ -37,32 +35,6 @@ const NOTES: Record<string, string> = {
   "plan (conflict 2026-12-07 1030).md": "Plan\nremoto",
   "viaje.md": "# Viaje\n## Día 1\nLlegada\n## Día 2\nExcursión a Ostia\n",
 };
-const PROPERTIES: PropertyView[] = [
-  { key: "tipo", value: { type: "text", value: "personaje" } },
-  {
-    key: "tags",
-    value: { type: "list", items: [{ type: "text", value: "saga" }] },
-  },
-  { key: "edad", value: { type: "number", value: 42 } },
-  { key: "activo", value: { type: "boolean", value: true } },
-  { key: "nacido", value: { type: "text", value: "1024-03-04" } },
-  { key: "mentor", value: { type: "text", value: "[[Bruno|El maestro]]" } },
-  {
-    key: "datos",
-    value: {
-      type: "map",
-      entries: [{ key: "nivel", value: { type: "number", value: 3 } }],
-    },
-  },
-  { key: "vacío", value: { type: "null" } },
-];
-const CATALOG: PropertySummaryView[] = [
-  { name: "tipo", kind: "text", count: 2, values: ["lugar", "personaje"] },
-  { name: "tags", kind: "tags", count: 1, values: ["saga"] },
-  { name: "nacido", kind: "date", count: 1, values: [] },
-  { name: "edad", kind: "number", count: 1, values: [] },
-  { name: "aliases", kind: "aliases", count: 1, values: [] },
-];
 
 function bodyOf(content: string): string {
   return content.startsWith("---\n")
@@ -78,7 +50,7 @@ function readProperties(content: string): NotePropertiesView {
     return { properties: [], bodyStart: 0, valid: true };
   }
   return {
-    properties: content.startsWith(HEAD) ? PROPERTIES : [],
+    properties: [],
     bodyStart: content.length - bodyOf(content).length,
     valid: true,
   };
@@ -86,8 +58,6 @@ function readProperties(content: string): NotePropertiesView {
 
 describe("NoteView", () => {
   let followed: string[];
-  let written: PropertyView[][];
-  let typed: Record<string, unknown>[];
   let insertions: Record<string, unknown>[];
   let created: Record<string, unknown>[];
   let saved: Record<string, unknown>[];
@@ -95,8 +65,6 @@ describe("NoteView", () => {
   beforeEach(() => {
     resetStores();
     followed = [];
-    written = [];
-    typed = [];
     insertions = [];
     created = [];
     saved = [];
@@ -109,19 +77,8 @@ describe("NoteView", () => {
         if (command === "notes_read_properties") {
           return readProperties(values.content as string);
         }
-        if (command === "notes_write_properties") {
-          written.push(values.properties as PropertyView[]);
-          return `${HEAD}${bodyOf(values.content as string)}`;
-        }
-        if (command === "notes_list_properties") {
-          return CATALOG;
-        }
         if (command === "notes_list_tags") {
           return [{ name: "saga", count: 1 }];
-        }
-        if (command === "notes_set_property_type") {
-          typed.push(values);
-          return null;
         }
         if (command === "notes_follow_link") {
           followed.push(values.target as string);
@@ -409,176 +366,53 @@ describe("NoteView", () => {
     expect(screen.getByRole("textbox")).toBeInTheDocument();
   });
 
-  it("shows the properties as fields when reading and the body alone", async () => {
+  it("leaves the properties to the side panel, reading and editing", async () => {
     // Arrange
     await renderNote("ana.md");
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
-
-    // Assert
-    const panel = screen.getByRole("region", { name: "Properties" });
-    expect(panel).toHaveTextContent("personaje");
-    expect(panel).toHaveTextContent("saga");
-    expect(panel).toHaveTextContent("42");
-    expect(panel).toHaveTextContent("nivel: 3");
-    expect(screen.getByRole("checkbox")).toBeChecked();
-    expect(screen.queryByText(/tipo: personaje/)).not.toBeInTheDocument();
-    expect(screen.getByText("Ana's story")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "El maestro" }));
-    expect(followed).toEqual(["Bruno"]);
-  });
-
-  it("edits the body without touching the properties block", async () => {
-    // Arrange
-    await renderNote("ana.md");
-
-    // Act
-    const editor = document.querySelector(".cm-content") as HTMLElement;
-    const shown = editor.textContent;
-
-    // Assert
-    expect(shown).toBe("Ana's story");
-    expect(screen.getByRole("combobox", { name: "tipo" })).toHaveValue(
-      "personaje",
-    );
-  });
-
-  it("hides the properties when the vault says so", async () => {
-    // Arrange
-    usePropertiesDisplay.setState({ display: "hidden" });
-    await renderNote("ana.md");
-
-    // Act
-    const shownWhileEditing =
-      document.querySelector(".cm-content")?.textContent;
-    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
-
-    // Assert
-    expect(shownWhileEditing).toBe("Ana's story");
-    expect(screen.queryByRole("region", { name: "Properties" })).toBeNull();
-    expect(screen.getByText("Ana's story")).toBeInTheDocument();
-  });
-
-  it("edits the properties as YAML in source mode and shows them as fields when reading", async () => {
-    // Arrange
-    usePropertiesDisplay.setState({ display: "source" });
-    await renderNote("ana.md");
-
-    // Act
-    const editor = document.querySelector(".cm-content") as HTMLElement;
-    const shownWhileEditing = editor.textContent;
-    const panelWhileEditing = screen.queryByRole("region", {
+    const editing = document.querySelector(".cm-content")?.textContent;
+    const fieldsWhileEditing = screen.queryByRole("region", {
       name: "Properties",
     });
     await userEvent.click(screen.getByRole("button", { name: "Preview" }));
 
     // Assert
-    expect(shownWhileEditing).toContain("tipo: personaje");
-    expect(shownWhileEditing).toContain("Ana's story");
-    expect(panelWhileEditing).toBeNull();
-    expect(
-      screen.getByRole("region", { name: "Properties" }),
-    ).toHaveTextContent("personaje");
+    expect(editing).toBe("Ana's story");
+    expect(fieldsWhileEditing).toBeNull();
+    expect(screen.queryByRole("region", { name: "Properties" })).toBeNull();
+    expect(screen.queryByText(/tipo: personaje/)).not.toBeInTheDocument();
+    expect(screen.getByText("Ana's story")).toBeInTheDocument();
   });
 
-  it("writes changed, added and removed properties back into the note", async () => {
+  it("edits the body without touching the properties block", async () => {
     // Arrange
     await renderNote("ana.md");
-    const tipo = screen.getByRole("combobox", { name: "tipo" });
+    const editor = EditorView.findFromDOM(
+      document.querySelector(".cm-editor") as HTMLElement,
+    );
 
     // Act
-    await userEvent.clear(tipo);
-    await userEvent.type(tipo, "lugar{Enter}");
-    await userEvent.click(screen.getByRole("checkbox", { name: "activo" }));
-    await userEvent.click(screen.getByRole("button", { name: "Remove saga" }));
-    await userEvent.type(
-      screen.getByRole("combobox", { name: "Add a value to tags" }),
-      "norte{Enter}",
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Remove vacío" }));
-    await userEvent.click(screen.getByRole("button", { name: /Add property/ }));
-    await userEvent.type(
-      screen.getByRole("combobox", { name: "Property name" }),
-      "aliases{Enter}",
-    );
+    editor?.dispatch({ changes: { from: 0, insert: "Now, " } });
 
     // Assert
-    await waitFor(() => expect(written).toHaveLength(6));
-    expect(written[0]?.[0]).toEqual({
-      key: "tipo",
-      value: { type: "text", value: "lugar" },
-    });
-    expect(written[1]?.[3]).toEqual({
-      key: "activo",
-      value: { type: "boolean", value: false },
-    });
-    expect(written[2]?.[1]?.value).toEqual({ type: "list", items: [] });
-    expect(written[3]?.[1]?.value).toEqual({
-      type: "list",
-      items: [
-        { type: "text", value: "saga" },
-        { type: "text", value: "norte" },
-      ],
-    });
-    expect(written[4]?.map((property) => property.key)).not.toContain("vacío");
-    expect(written[5]?.at(-1)).toEqual({
-      key: "aliases",
-      value: { type: "list", items: [] },
-    });
-    expect(useEditor.getState().draft).toBe(`${HEAD}Ana's story`);
+    expect(useEditor.getState().draft).toBe(`${HEAD}Now, Ana's story`);
   });
 
-  it("renames properties and converts numbers", async () => {
+  it("edits the properties as YAML in source mode and hides them when reading", async () => {
     // Arrange
+    usePropertiesDisplay.setState({ display: "source" });
     await renderNote("ana.md");
 
     // Act
-    const name = screen.getAllByRole("textbox", {
-      name: "Property name",
-    })[0] as HTMLElement;
-    await userEvent.clear(name);
-    await userEvent.type(name, "clase{Enter}");
-    const age = screen.getByRole("spinbutton", { name: "edad" });
-    await userEvent.clear(age);
-    await userEvent.type(age, "43{Enter}");
-    const born = screen.getByLabelText("nacido");
-    await userEvent.clear(born);
+    const editing = document.querySelector(".cm-content")?.textContent;
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
 
     // Assert
-    await waitFor(() => expect(written).toHaveLength(3));
-    expect(written[0]?.[0]?.key).toBe("clase");
-    expect(written[1]?.[2]).toEqual({
-      key: "edad",
-      value: { type: "number", value: 43 },
-    });
-    expect(written[2]?.[4]).toEqual({ key: "nacido", value: { type: "null" } });
-  });
-
-  it("changes the type of a property for the whole vault from its icon", async () => {
-    // Arrange
-    await renderNote("ana.md");
-
-    // Act
-    await userEvent.click(
-      screen.getByRole("button", { name: "Type of tipo: Text" }),
-    );
-    await userEvent.click(screen.getByRole("menuitemradio", { name: "List" }));
-    await userEvent.click(
-      screen.getByRole("button", { name: "Type of nacido: Date" }),
-    );
-    await userEvent.click(
-      screen.getByRole("menuitemradio", { name: "Date & time" }),
-    );
-
-    // Assert
-    expect(typed).toEqual([
-      { name: "tipo", kind: "multitext" },
-      { name: "nacido", kind: "datetime" },
-    ]);
-    expect(
-      screen.queryByRole("button", { name: /^Type of tags/ }),
-    ).not.toBeInTheDocument();
+    expect(editing).toContain("tipo: personaje");
+    expect(editing).toContain("Ana's story");
+    expect(screen.queryByText(/tipo: personaje/)).not.toBeInTheDocument();
+    expect(screen.getByText("Ana's story")).toBeInTheDocument();
   });
 
   it("warns about a malformed properties block and keeps it as text", async () => {

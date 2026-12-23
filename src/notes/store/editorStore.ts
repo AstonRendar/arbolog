@@ -1,21 +1,31 @@
 import { createContext, useContext } from "react";
 import { create, useStore, type StoreApi } from "zustand";
 import { createStore } from "zustand/vanilla";
+import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
+import type { PropertyView } from "../../shared/bindings/PropertyView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 
 export const AUTOSAVE_DELAY_MS = 600;
 
+export type EditorMode = "edit" | "preview";
+
 type EditorState = {
   path: string | null;
   saved: string;
   draft: string;
+  mode: EditorMode;
+  /** The properties of the draft and where its body starts, once read. */
+  head: NotePropertiesView | null;
   /** The body line at the top of the note on screen, in the editor or the preview. */
   viewedLine: number;
   isDirty: () => boolean;
   load: (path: string) => Promise<void>;
   edit: (text: string) => void;
   viewLine: (line: number) => void;
+  show: (mode: EditorMode) => void;
+  readHead: () => Promise<void>;
+  writeProperties: (properties: PropertyView[]) => Promise<void>;
   flush: () => Promise<void>;
   reloadIfChanged: (paths: string[]) => Promise<void>;
   answerFlushRequest: (id: number) => Promise<void>;
@@ -98,6 +108,8 @@ function createEditor(): Editor {
     path: null,
     saved: "",
     draft: "",
+    mode: "edit",
+    head: null,
     viewedLine: 1,
     isDirty: () => get().draft !== get().saved,
     load: async (path) => {
@@ -129,6 +141,23 @@ function createEditor(): Editor {
         set({ viewedLine: line });
       }
     },
+    show: (mode) => set({ mode }),
+    readHead: async () => {
+      const { draft } = get();
+      const head = await notesGateway.readProperties(draft);
+      if (get().draft === draft) {
+        set({ head });
+      }
+    },
+    writeProperties: async (properties) => {
+      const { path, draft } = get();
+      const content = await notesGateway.writeProperties(draft, properties);
+      if (get().path === path) {
+        get().edit(content);
+      } else if (path !== null) {
+        await notesGateway.saveNote(path, content);
+      }
+    },
     flush: async () => {
       cancelAutosave();
       const { path, draft } = get();
@@ -158,7 +187,14 @@ function createEditor(): Editor {
     },
     reset: () => {
       cancelAutosave();
-      set({ path: null, saved: "", draft: "", viewedLine: 1 });
+      set({
+        path: null,
+        saved: "",
+        draft: "",
+        mode: "edit",
+        head: null,
+        viewedLine: 1,
+      });
     },
   }));
   return editor;

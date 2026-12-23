@@ -26,6 +26,17 @@ describe("editor store", () => {
       if (command === "notes_read_note") {
         return disk[values.path as string];
       }
+      if (command === "notes_write_properties") {
+        return new Promise((resolve) =>
+          setTimeout(
+            () => resolve(`${values.content as string} with properties`),
+            5,
+          ),
+        );
+      }
+      if (command === "notes_read_properties") {
+        return { properties: [], bodyStart: 0, valid: true };
+      }
       if (command === "notes_save_note") {
         disk[values.path as string] = values.content as string;
       }
@@ -132,6 +143,35 @@ describe("editor store", () => {
       "editor_flush_completed",
     ]);
     expect(calls.at(-1)?.args).toEqual({ id: 7 });
+  });
+
+  it("writes the properties into the note they belong to", async () => {
+    // Arrange
+    await useEditor.getState().load("ideas.md");
+    const writing = useEditor.getState().writeProperties([]);
+
+    // Act
+    await useEditor.getState().load("plan.md");
+    await writing;
+
+    // Assert
+    expect(useEditor.getState().draft).toBe("plan");
+    expect(saves()).toEqual([
+      { path: "ideas.md", content: "first with properties" },
+    ]);
+  });
+
+  it("forgets the properties read from a text that has changed since", async () => {
+    // Arrange
+    await useEditor.getState().load("ideas.md");
+    const reading = useEditor.getState().readHead();
+
+    // Act
+    useEditor.getState().edit("second");
+    await reading;
+
+    // Assert
+    expect(useEditor.getState().head).toBeNull();
   });
 
   it("keeps one editor per pane and follows the active one", async () => {

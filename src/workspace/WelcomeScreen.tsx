@@ -8,11 +8,14 @@ import { ConnectGitHub } from "../sync/ui/ConnectGitHub";
 import { GitHubAccount } from "../sync/ui/GitHubAccount";
 import { RepositoryPicker } from "../sync/ui/RepositoryPicker";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
+import type { RemoteBranchesView } from "../shared/bindings/RemoteBranchesView";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
 import { DialogFrame } from "../shared/ui/Dialog";
 import dialogStyles from "../shared/ui/Dialog.module.css";
 import { reportingErrors } from "../shared/ui/notificationStore";
+import { syncGateway } from "../sync/gateway/syncGateway";
 import { usePublication } from "../sync/store/publicationStore";
+import { CloneBranchPicker } from "./CloneBranchPicker";
 import { MyVaultsDialog } from "./MyVaultsDialog";
 import { usePlatform } from "./platformStore";
 import { SettingsDialog } from "./SettingsDialog";
@@ -33,7 +36,11 @@ export function WelcomeScreen() {
   const [form, setForm] = useState<
     "clone" | "create" | "settings" | "vaults" | null
   >(null);
-  const [cloning, setCloning] = useState(false);
+  const [busy, setBusy] = useState<"branches" | "clone" | null>(null);
+  const [choosing, setChoosing] = useState<{
+    url: string;
+    remote: RemoteBranchesView;
+  } | null>(null);
 
   const [skipped, setSkipped] = useState(
     () => localStorage.getItem(WITHOUT_GITHUB_KEY) !== null,
@@ -60,7 +67,27 @@ export function WelcomeScreen() {
     }
   };
 
-  const clone = async (capabilities: CapabilitiesView, url: string) => {
+  const chooseBranch = async (capabilities: CapabilitiesView, url: string) => {
+    setBusy("branches");
+    const remote = await reportingErrors(() =>
+      syncGateway.listRemoteBranches(url),
+    );
+    setBusy(null);
+    if (remote === undefined) {
+      return;
+    }
+    if (remote.branches.length > 1) {
+      setChoosing({ url, remote });
+    } else {
+      await clone(capabilities, url, null);
+    }
+  };
+
+  const clone = async (
+    capabilities: CapabilitiesView,
+    url: string,
+    branch: string | null,
+  ) => {
     const parent = await destinationFolder(
       capabilities,
       t("welcome.cloneDestination"),
@@ -68,14 +95,14 @@ export function WelcomeScreen() {
     if (parent === null) {
       return;
     }
-    setCloning(true);
-    await reportingErrors(() => useVault.getState().clone(url, parent));
-    setCloning(false);
+    setBusy("clone");
+    await reportingErrors(() => useVault.getState().clone(url, branch, parent));
+    setBusy(null);
   };
 
   return (
     <>
-      <main className={styles.welcome} inert={cloning}>
+      <main className={styles.welcome} inert={busy !== null}>
         <button
           type="button"
           className={styles.settings}
@@ -114,8 +141,18 @@ export function WelcomeScreen() {
         {capabilities && form === "clone" && (
           <CloneForm
             capabilities={capabilities}
-            onClone={(url) => clone(capabilities, url)}
+            onClone={(url) => chooseBranch(capabilities, url)}
             onCancel={() => setForm(null)}
+          />
+        )}
+        {capabilities && choosing && (
+          <CloneBranchPicker
+            remote={choosing.remote}
+            onPick={(branch) => {
+              setChoosing(null);
+              void clone(capabilities, choosing.url, branch);
+            }}
+            onClose={() => setChoosing(null)}
           />
         )}
         {capabilities && form === "create" && (
@@ -160,7 +197,13 @@ export function WelcomeScreen() {
         )}
         {form === "vaults" && <MyVaultsDialog onClose={() => setForm(null)} />}
       </main>
-      {cloning && (
+      {busy === "branches" && (
+        <BusyOverlay
+          message={t("welcome.checkingBranches")}
+          detail={t("welcome.checkingBranchesDetail")}
+        />
+      )}
+      {busy === "clone" && (
         <BusyOverlay
           message={t("welcome.cloning")}
           detail={t("welcome.cloningDetail")}

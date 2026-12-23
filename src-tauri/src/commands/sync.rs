@@ -7,8 +7,8 @@ use crate::errors::ErrorView;
 use crate::flush::{FlushCoordinator, FlushRequestView, FLUSH_REQUESTED, FLUSH_TIMEOUT};
 use crate::view_models::{
     AuthorizedRepositoriesView, BranchListView, CredentialKindView, HostedRepositoryView,
-    PublicationPreviewView, RepositoryStatusView, RevisionView, SignInProgressView, SignInView,
-    SyncReportView, VaultView,
+    PublicationPreviewView, RemoteBranchesView, RepositoryStatusView, RevisionView,
+    SignInProgressView, SignInView, SyncReportView, VaultView,
 };
 use crate::watcher::VaultWatcher;
 
@@ -109,15 +109,24 @@ pub async fn sync_connect_remote(
 }
 
 #[tauri::command]
+pub async fn sync_list_remote_branches(
+    arbolog: State<'_, Arc<AppArbolog>>,
+    url: String,
+) -> Result<RemoteBranchesView, ErrorView> {
+    blocking(&arbolog, move |arbolog| arbolog.remote_branches(&url)).await
+}
+
+#[tauri::command]
 pub async fn sync_clone_repository(
     app: AppHandle,
     arbolog: State<'_, Arc<AppArbolog>>,
     watcher: State<'_, VaultWatcher>,
     url: String,
+    branch: Option<String>,
     parent: String,
 ) -> Result<VaultView, ErrorView> {
     let vault = blocking(&arbolog, move |arbolog| {
-        arbolog.clone_repository(&url, &parent)
+        arbolog.clone_repository(&url, branch.as_deref(), &parent)
     })
     .await?;
     expose_vault_files(&app, &vault.path)?;

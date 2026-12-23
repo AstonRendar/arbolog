@@ -6,15 +6,15 @@ use std::path::{Path, PathBuf};
 
 use git2::build::{CheckoutBuilder, RepoBuilder};
 use git2::{
-    BranchType, Commit, ErrorCode, FetchOptions, Index, IndexAddOption, ObjectType, Odb, Oid,
-    PushOptions, Repository, RepositoryInitOptions, Signature, Sort, StatusEntry, StatusOptions,
-    Tree,
+    BranchType, Commit, Direction, ErrorClass, ErrorCode, FetchOptions, Index, IndexAddOption,
+    ObjectType, Odb, Oid, PushOptions, Remote, Repository, RepositoryInitOptions, Signature, Sort,
+    StatusEntry, StatusOptions, Tree,
 };
 
 use super::git2_authentication::{network_or_backend, Git2Authentication};
 use crate::domain::port::{
-    Conflict, Credentials, FolderContents, MergeOutcome, PushOutcome, RepositoryStatus,
-    ResolvedConflict, Revision, VersionControl, VersionControlError,
+    Conflict, Credentials, FolderContents, MergeOutcome, PushOutcome, RemoteBranches,
+    RepositoryStatus, ResolvedConflict, Revision, VersionControl, VersionControlError,
 };
 use crate::domain::service::{ChangeKind, ConflictResolution, FileChange, PendingChange};
 use crate::domain::value_object::{
@@ -77,19 +77,53 @@ impl VersionControl for Git2VersionControl {
         Ok(contents)
     }
 
+    fn remote_branches(
+        &self,
+        url: &RemoteUrl,
+        credentials: &Credentials,
+    ) -> Result<RemoteBranches, VersionControlError> {
+        let authentication = Git2Authentication::new(credentials);
+        let mut remote = Remote::create_detached(url.network_url()).map_err(backend)?;
+        let connection = remote
+            .connect_auth(Direction::Fetch, Some(authentication.callbacks()), None)
+            .map_err(|error| authentication.error(error))?;
+        let mut branches: Vec<BranchName> = connection
+            .list()
+            .map_err(|error| authentication.error(error))?
+            .iter()
+            .filter_map(|head| branch_of(head.name()))
+            .collect();
+        branches.sort_by(|a, b| a.as_str().cmp(b.as_str()));
+        let default = connection
+            .default_branch()
+            .ok()
+            .and_then(|name| name.as_str().ok().and_then(branch_of));
+        Ok(RemoteBranches { default, branches })
+    }
+
     fn clone_from(
         &self,
         url: &RemoteUrl,
+        branch: Option<&BranchName>,
         into: &WorkingDirectory,
         credentials: &Credentials,
     ) -> Result<(), VersionControlError> {
         let authentication = Git2Authentication::new(credentials);
         let mut fetch_options = FetchOptions::new();
         fetch_options.remote_callbacks(authentication.callbacks());
-        let repository = RepoBuilder::new()
-            .fetch_options(fetch_options)
+        let mut builder = RepoBuilder::new();
+        builder.fetch_options(fetch_options);
+        if let Some(branch) = branch {
+            builder.branch(branch.as_str());
+        }
+        let repository = builder
             .clone(url.network_url(), into.as_path())
-            .map_err(|error| authentication.error(error))?;
+            .map_err(|error| match branch {
+                Some(branch) if is_missing_reference(&error) => {
+                    VersionControlError::BranchNotFound(branch.clone())
+                }
+                _ => authentication.error(error),
+            })?;
         repository
             .remote_set_url(ORIGIN, url.as_str())
             .map_err(backend)?;
@@ -793,6 +827,14 @@ fn workdir(repository: &Repository) -> Result<PathBuf, VersionControlError> {
         .workdir()
         .map(Path::to_path_buf)
         .ok_or_else(|| missing("working directory"))
+}
+
+fn branch_of(reference: &str) -> Option<BranchName> {
+    BranchName::parse(reference.strip_prefix("refs/heads/")?).ok()
+}
+
+fn is_missing_reference(error: &git2::Error) -> bool {
+    error.class() == ErrorClass::Reference && error.code() == ErrorCode::NotFound
 }
 
 fn local_ref(branch: &BranchName) -> String {

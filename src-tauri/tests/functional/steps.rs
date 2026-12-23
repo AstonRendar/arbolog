@@ -199,11 +199,53 @@ fn the_app_has_a_token(world: &mut AppWorld, device: String) {
 }
 
 fn clone(world: &mut AppWorld, device: &str, url: &str) {
+    clone_branch(world, device, url, None);
+}
+
+fn clone_branch(world: &mut AppWorld, device: &str, url: &str, branch: Option<&str>) {
     let parent = world.device_folder(device).display().to_string();
-    let result = world.app(device).clone_repository(url, &parent);
+    let result = world.app(device).clone_repository(url, branch, &parent);
     if let Some(vault) = world.record(device, result) {
         world.opened.insert(device.to_string(), vault);
     }
+}
+
+#[given(expr = "the remote vault also has the branch {string}")]
+fn the_remote_also_has_a_branch(world: &mut AppWorld, branch: String) {
+    let path = world.remote.as_ref().expect("remote exists");
+    let remote = git2::Repository::open_bare(path).expect("remote opens");
+    let head = remote
+        .head()
+        .and_then(|head| head.peel_to_commit())
+        .expect("remote has a commit");
+    remote
+        .branch(&branch, &head, false)
+        .expect("branch is created");
+}
+
+#[when(expr = "the app on {string} clones the branch {string} of the remote vault")]
+fn the_app_clones_a_branch(world: &mut AppWorld, device: String, branch: String) {
+    let url = world.remote_url();
+    clone_branch(world, &device, &url, Some(&branch));
+}
+
+#[when(expr = "the app on {string} looks up the branches of {string}")]
+fn the_app_looks_up_branches(world: &mut AppWorld, device: String, url: String) {
+    let result = world.app(&device).remote_branches(&url);
+    world.record(&device, result);
+}
+
+#[then(
+    expr = "the app on {string} offers the branches {string} of the remote vault, {string} by default"
+)]
+fn the_app_offers_branches(world: &mut AppWorld, device: String, names: String, default: String) {
+    let url = world.remote_url();
+    let offered = world
+        .app(&device)
+        .remote_branches(&url)
+        .expect("branches are listed");
+    assert_eq!(offered.branches.join(", "), names);
+    assert_eq!(offered.default, Some(default));
 }
 
 #[given(expr = "the app on {string} opened the folder {string}")]

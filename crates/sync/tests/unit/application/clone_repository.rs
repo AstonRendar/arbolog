@@ -3,7 +3,7 @@ use arbolog_sync::application::clone_repository::{
     CloneRepository, CloneRepositoryError, CloneRepositoryRequest,
 };
 use arbolog_sync::domain::port::Credentials;
-use mockall::predicate::eq;
+use arbolog_sync::domain::value_object::BranchName;
 
 use crate::support::mocks::{MockCredentialStore, MockVersionControl};
 use crate::support::mothers::{SyncMother, REMOTE, VAULT_DIR};
@@ -58,9 +58,53 @@ fn rejects_an_unsupported_url() {
     ));
 }
 
+#[test]
+fn clones_the_requested_branch() {
+    // Arrange
+    let mut version_control = MockVersionControl::new();
+    let mut credentials = MockCredentialStore::new();
+    credentials.expect_load().returning(|| Ok(None));
+    version_control
+        .expect_clone_from()
+        .withf(|_, branch, _, _| branch.map(BranchName::as_str) == Some("develop"))
+        .times(1)
+        .returning(|_, _, _, _| Ok(()));
+
+    // Act
+    let result = CloneRepository::new(version_control, credentials).execute(request_for("develop"));
+
+    // Assert
+    assert_eq!(result, Ok(()));
+}
+
+#[test]
+fn rejects_an_impossible_branch_name() {
+    // Arrange
+    let version_control = MockVersionControl::new();
+    let credentials = MockCredentialStore::new();
+
+    // Act
+    let result =
+        CloneRepository::new(version_control, credentials).execute(request_for("not a branch"));
+
+    // Assert
+    assert!(matches!(
+        result,
+        Err(CloneRepositoryError::InvalidBranch(_))
+    ));
+}
+
+fn request_for(branch: &str) -> CloneRepositoryRequest {
+    CloneRepositoryRequest {
+        branch: Some(branch.to_string()),
+        ..request(REMOTE)
+    }
+}
+
 fn request(url: &str) -> CloneRepositoryRequest {
     CloneRepositoryRequest {
         url: url.to_string(),
+        branch: None,
         working_directory: VAULT_DIR.to_string(),
     }
 }
@@ -74,11 +118,12 @@ fn given_a_stored_token(credentials: &mut MockCredentialStore) {
 fn expect_clone_with(version_control: &mut MockVersionControl, credentials: Credentials) {
     version_control
         .expect_clone_from()
-        .with(
-            eq(SyncMother::remote()),
-            eq(SyncMother::working_directory()),
-            eq(credentials),
-        )
+        .withf(move |url, branch, dir, used| {
+            *url == SyncMother::remote()
+                && branch.is_none()
+                && *dir == SyncMother::working_directory()
+                && *used == credentials
+        })
         .times(1)
-        .returning(|_, _, _| Ok(()));
+        .returning(|_, _, _, _| Ok(()));
 }

@@ -5,6 +5,7 @@ import type { CredentialKindView } from "../../shared/bindings/CredentialKindVie
 import type { ErrorView } from "../../shared/bindings/ErrorView";
 import type { HostedRepositoryView } from "../../shared/bindings/HostedRepositoryView";
 import type { PublicationPreviewView } from "../../shared/bindings/PublicationPreviewView";
+import type { RemoteBranchesView } from "../../shared/bindings/RemoteBranchesView";
 import type { RepositoryStatusView } from "../../shared/bindings/RepositoryStatusView";
 import type { RevisionView } from "../../shared/bindings/RevisionView";
 import type { SignInProgressView } from "../../shared/bindings/SignInProgressView";
@@ -14,8 +15,10 @@ import type { VaultView } from "../../shared/bindings/VaultView";
 import { call } from "../../shared/gateway/call";
 
 export const syncGateway = {
-  cloneRepository: (url: string, parent: string) =>
-    call<VaultView>("sync_clone_repository", { url, parent }),
+  listRemoteBranches: (url: string) =>
+    call<RemoteBranchesView>("sync_list_remote_branches", { url }),
+  cloneRepository: (url: string, branch: string | null, parent: string) =>
+    call<VaultView>("sync_clone_repository", { url, branch, parent }),
   synchronize: (message: string | null) =>
     call<SyncReportView>("sync_synchronize", { message }),
   getStatus: () => call<RepositoryStatusView>("sync_get_status"),

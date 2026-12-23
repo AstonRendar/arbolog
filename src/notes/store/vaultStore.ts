@@ -42,7 +42,7 @@ type VaultState = Layout & {
   entries: EntryView[];
   open: (path: string) => Promise<void>;
   createVault: (parent: string, name: string) => Promise<void>;
-  clone: (url: string, parent: string) => Promise<void>;
+  clone: (url: string, branch: string | null, parent: string) => Promise<void>;
   refresh: () => Promise<void>;
   select: (path: string) => void;
   openInNewTab: (path: string) => void;
@@ -102,8 +102,8 @@ export const useVault = create<VaultState>((set, get) => {
       const vault = await notesGateway.createVault(parent, name);
       set(opened(vault, await notesGateway.listEntries()));
     },
-    clone: async (url, parent) => {
-      const vault = await syncGateway.cloneRepository(url, parent);
+    clone: async (url, branch, parent) => {
+      const vault = await syncGateway.cloneRepository(url, branch, parent);
       set(opened(vault, await notesGateway.listEntries()));
     },
     refresh: async () => {

@@ -33,8 +33,8 @@ use arbolog_sync::application::describe_credentials::CredentialKind;
 use arbolog_sync::application::get_repository_status::RepositoryState;
 use arbolog_sync::application::list_branches::BranchList;
 use arbolog_sync::application::synchronize_vault::SyncReport;
-use arbolog_sync::domain::port::{FolderContents, Revision};
-use arbolog_sync::domain::value_object::{DeviceAuthorization, HostedRepository};
+use arbolog_sync::domain::port::{FolderContents, RemoteBranches, Revision};
+use arbolog_sync::domain::value_object::{BranchName, DeviceAuthorization, HostedRepository};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -965,6 +965,25 @@ impl From<PropertySummary> for PropertySummaryView {
 pub struct BranchListView {
     pub current: String,
     pub branches: Vec<String>,
+}
+
+/// The branches of a repository that has not been cloned yet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct RemoteBranchesView {
+    pub default: Option<String>,
+    pub branches: Vec<String>,
+}
+
+impl From<RemoteBranches> for RemoteBranchesView {
+    fn from(remote: RemoteBranches) -> Self {
+        let name = |branch: &BranchName| branch.as_str().to_string();
+        Self {
+            default: remote.default.as_ref().map(name),
+            branches: remote.branches.iter().map(name).collect(),
+        }
+    }
 }
 
 impl From<BranchList> for BranchListView {

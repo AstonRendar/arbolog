@@ -9,6 +9,7 @@ pub mod init_repository;
 pub mod list_authorized_repositories;
 pub mod list_branches;
 pub mod list_note_history;
+pub mod list_remote_branches;
 pub mod preview_publication;
 pub mod publish_vault;
 pub mod read_note_revision;

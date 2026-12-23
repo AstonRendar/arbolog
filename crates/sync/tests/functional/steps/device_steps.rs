@@ -1,11 +1,14 @@
 use std::fs;
 
 use arbolog_shared::application::use_case::UseCase;
-use arbolog_sync::application::clone_repository::{CloneRepository, CloneRepositoryRequest};
+use arbolog_sync::application::clone_repository::{
+    CloneRepository, CloneRepositoryError, CloneRepositoryRequest,
+};
 use arbolog_sync::application::connect_remote::{ConnectRemote, ConnectRemoteRequest};
 use arbolog_sync::application::init_repository::{
     InitRepository, InitRepositoryError, InitRepositoryRequest,
 };
+use arbolog_sync::domain::port::VersionControlError;
 use arbolog_sync::infrastructure::{Git2VersionControl, InMemoryCredentialStore};
 use cucumber::{given, then, when};
 
@@ -21,6 +24,21 @@ fn two_devices_cloned_the_remote(world: &mut SyncWorld, first: String, second: S
 #[when(expr = "device {string} cloned the remote vault")]
 fn a_device_cloned_the_remote(world: &mut SyncWorld, device: String) {
     clone_remote(world, &device);
+}
+
+#[when(expr = "device {string} clones the branch {string} of the remote vault")]
+fn a_device_clones_a_branch(world: &mut SyncWorld, device: String, branch: String) {
+    world.clone_result = Some(clone_branch(world, &device, Some(branch)));
+}
+
+#[then("cloning fails because the branch does not exist")]
+fn cloning_fails(world: &mut SyncWorld) {
+    assert!(matches!(
+        world.clone_result,
+        Some(Err(CloneRepositoryError::VersionControl(
+            VersionControlError::BranchNotFound(_)
+        )))
+    ));
 }
 
 #[given(expr = "a new local vault on device {string}")]
@@ -82,13 +100,22 @@ fn a_device_does_not_have_a_note(world: &mut SyncWorld, device: String, path: St
 }
 
 fn clone_remote(world: &mut SyncWorld, device: &str) {
+    clone_branch(world, device, None).expect("remote is cloned");
+}
+
+fn clone_branch(
+    world: &mut SyncWorld,
+    device: &str,
+    branch: Option<String>,
+) -> Result<(), CloneRepositoryError> {
     let dir = world.add_device(device);
-    CloneRepository::new(Git2VersionControl, InMemoryCredentialStore::default())
-        .execute(CloneRepositoryRequest {
+    CloneRepository::new(Git2VersionControl, InMemoryCredentialStore::default()).execute(
+        CloneRepositoryRequest {
             url: world.remote_url(),
+            branch,
             working_directory: dir,
-        })
-        .expect("remote is cloned");
+        },
+    )
 }
 
 fn initialise(working_directory: String) -> Result<(), InitRepositoryError> {

@@ -396,7 +396,9 @@ Wikilink parsing and resolution exist **only in Rust**. The frontend asks the co
   network, unexpected), `Clock`, `DeviceInfo`.
   The merge is two-phase: the adapter reports conflicts (`merge_remote`), the use case
   decides with the policy, the adapter applies the decisions (`conclude_merge`).
-- Use cases: `InitRepository`, `CloneRepository`, `ConnectRemote`, `PreviewPublication` (how many
+- Use cases: `InitRepository`, `ListRemoteBranches` (the branches of a repository that is not on the
+  device yet, and its default one), `CloneRepository` (the requested branch, or the default one),
+  `ConnectRemote`, `PreviewPublication` (how many
   files a first upload holds and which ones GitHub would refuse, without touching the folder),
   `PublishVault` (creates the repository and connects the vault to it; everything that can fail
   locally is checked before creating it, and the next sync uploads the notes), `FindRemote`,
@@ -464,7 +466,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
 - `sync_synchronize` (`message`: the user's words or `null`), `sync_get_status`,
   `sync_init_repository`, `sync_preview_publication` (`PublicationPreviewView`),
   `sync_publish_vault` (`HostedRepositoryView`; call `sync_synchronize` next), `sync_connect_remote`,
-  `sync_clone_repository`, `sync_list_note_history`, `sync_read_note_revision`,
+  `sync_list_remote_branches` (`RemoteBranchesView`), `sync_clone_repository` (`branch`: `null` for
+  the default one), `sync_list_note_history`, `sync_read_note_revision`,
   `sync_store_access_token`, `sync_has_access_token`, `sync_list_branches`,
   `sync_switch_branch`, `sync_get_credential_kind` (`none`, `personal_token` or `github_session`),
   `sync_start_sign_in` (`SignInView`: user code, verification address, interval and lifetime; the
@@ -699,7 +702,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   a code in the address, and the suggestion of a phone keyboard only fills in its first character,
   so touch devices explain how to paste it. Signed in, the clone form lists the repositories the app may reach
   (`RepositoryPicker`: filter, pick, reload, and a button to choose repositories on GitHub); a
-  pasted token stays available in Settings.
+  pasted token stays available in Settings. Before cloning, Arbolog looks at the branches of the
+  repository and, when it has several, asks which one to clone (`CloneBranchPicker`, the default one
+  first): the default branch is not always the one the user works on.
 - `errorHelp` (`workspace/errorHelp.ts`) gives an error notice its button: `auth_failed` on a GitHub
   repository offers to give Arbolog access to it, and the failures the user cannot solve (`unexpected`,
   `io`, `credentials_unavailable`) offer to report them.

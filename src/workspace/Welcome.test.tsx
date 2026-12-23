@@ -1,8 +1,15 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
+import type { RemoteBranchesView } from "../shared/bindings/RemoteBranchesView";
 import { createI18n } from "../shared/i18n";
 import { resetStores } from "../shared/testing/resetStores";
 import { Workspace } from "./Workspace";
@@ -30,6 +37,7 @@ describe("welcome screen on each platform", () => {
   let calls: Call[];
   let capabilities: CapabilitiesView;
   let cloneFinishes: () => Promise<void>;
+  let remoteBranches: () => Promise<RemoteBranchesView>;
   let knownVaults: string[];
   let credentialKind: string;
 
@@ -38,6 +46,8 @@ describe("welcome screen on each platform", () => {
     calls = [];
     capabilities = DESKTOP;
     cloneFinishes = () => Promise.resolve();
+    remoteBranches = () =>
+      Promise.resolve({ default: "main", branches: ["main"] });
     knownVaults = [];
     credentialKind = "none";
     localStorage.setItem("arbolog:without-github", "true");
@@ -111,6 +121,7 @@ describe("welcome screen on each platform", () => {
       expect(called("sync_clone_repository")).toEqual([
         {
           url: "https://git.example.com/notes.git",
+          branch: null,
           parent: "/data/arbolog/vaults",
         },
       ]),
@@ -138,10 +149,73 @@ describe("welcome screen on each platform", () => {
       expect(called("sync_clone_repository")).toEqual([
         {
           url: "https://git.example.com/team/notes.git",
+          branch: null,
           parent: "/data/arbolog/vaults",
         },
       ]),
     );
+  });
+
+  it("asks which branch to clone when the repository has several", async () => {
+    // Arrange
+    capabilities = MOBILE;
+    remoteBranches = () =>
+      Promise.resolve({ default: "main", branches: ["develop", "main"] });
+    await submitCloneForm();
+
+    // Act
+    const picker = await screen.findByRole("dialog", {
+      name: "Which branch do you want to clone?",
+    });
+    const offered = within(picker)
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    await userEvent.click(within(picker).getByText("develop"));
+
+    // Assert
+    expect(offered).toEqual(["maindefault", "develop"]);
+    await waitFor(() =>
+      expect(called("sync_clone_repository")).toEqual([
+        {
+          url: "https://git.example.com/notes.git",
+          branch: "develop",
+          parent: "/data/arbolog/vaults",
+        },
+      ]),
+    );
+  });
+
+  it("goes back to the form when no branch is chosen", async () => {
+    // Arrange
+    capabilities = MOBILE;
+    remoteBranches = () =>
+      Promise.resolve({ default: "main", branches: ["develop", "main"] });
+    await submitCloneForm();
+    await screen.findByRole("dialog");
+
+    // Act
+    await userEvent.keyboard("{Escape}");
+
+    // Assert
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Repository address")).toHaveValue(
+      "https://git.example.com/notes.git",
+    );
+    expect(called("sync_clone_repository")).toEqual([]);
+  });
+
+  it("does not clone when the repository cannot be reached", async () => {
+    // Arrange
+    capabilities = MOBILE;
+    remoteBranches = () => Promise.reject({ code: "network", params: {} });
+
+    // Act
+    await submitCloneForm();
+
+    // Assert
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(called("sync_clone_repository")).toEqual([]);
   });
 
   it("offers to sign in with GitHub before cloning", async () => {
@@ -449,6 +523,17 @@ describe("welcome screen on each platform", () => {
     ).not.toBeInTheDocument();
   });
 
+  async function submitCloneForm() {
+    await renderWorkspace();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Clone repository" }),
+    );
+    await userEvent.type(
+      screen.getByLabelText("Repository address"),
+      "https://git.example.com/notes.git{Enter}",
+    );
+  }
+
   async function renderWorkspace() {
     const i18n = await createI18n("en");
     render(<Workspace i18n={i18n} />);
@@ -493,6 +578,8 @@ describe("welcome screen on each platform", () => {
       case "notes_create_vault":
         knownVaults = [`${args.parent}/${args.name}`, ...knownVaults];
         return { path: `${args.parent}/${args.name}`, name: args.name };
+      case "sync_list_remote_branches":
+        return remoteBranches();
       case "sync_clone_repository":
         return cloneFinishes().then(() => ({
           path: `${args.parent}/notes`,

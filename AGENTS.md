@@ -175,6 +175,11 @@ Inside it:
   in `<app data>/vaults` (decision of 2026-11-22) and only creates or clones them there.
 - `scheduler.rs` — background thread that runs the sync when the auto-sync interval
   elapses and the vault is a repository.
+- `activity.rs` — Android may create another `MainActivity` while the process is alive: about a
+  second after an update, Android 17 relaunches the app clearing its task. `attach_window` gives the
+  new activity a `main-<activity id>` window on `RunEvent::ActivityRequested` (Tauri 2.13 or later);
+  without it, Tauri exits when the old activity takes the only window with it. To reproduce it with
+  the app open: `adb shell am start -f 0x10008000 -n io.github.astonrendar.arbolog/.MainActivity`.
 
 It contains no business logic.
 
@@ -191,7 +196,7 @@ arbolog/
 │  └─ preferences/ …
 ├─ src-tauri/                    # composition root + Tauri commands
 │  ├─ src/{main.rs, lib.rs, wiring.rs, commands/, view_models.rs, errors.rs,
-│  │       watcher.rs, scheduler.rs}
+│  │       watcher.rs, scheduler.rs, activity.rs}
 │  ├─ tests/{unit/, functional/, features/}   # facade flows across contexts
 │  ├─ capabilities/  icons/  tauri.conf.json
 ├─ src/                          # frontend, mirrors the contexts

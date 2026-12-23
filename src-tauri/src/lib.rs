@@ -1,3 +1,4 @@
+pub mod activity;
 pub mod commands;
 pub mod errors;
 pub mod flush;
@@ -147,12 +148,27 @@ pub fn run() {
             preferences::preferences_remember_command,
             editor::editor_flush_completed,
         ])
-        .run(tauri::generate_context!());
-    if let Err(error) = result {
-        eprintln!("Arbolog failed to start: {error}");
-        std::process::exit(1);
+        .build(tauri::generate_context!());
+    match result {
+        Ok(app) => app.run(on_run_event),
+        Err(error) => {
+            eprintln!("Arbolog failed to start: {error}");
+            std::process::exit(1);
+        }
     }
 }
+
+#[cfg(target_os = "android")]
+fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
+    if let tauri::RunEvent::ActivityRequested { activity_id, .. } = event {
+        if let Err(error) = activity::attach_window(app, activity_id) {
+            eprintln!("Android activity left without a window: {error}");
+        }
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+fn on_run_event(_: &tauri::AppHandle, _: tauri::RunEvent) {}
 
 #[cfg(any(target_os = "linux", windows))]
 fn register_arbolog_links(app: &tauri::App) {

@@ -363,3 +363,39 @@ fn desktop_opens_any_folder_and_mobile_keeps_vaults_in_app_storage() {
         Some(data.join("vaults").display().to_string())
     );
 }
+
+#[test]
+fn an_activity_created_by_android_gets_the_main_window_under_its_own_label() {
+    // Arrange
+    let main = tauri::utils::config::WindowConfig {
+        title: "Arbolog".to_string(),
+        ..Default::default()
+    };
+
+    // Act
+    let window = arbolog_lib::activity::window_for(&main, 42);
+
+    // Assert
+    assert_ne!(window.label, main.label);
+    assert_eq!(
+        window,
+        tauri::utils::config::WindowConfig {
+            label: "main-42".to_string(),
+            ..main
+        }
+    );
+}
+
+#[test]
+fn the_window_of_an_activity_has_the_permissions_of_the_main_window() {
+    // Arrange
+    let capability: serde_json::Value =
+        serde_json::from_str(include_str!("../../capabilities/default.json")).expect("valid");
+    let windows = capability["windows"].as_array().expect("windows");
+
+    // Act
+    let allowed = windows.contains(&"main-*".into());
+
+    // Assert
+    assert!(allowed);
+}

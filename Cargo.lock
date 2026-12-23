@@ -139,7 +139,7 @@ dependencies = [
 
 [[package]]
 name = "arbolog"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "arbolog-notes",
  "arbolog-preferences",
@@ -162,7 +162,7 @@ dependencies = [
 
 [[package]]
 name = "arbolog-notes"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "arbolog-shared",
  "chrono",
@@ -179,7 +179,7 @@ dependencies = [
 
 [[package]]
 name = "arbolog-preferences"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "arbolog-shared",
  "cucumber",
@@ -193,14 +193,14 @@ dependencies = [
 
 [[package]]
 name = "arbolog-shared"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "arbolog-sync"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "android-native-keyring-store",
  "apple-native-keyring-store",

@@ -557,6 +557,58 @@ describe("navigation, history, sync and settings", () => {
     expect(hit.textContent).toBe("… and on before the word arbolog appears");
   });
 
+  it("lists the notes that match without a line to show, and opens them", async () => {
+    // Arrange
+    searchHits = [{ path: "projects/plan.md", line: 0, text: "plan" }];
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    // Act
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Search files and text…" }),
+      "#saga",
+    );
+    const note = await screen.findByRole("button", { name: "plan" });
+    const heading = screen.getByRole("heading", { name: /In notes/ });
+    await userEvent.click(note);
+
+    // Assert
+    expect(heading).toHaveTextContent(/1$/);
+    await waitFor(() =>
+      expect(useVault.getState().selected).toBe("projects/plan.md"),
+    );
+  });
+
+  it("does not repeat a note that is already found by its name", async () => {
+    // Arrange
+    searchHits = [
+      { path: "ideas.md", line: 0, text: "ideas" },
+      { path: "projects/plan.md", line: 0, text: "plan" },
+      { path: "projects/plan.md", line: 3, text: "The plan of the week" },
+    ];
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    // Act
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "Search files and text…" }),
+      "plan",
+    );
+    await screen.findByRole("button", { name: "The plan of the week" });
+
+    // Assert
+    const results = within(screen.getByRole("region", { name: "Search" }))
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(results).toEqual([
+      "🔖",
+      "planprojects",
+      "ideas",
+      "plan1",
+      "The plan of the week",
+    ]);
+  });
+
   it("goes back to the tree from the search panel", async () => {
     // Arrange
     await openVault();

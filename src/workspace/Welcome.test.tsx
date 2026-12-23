@@ -505,6 +505,21 @@ describe("welcome screen on each platform", () => {
     expect(called("sync_get_status")).toEqual([]);
   });
 
+  it("shows the version of the app at the bottom of the settings", async () => {
+    // Arrange
+    await renderWorkspace();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Settings" }),
+    );
+
+    // Assert
+    expect(
+      screen.getByRole("dialog", { name: "Settings" }).lastElementChild,
+    ).toHaveTextContent("Version 0.9.0");
+  });
+
   it("does not offer repository settings without an open vault", async () => {
     // Arrange
     await renderWorkspace();

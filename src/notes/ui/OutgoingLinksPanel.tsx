@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { EntryView } from "../../shared/bindings/EntryView";
 import type { OutgoingMentionView } from "../../shared/bindings/OutgoingMentionView";
 import type { ResolvedLinkView } from "../../shared/bindings/ResolvedLinkView";
+import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { useEditor } from "../store/editorStore";
@@ -75,6 +76,7 @@ export function OutgoingLinksPanel() {
       {mentions.length > 0 && (
         <details>
           <summary className={styles.heading}>
+            <Icon name="chevronRight" small />
             {t("navigation.unlinkedMentions", { count: mentions.length })}
           </summary>
           <ul className={styles.list}>

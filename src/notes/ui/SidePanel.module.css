@@ -38,7 +38,7 @@
 }
 
 .outlineRow .toggle {
-  width: 1.2em;
+  width: var(--icon-size-small);
   flex: none;
   padding: 0;
   color: var(--muted);
@@ -73,6 +73,19 @@
   text-transform: uppercase;
 }
 
+summary.heading {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.heading::-webkit-details-marker {
+  display: none;
+}
+
+details[open] > summary.heading > svg {
+  transform: rotate(90deg);
+}
+
 .unresolved {
   color: var(--muted);
   font-style: italic;
@@ -85,7 +98,7 @@
 }
 
 .tagRow .toggle {
-  width: 1.2em;
+  width: var(--icon-size-small);
   flex: none;
   padding: 0;
   color: var(--muted);
@@ -117,6 +130,7 @@
 
 .list .bookmark {
   display: flex;
+  align-items: center;
   gap: 6px;
   flex: 1;
   min-width: 0;

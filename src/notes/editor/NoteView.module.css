@@ -172,8 +172,7 @@
   background: var(--surface);
 }
 
-.preview :global(a.embed::before) {
-  content: "↪";
+.preview :global(a.embed > .icon) {
   color: var(--muted);
 }
 
@@ -274,13 +273,12 @@
   list-style: none;
 }
 
-.preview :global(summary.callout-title::after) {
-  content: "›";
+.preview :global(summary.callout-title > .icon) {
   margin-inline-start: auto;
   transition: transform 0.15s;
 }
 
-.preview :global(details.callout[open] > summary.callout-title::after) {
+.preview :global(details.callout[open] > summary.callout-title > .icon) {
   transform: rotate(90deg);
 }
 
@@ -442,10 +440,6 @@
   border-radius: var(--radius);
   color: var(--danger-text);
   font-size: 0.9em;
-}
-
-.preview :global(.embed-image.missing)::before {
-  content: "🖼 ";
 }
 
 .preview :global(.embed-audio) {

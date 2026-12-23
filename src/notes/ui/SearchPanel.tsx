@@ -2,6 +2,7 @@ import type { SearchOrderView } from "../../shared/bindings/SearchOrderView";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { SearchHitView } from "../../shared/bindings/SearchHitView";
+import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { isBase } from "../bases/isBase";
 import { isImage } from "../images/imageFiles";
@@ -116,7 +117,7 @@ export function SearchPanel() {
               )
             }
           >
-            🔖
+            <Icon name="bookmark" />
           </button>
         )}
       </div>

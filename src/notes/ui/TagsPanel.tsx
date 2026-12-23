@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TagView } from "../../shared/bindings/TagView";
+import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { useSearch } from "../store/searchStore";
@@ -46,7 +47,7 @@ function TagItem({ node, depth }: { node: TagNode; depth: number }) {
             aria-label={node.path}
             onClick={() => setOpen(!open)}
           >
-            {open ? "▾" : "▸"}
+            <Icon name={open ? "chevronDown" : "chevronRight"} small />
           </button>
         ) : (
           <span className={styles.toggle} />

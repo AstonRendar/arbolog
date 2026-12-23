@@ -280,7 +280,7 @@ export function AppShell() {
             onClick={() => setOverlay({ kind: "vaults" })}
           >
             <span>{vault?.name}</span>
-            <Icon name="chevronDown" />
+            <Icon name="chevronDown" small />
           </button>
           <button
             type="button"
@@ -301,7 +301,7 @@ export function AppShell() {
                 : useSearch.getState().show()
             }
           >
-            ⌕
+            <Icon name="search" />
           </button>
           <button
             type="button"
@@ -309,7 +309,7 @@ export function AppShell() {
             aria-label={t("daily.open")}
             onClick={() => void openDailyNote()}
           >
-            📅
+            <Icon name="calendar" />
           </button>
           <button
             type="button"
@@ -317,7 +317,7 @@ export function AppShell() {
             aria-label={t("tree.newNote")}
             onClick={() => setOverlay({ kind: "newNote", folder: null })}
           >
-            ＋
+            <Icon name="newNote" />
           </button>
           <button
             type="button"
@@ -325,7 +325,7 @@ export function AppShell() {
             aria-label={t("tree.newFolder")}
             onClick={() => setOverlay({ kind: "newFolder", folder: null })}
           >
-            ⊞
+            <Icon name="newFolder" />
           </button>
           <button
             type="button"
@@ -333,7 +333,7 @@ export function AppShell() {
             aria-label={t("settings.title")}
             onClick={() => setOverlay({ kind: "settings" })}
           >
-            ⚙
+            <Icon name="settings" />
           </button>
           <button
             type="button"
@@ -341,7 +341,7 @@ export function AppShell() {
             aria-label={t("layout.closeVault")}
             onClick={close}
           >
-            ⏏
+            <Icon name="eject" />
           </button>
         </header>
         {searching ? <SearchPanel /> : <VaultTree />}
@@ -359,7 +359,7 @@ export function AppShell() {
             aria-label={t("layout.showNotes")}
             onClick={() => setNavigationOpen(true)}
           >
-            ☰
+            <Icon name="menu" />
           </button>
           <button
             type="button"
@@ -369,7 +369,7 @@ export function AppShell() {
             onClick={() => setOverlay({ kind: "vaults" })}
           >
             <span>{vault?.name}</span>
-            <Icon name="chevronDown" />
+            <Icon name="chevronDown" small />
           </button>
         </div>
         <Panes />

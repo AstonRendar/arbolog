@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { BacklinkView } from "../../shared/bindings/BacklinkView";
 import type { MentionView } from "../../shared/bindings/MentionView";
+import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { flushEditors, reloadEditors } from "../store/editorStore";
@@ -52,6 +53,7 @@ export function BacklinksPanel({ path }: { path: string }) {
       {mentions.length > 0 && (
         <details>
           <summary className={styles.heading}>
+            <Icon name="chevronRight" small />
             {t("navigation.unlinkedMentions", { count: mentions.length })}
           </summary>
           <ul className={styles.list}>

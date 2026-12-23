@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { CanvasNodeView } from "../../shared/bindings/CanvasNodeView";
 import type { CanvasView } from "../../shared/bindings/CanvasView";
+import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { EmbeddedNote } from "../editor/EmbeddedNote";
 import { renderMarkdown } from "../editor/renderMarkdown";
@@ -319,7 +320,7 @@ export function CanvasBoard({ path }: { path: string }) {
           aria-label={t("canvas.zoomOut")}
           onClick={() => zoomBy(1 / ZOOM_STEP)}
         >
-          −
+          <Icon name="minus" />
         </button>
         <button
           type="button"
@@ -333,7 +334,7 @@ export function CanvasBoard({ path }: { path: string }) {
           aria-label={t("canvas.zoomIn")}
           onClick={() => zoomBy(ZOOM_STEP)}
         >
-          +
+          <Icon name="plus" />
         </button>
         {selected.length > 0 && (
           <>

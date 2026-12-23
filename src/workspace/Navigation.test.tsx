@@ -668,7 +668,7 @@ describe("navigation, history, sync and settings", () => {
       .getAllByRole("button")
       .map((button) => button.textContent);
     expect(results).toEqual([
-      "🔖",
+      "",
       "planprojects",
       "ideas",
       "plan1",
@@ -809,15 +809,13 @@ describe("navigation, history, sync and settings", () => {
 
     // Assert
     expect(await screen.findByText("2 pending")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "⎇ main" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "main" })).toBeInTheDocument();
   });
 
   it("switches to another branch and reloads the vault", async () => {
     // Arrange
     await openVault();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "⎇ main" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "main" }));
 
     // Act
     await userEvent.click(
@@ -836,9 +834,7 @@ describe("navigation, history, sync and settings", () => {
   it("closes the branch list when the current branch is chosen", async () => {
     // Arrange
     await openVault();
-    await userEvent.click(
-      await screen.findByRole("button", { name: "⎇ main" }),
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "main" }));
 
     // Act
     await userEvent.click(await screen.findByRole("option", { name: /main/ }));

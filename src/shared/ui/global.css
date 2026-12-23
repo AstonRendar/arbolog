@@ -22,6 +22,8 @@
   --backdrop: rgba(20, 24, 22, 0.35);
   --shadow: 0 8px 24px rgba(20, 24, 22, 0.16);
   --radius: 8px;
+  --icon-size: 18px;
+  --icon-size-small: 14px;
   --highlight: rgba(250, 204, 21, 0.4);
   --callout-note: #2563eb;
   --callout-info: #0891b2;
@@ -119,6 +121,29 @@ button {
   color: var(--text);
   font: inherit;
   cursor: pointer;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+.icon[data-size="small"] {
+  width: var(--icon-size-small);
+  height: var(--icon-size-small);
+  vertical-align: -2px;
+  stroke-width: 2.3;
+}
+
+.icon[data-filled] {
+  fill: currentColor;
 }
 
 input {

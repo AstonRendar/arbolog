@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PropertySummaryView } from "../../shared/bindings/PropertySummaryView";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
+import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
 import { usePropertyCatalog } from "../store/propertyStore";
@@ -76,7 +77,7 @@ function PropertyRow({
         />
       ) : (
         <span className={styles.icon} aria-hidden="true">
-          {ICONS[summary.kind]}
+          <Icon name={ICONS[summary.kind]} small />
         </span>
       )}
       {renaming ? (

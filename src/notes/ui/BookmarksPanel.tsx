@@ -1,17 +1,19 @@
 import { useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { BookmarkView } from "../../shared/bindings/BookmarkView";
+import { Icon } from "../../shared/ui/Icon";
+import type { IconName } from "../../shared/ui/icons";
 import { PromptDialog } from "../../shared/ui/Dialog";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { useBookmarks } from "../store/bookmarkStore";
 import { bookmarkLabel, openBookmark } from "./openBookmark";
 import styles from "./SidePanel.module.css";
 
-const ICONS: Record<string, string> = {
-  file: "📄",
-  folder: "📁",
-  search: "⌕",
-  group: "▾",
+const ICONS: Record<string, IconName> = {
+  file: "file",
+  folder: "folder",
+  search: "search",
+  group: "chevronDown",
 };
 
 export function BookmarksPanel() {
@@ -119,9 +121,12 @@ function BookmarkItem({
           className={styles.bookmark}
           onClick={() => (group ? setOpen(!open) : openBookmark(item))}
         >
-          <span aria-hidden>
-            {group && !open ? "▸" : (ICONS[item.kind] ?? "☆")}
-          </span>
+          <Icon
+            name={
+              group && !open ? "chevronRight" : (ICONS[item.kind] ?? "bookmark")
+            }
+            small
+          />
           {label}
         </button>
         <button
@@ -133,7 +138,7 @@ function BookmarkItem({
             void reportingErrors(() => useBookmarks.getState().remove(position))
           }
         >
-          ✕
+          <Icon name="close" small />
         </button>
       </div>
       {group && open && item.items.length > 0 && (

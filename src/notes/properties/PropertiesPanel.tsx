@@ -16,6 +16,7 @@ import {
   wikilinkTarget,
   type PropertyKind,
 } from "./propertyKind";
+import { Icon } from "../../shared/ui/Icon";
 
 type PropertiesPanelProps = {
   properties: PropertyView[];
@@ -120,7 +121,7 @@ export function PropertiesPanel({
             className={styles.add}
             onClick={() => setAdding(true)}
           >
-            ＋ {t("properties.add")}
+            <Icon name="plus" small /> {t("properties.add")}
           </button>
         ))}
     </section>
@@ -158,7 +159,7 @@ function PropertyRow({
           <TypeMenu name={property.key} kind={kind} onChoose={onChangeType} />
         ) : (
           <span className={styles.icon} aria-hidden="true">
-            {ICONS[kind]}
+            <Icon name={ICONS[kind]} small />
           </span>
         )}
         {editable ? (
@@ -196,7 +197,7 @@ function PropertyRow({
             aria-label={t("properties.remove", { name: property.key })}
             onClick={onRemove}
           >
-            ×
+            <Icon name="close" small />
           </button>
         )}
       </dd>
@@ -338,7 +339,7 @@ function ValueEditor({
               aria-label={t("properties.removeValue", { value: item })}
               onClick={() => setItems(items.filter((other) => other !== item))}
             >
-              ×
+              <Icon name="close" small />
             </button>
           </span>
         ))}

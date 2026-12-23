@@ -157,7 +157,7 @@
   border: none;
   border-radius: 4px;
   background: none;
-  color: inherit;
+  color: var(--muted);
   padding: 0;
   cursor: pointer;
 }

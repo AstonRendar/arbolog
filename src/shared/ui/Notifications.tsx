@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import styles from "./Notifications.module.css";
+import { Icon } from "./Icon";
 import {
   reportingErrors,
   useNotifications,
@@ -39,7 +40,7 @@ export function Notifications({
             aria-label={t("common.dismiss")}
             onClick={() => dismiss(notification.id)}
           >
-            ×
+            <Icon name="close" />
           </button>
         </div>
       ))}

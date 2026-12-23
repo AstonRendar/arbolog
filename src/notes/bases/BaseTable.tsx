@@ -17,6 +17,7 @@ import { compareCells } from "./compareCells";
 import { EditableCell, isEditable } from "./EditableCell";
 import { useEditHistory } from "./useEditHistory";
 import styles from "./BaseView.module.css";
+import { Icon } from "../../shared/ui/Icon";
 
 const DEFAULT_COLUMN_WIDTH = 160;
 
@@ -229,6 +230,12 @@ export function BaseTable({
                   onClick={() => onSort(nextSorting(sorting, index))}
                 >
                   {columnLabel(item, t)}
+                  {sorting?.column === index && (
+                    <Icon
+                      name={sorting.descending ? "arrowDown" : "arrowUp"}
+                      small
+                    />
+                  )}
                 </button>
               </th>
             ))}
@@ -245,6 +252,14 @@ export function BaseTable({
                     aria-expanded={!collapsed.has(group.key)}
                     onClick={() => onToggle(group.key)}
                   >
+                    <Icon
+                      name={
+                        collapsed.has(group.key)
+                          ? "chevronRight"
+                          : "chevronDown"
+                      }
+                      small
+                    />
                     {group.label.type === "null" ? (
                       t("bases.noValue")
                     ) : (

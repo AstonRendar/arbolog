@@ -9,6 +9,7 @@ import { GitHubAccount } from "../sync/ui/GitHubAccount";
 import { RepositoryPicker } from "../sync/ui/RepositoryPicker";
 import type { CapabilitiesView } from "../shared/bindings/CapabilitiesView";
 import type { RemoteBranchesView } from "../shared/bindings/RemoteBranchesView";
+import { Icon } from "../shared/ui/Icon";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
 import { DialogFrame } from "../shared/ui/Dialog";
 import dialogStyles from "../shared/ui/Dialog.module.css";
@@ -110,7 +111,7 @@ export function WelcomeScreen() {
           aria-label={t("settings.title")}
           onClick={() => setForm("settings")}
         >
-          ⚙
+          <Icon name="settings" />
         </button>
         {form === "settings" && (
           <SettingsDialog onClose={() => setForm(null)} />

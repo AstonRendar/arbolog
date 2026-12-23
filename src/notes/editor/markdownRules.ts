@@ -5,6 +5,7 @@ import type {
   StateInline,
   Token,
 } from "markdown-it";
+import { iconMarkup, type IconName } from "../../shared/ui/icons";
 
 const EQUALS = 0x3d;
 const PERCENT = 0x25;
@@ -13,20 +14,20 @@ const TAG_CHARACTER = /[\p{L}\p{N}_\-/]/u;
 const CALLOUT_HEADER = /^\[!([\w-]+)\]([+-]?)[ \t]*(.*)$/;
 const TASK_MARKER = /^\[([ xX])\]\s+/;
 
-export const CALLOUT_ICONS: Record<string, string> = {
-  note: "✎",
-  abstract: "≡",
-  info: "ℹ",
-  todo: "☐",
-  tip: "✦",
-  success: "✓",
-  question: "?",
-  warning: "⚠",
-  failure: "✕",
-  danger: "⚡",
-  bug: "✱",
-  example: "◆",
-  quote: "❝",
+const CALLOUT_ICONS: Record<string, IconName> = {
+  note: "pencil",
+  abstract: "template",
+  info: "info",
+  todo: "checkbox",
+  tip: "spark",
+  success: "check",
+  question: "help",
+  warning: "warning",
+  failure: "close",
+  danger: "bolt",
+  bug: "bug",
+  example: "list",
+  quote: "quote",
 };
 
 const CALLOUT_ALIASES: Record<string, string> = {
@@ -81,11 +82,11 @@ export function installRules(markdown: MarkdownIt): void {
     if (!callout) {
       return self.renderToken(tokens, index, options);
     }
-    const icon = CALLOUT_ICONS[callout.kind] ?? CALLOUT_ICONS.note;
+    const icon = iconMarkup(CALLOUT_ICONS[callout.kind] ?? "pencil");
     const title = `<span class="callout-icon" aria-hidden="true">${icon}</span><span class="callout-title-text">${escape(callout.title)}</span>`;
     if (callout.fold) {
       const open = callout.fold === "+" ? " open" : "";
-      return `<details class="callout" data-callout="${escape(callout.kind)}"${open}><summary class="callout-title">${title}</summary><div class="callout-content">\n`;
+      return `<details class="callout" data-callout="${escape(callout.kind)}"${open}><summary class="callout-title">${title}${iconMarkup("chevronRight")}</summary><div class="callout-content">\n`;
     }
     return `<div class="callout" data-callout="${escape(callout.kind)}"><div class="callout-title">${title}</div><div class="callout-content">\n`;
   };

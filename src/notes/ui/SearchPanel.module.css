@@ -31,9 +31,12 @@
 }
 
 .bookmark {
+  display: flex;
   margin-inline-end: 8px;
+  padding: 5px;
   border: none;
   background: none;
+  color: var(--muted);
   cursor: pointer;
 }
 

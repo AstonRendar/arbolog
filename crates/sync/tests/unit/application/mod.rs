@@ -9,6 +9,7 @@ mod init_repository;
 mod note_history;
 mod preview_publication;
 mod publish_vault;
+mod remote_branches;
 mod renewing_credential_store;
 mod sign_in;
 mod synchronize_vault;

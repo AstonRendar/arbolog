@@ -107,6 +107,23 @@ Feature: Application flows across contexts
     And the folder "notes" still exists
 
 
+  Scenario: Choosing the branch to clone
+    Given a remote vault "journal" with "welcome.md" containing "hello"
+    And the remote vault also has the branch "develop"
+    Then the app on "laptop" offers the branches "develop, main" of the remote vault, "main" by default
+    When the app on "laptop" clones the branch "develop" of the remote vault
+    Then the open vault on "laptop" is named "journal"
+    And the app on "laptop" is on the branch "develop"
+
+  Scenario: Cloning an impossible branch fails with its code
+    Given a remote vault "journal" with "welcome.md" containing "hello"
+    When the app on "laptop" clones the branch "not a branch" of the remote vault
+    Then the app on "laptop" fails with "invalid_path"
+
+  Scenario: Looking up the branches of an unsupported address fails with its code
+    When the app on "laptop" looks up the branches of "ftp://git.example.com/vault.git"
+    Then the app on "laptop" fails with "invalid_url"
+
   Scenario: Switching to another branch of the remote
     Given a remote vault "journal" with "welcome.md" containing "hello"
     And the app on "laptop" cloned the remote vault

@@ -17,6 +17,6 @@ pub use hosting_error::HostingError;
 pub use repository_catalog::RepositoryCatalog;
 pub use repository_host::RepositoryHost;
 pub use version_control::{
-    Conflict, FolderContents, MergeOutcome, PushOutcome, RepositoryStatus, ResolvedConflict,
-    Revision, VersionControl, VersionControlError,
+    Conflict, FolderContents, MergeOutcome, PushOutcome, RemoteBranches, RepositoryStatus,
+    ResolvedConflict, Revision, VersionControl, VersionControlError,
 };

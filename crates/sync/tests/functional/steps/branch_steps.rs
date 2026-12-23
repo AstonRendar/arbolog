@@ -1,9 +1,12 @@
 use arbolog_shared::application::use_case::UseCase;
 use arbolog_sync::application::list_branches::{ListBranches, ListBranchesRequest};
+use arbolog_sync::application::list_remote_branches::{
+    ListRemoteBranches, ListRemoteBranchesRequest,
+};
 use arbolog_sync::application::switch_branch::{
     SwitchBranch, SwitchBranchError, SwitchBranchRequest,
 };
-use arbolog_sync::domain::port::VersionControlError;
+use arbolog_sync::domain::port::{RemoteBranches, VersionControlError};
 use arbolog_sync::infrastructure::{Git2VersionControl, InMemoryCredentialStore};
 use cucumber::{given, then, when};
 
@@ -88,4 +91,37 @@ fn switching_fails(world: &mut SyncWorld) {
             VersionControlError::BranchNotFound(_)
         )))
     ));
+}
+
+#[when("the branches of the remote vault are looked up")]
+fn the_remote_branches_are_looked_up(world: &mut SyncWorld) {
+    let branches = ListRemoteBranches::new(Git2VersionControl, InMemoryCredentialStore::default())
+        .execute(ListRemoteBranchesRequest {
+            url: world.remote_url(),
+        })
+        .expect("remote branches are listed");
+    world.remote_branches = Some(branches);
+}
+
+#[then(expr = "the remote vault opens on {string} and has the branches {string}")]
+fn the_remote_has_branches(world: &mut SyncWorld, default: String, names: String) {
+    let remote = world
+        .remote_branches
+        .as_ref()
+        .expect("branches were looked up");
+    assert_eq!(
+        remote.default.as_ref().map(|branch| branch.as_str()),
+        Some(default.as_str())
+    );
+    let known: Vec<&str> = remote
+        .branches
+        .iter()
+        .map(|branch| branch.as_str())
+        .collect();
+    assert_eq!(known.join(", "), names);
+}
+
+#[then("the remote vault has no branches")]
+fn the_remote_has_no_branches(world: &mut SyncWorld) {
+    assert_eq!(world.remote_branches, Some(RemoteBranches::default()));
 }

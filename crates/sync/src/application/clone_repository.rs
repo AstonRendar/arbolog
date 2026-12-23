@@ -4,11 +4,14 @@ use crate::domain::port::{
     CredentialStore, CredentialStoreError, Credentials, VersionControl, VersionControlError,
 };
 use crate::domain::value_object::{
-    InvalidWorkingDirectoryError, RemoteUrl, UnsupportedRemoteUrlError, WorkingDirectory,
+    BranchName, InvalidBranchNameError, InvalidWorkingDirectoryError, RemoteUrl,
+    UnsupportedRemoteUrlError, WorkingDirectory,
 };
 
 pub struct CloneRepositoryRequest {
     pub url: String,
+    /// The branch to work on, or the default one of the remote.
+    pub branch: Option<String>,
     pub working_directory: String,
 }
 
@@ -18,6 +21,8 @@ pub enum CloneRepositoryError {
     InvalidWorkingDirectory(#[from] InvalidWorkingDirectoryError),
     #[error(transparent)]
     InvalidRemoteUrl(#[from] UnsupportedRemoteUrlError),
+    #[error(transparent)]
+    InvalidBranch(#[from] InvalidBranchNameError),
     #[error(transparent)]
     VersionControl(#[from] VersionControlError),
     #[error(transparent)]
@@ -45,9 +50,15 @@ impl<V: VersionControl, C: CredentialStore> UseCase for CloneRepository<V, C> {
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let url = RemoteUrl::parse(&request.url)?;
+        let branch = request
+            .branch
+            .as_deref()
+            .map(BranchName::parse)
+            .transpose()?;
         let dir = WorkingDirectory::parse(&request.working_directory)?;
         let credentials = Credentials::from(self.credentials.load()?);
-        self.version_control.clone_from(&url, &dir, &credentials)?;
+        self.version_control
+            .clone_from(&url, branch.as_ref(), &dir, &credentials)?;
         Ok(())
     }
 }

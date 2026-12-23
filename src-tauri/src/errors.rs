@@ -10,6 +10,7 @@ use arbolog_sync::application::init_repository::InitRepositoryError;
 use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositoriesError;
 use arbolog_sync::application::list_branches::ListBranchesError;
 use arbolog_sync::application::list_note_history::ListNoteHistoryError;
+use arbolog_sync::application::list_remote_branches::ListRemoteBranchesError;
 use arbolog_sync::application::preview_publication::PreviewPublicationError;
 use arbolog_sync::application::publish_vault::PublishVaultError;
 use arbolog_sync::application::read_note_revision::ReadNoteRevisionError;
@@ -262,8 +263,23 @@ impl From<CloneRepositoryError> for ErrorView {
             CloneRepositoryError::InvalidRemoteUrl(error) => {
                 Self::with(ErrorCode::InvalidUrl, "url", error.0)
             }
+            CloneRepositoryError::InvalidBranch(error) => {
+                Self::with(ErrorCode::InvalidPath, "path", error.0)
+            }
             CloneRepositoryError::VersionControl(error) => error.into(),
             CloneRepositoryError::Credentials(error) => error.into(),
+        }
+    }
+}
+
+impl From<ListRemoteBranchesError> for ErrorView {
+    fn from(error: ListRemoteBranchesError) -> Self {
+        match error {
+            ListRemoteBranchesError::InvalidRemoteUrl(error) => {
+                Self::with(ErrorCode::InvalidUrl, "url", error.0)
+            }
+            ListRemoteBranchesError::VersionControl(error) => error.into(),
+            ListRemoteBranchesError::Credentials(error) => error.into(),
         }
     }
 }

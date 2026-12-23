@@ -130,6 +130,7 @@ pub fn run() {
             sync::sync_connect_remote,
             sync::sync_preview_publication,
             sync::sync_publish_vault,
+            sync::sync_list_remote_branches,
             sync::sync_clone_repository,
             sync::sync_list_note_history,
             sync::sync_read_note_revision,

@@ -4,8 +4,8 @@ use arbolog_sync::domain::model::{GrantedTokens, StoredCredential};
 use arbolog_sync::domain::port::{
     AuthorizationPoll, AuthorizationServer, Clock, CredentialRepository, CredentialStore,
     CredentialStoreError, Credentials, DeviceInfo, FolderContents, HostingError, MergeOutcome,
-    PushOutcome, RepositoryCatalog, RepositoryHost, RepositoryStatus, ResolvedConflict, Revision,
-    VersionControl, VersionControlError,
+    PushOutcome, RemoteBranches, RepositoryCatalog, RepositoryHost, RepositoryStatus,
+    ResolvedConflict, Revision, VersionControl, VersionControlError,
 };
 use arbolog_sync::domain::service::PendingChange;
 use arbolog_sync::domain::value_object::{
@@ -22,7 +22,8 @@ mock! {
         fn is_repository(&self, dir: &WorkingDirectory) -> Result<bool, VersionControlError>;
         fn init(&self, dir: &WorkingDirectory, branch: &BranchName) -> Result<(), VersionControlError>;
         fn folder_contents(&self, dir: &WorkingDirectory) -> Result<FolderContents, VersionControlError>;
-        fn clone_from(&self, url: &RemoteUrl, into: &WorkingDirectory, credentials: &Credentials) -> Result<(), VersionControlError>;
+        fn remote_branches(&self, url: &RemoteUrl, credentials: &Credentials) -> Result<RemoteBranches, VersionControlError>;
+        fn clone_from<'a>(&self, url: &RemoteUrl, branch: Option<&'a BranchName>, into: &WorkingDirectory, credentials: &Credentials) -> Result<(), VersionControlError>;
         fn current_branch(&self, dir: &WorkingDirectory) -> Result<BranchName, VersionControlError>;
         fn remote(&self, dir: &WorkingDirectory) -> Result<Option<RemoteUrl>, VersionControlError>;
         fn set_remote(&self, dir: &WorkingDirectory, url: &RemoteUrl) -> Result<(), VersionControlError>;

@@ -14,9 +14,16 @@ pub trait VersionControl {
         &self,
         dir: &WorkingDirectory,
     ) -> Result<FolderContents, VersionControlError>;
+    /// The branches a remote offers, without cloning it.
+    fn remote_branches(
+        &self,
+        url: &RemoteUrl,
+        credentials: &Credentials,
+    ) -> Result<RemoteBranches, VersionControlError>;
     fn clone_from(
         &self,
         url: &RemoteUrl,
+        branch: Option<&BranchName>,
         into: &WorkingDirectory,
         credentials: &Credentials,
     ) -> Result<(), VersionControlError>;
@@ -153,6 +160,12 @@ pub struct RepositoryStatus {
     pub pending_changes: usize,
     pub ahead: usize,
     pub behind: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct RemoteBranches {
+    pub default: Option<BranchName>,
+    pub branches: Vec<BranchName>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

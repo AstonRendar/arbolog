@@ -3,6 +3,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use arbolog_shared::application::use_case::UseCase;
+use arbolog_sync::application::clone_repository::CloneRepositoryError;
 use arbolog_sync::application::complete_sign_in::{CompleteSignInError, SignInProgress};
 use arbolog_sync::application::get_repository_status::RepositoryState;
 use arbolog_sync::application::init_repository::InitRepositoryError;
@@ -10,7 +11,7 @@ use arbolog_sync::application::publish_vault::PublishVaultError;
 use arbolog_sync::application::synchronize_vault::{
     LocalChanges, SyncReport, SynchronizeVault, SynchronizeVaultRequest,
 };
-use arbolog_sync::domain::port::{FolderContents, Revision};
+use arbolog_sync::domain::port::{FolderContents, RemoteBranches, Revision};
 use arbolog_sync::infrastructure::{
     Git2VersionControl, InMemoryCredentialRepository, InMemoryCredentialStore,
 };
@@ -32,6 +33,8 @@ pub struct SyncWorld {
     pub init_result: Option<Result<(), InitRepositoryError>>,
     pub branches: Option<BranchList>,
     pub switch_result: Option<Result<(), SwitchBranchError>>,
+    pub remote_branches: Option<RemoteBranches>,
+    pub clone_result: Option<Result<(), CloneRepositoryError>>,
     pub credentials: InMemoryCredentialRepository,
     pub github: ScriptedGitHub,
     pub user_code: Option<String>,
@@ -55,6 +58,8 @@ impl SyncWorld {
             init_result: None,
             branches: None,
             switch_result: None,
+            remote_branches: None,
+            clone_result: None,
             credentials: InMemoryCredentialRepository::default(),
             github: ScriptedGitHub::default(),
             user_code: None,

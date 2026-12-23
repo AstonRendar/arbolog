@@ -116,6 +116,9 @@ use arbolog_sync::application::init_repository::{InitRepository, InitRepositoryR
 use arbolog_sync::application::list_authorized_repositories::ListAuthorizedRepositories;
 use arbolog_sync::application::list_branches::{ListBranches, ListBranchesRequest};
 use arbolog_sync::application::list_note_history::{ListNoteHistory, ListNoteHistoryRequest};
+use arbolog_sync::application::list_remote_branches::{
+    ListRemoteBranches, ListRemoteBranchesRequest,
+};
 use arbolog_sync::application::preview_publication::{
     PreviewPublication, PreviewPublicationRequest,
 };
@@ -141,10 +144,10 @@ use crate::view_models::{
     EditorSettingsView, EmbeddedBaseView, EntryView, FilesAndLinksView, FollowedLinkView,
     GraphView, HostedRepositoryView, HotkeyView, InsertedTemplateView, KnownVaultView, MentionView,
     NewBookmarkView, NotePropertiesView, OutgoingMentionView, PreferencesView, PropertySummaryView,
-    PropertyValueView, PropertyView, PublicationPreviewView, RepositoryStatusView,
-    ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView, SignInProgressView, SignInView,
-    SnapshotView, SyncReportView, TagView, TemplateInsertionView, VaultView, ViewEditView,
-    WorkspaceLayoutView, WorkspaceListView,
+    PropertyValueView, PropertyView, PublicationPreviewView, RemoteBranchesView,
+    RepositoryStatusView, ResolvedLinkView, RevisionView, SearchHitView, SearchOrderView,
+    SignInProgressView, SignInView, SnapshotView, SyncReportView, TagView, TemplateInsertionView,
+    VaultView, ViewEditView, WorkspaceLayoutView, WorkspaceListView,
 };
 
 const HISTORY_LIMIT: usize = 100;
@@ -1088,7 +1091,21 @@ where
         )
     }
 
-    pub fn clone_repository(&self, url: &str, parent: &str) -> Result<VaultView, ErrorView> {
+    pub fn remote_branches(&self, url: &str) -> Result<RemoteBranchesView, ErrorView> {
+        let branches = ListRemoteBranches::new(Git2VersionControl, &self.credentials).execute(
+            ListRemoteBranchesRequest {
+                url: url.to_string(),
+            },
+        )?;
+        Ok(branches.into())
+    }
+
+    pub fn clone_repository(
+        &self,
+        url: &str,
+        branch: Option<&str>,
+        parent: &str,
+    ) -> Result<VaultView, ErrorView> {
         let name = RemoteUrl::parse(url)
             .map_err(|_| ErrorView::with(ErrorCode::InvalidUrl, "url", url))?
             .repository_name();
@@ -1104,6 +1121,7 @@ where
         CloneRepository::new(Git2VersionControl, &self.credentials).execute(
             CloneRepositoryRequest {
                 url: url.to_string(),
+                branch: branch.map(str::to_string),
                 working_directory: destination_text.clone(),
             },
         )?;

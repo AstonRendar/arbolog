@@ -458,6 +458,55 @@ describe("navigation, history, sync and settings", () => {
     expect(useVault.getState().tabs).toEqual(["ideas.md", "projects/plan.md"]);
   });
 
+  it("opens the chosen note in a new tab from the tab bar", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New tab" }),
+    );
+    await userEvent.type(
+      screen.getByRole("combobox", { name: "New tab" }),
+      "pla{Enter}",
+    );
+
+    // Assert
+    expect(useVault.getState().tabs).toEqual(["ideas.md", "projects/plan.md"]);
+    expect(useVault.getState().selected).toBe("projects/plan.md");
+    expect(
+      screen.queryByRole("dialog", { name: "New tab" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens the new tab in the pane whose button was pressed", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+    useVault.getState().split("row", "ideas.md");
+    const [first] = await waitFor(() => {
+      const panes = screen.getAllByRole("region", { name: "Pane" });
+      expect(panes).toHaveLength(2);
+      return panes as HTMLElement[];
+    });
+
+    // Act
+    await userEvent.click(
+      within(first as HTMLElement).getByRole("button", { name: "New tab" }),
+    );
+    await userEvent.type(
+      screen.getByRole("combobox", { name: "New tab" }),
+      "pla{Enter}",
+    );
+
+    // Assert
+    expect(useVault.getState().panes.map((pane) => pane.tabs)).toEqual([
+      ["ideas.md", "projects/plan.md"],
+      ["ideas.md"],
+    ]);
+  });
+
   it("finds text in every note and opens a hit", async () => {
     // Arrange
     await openVault();

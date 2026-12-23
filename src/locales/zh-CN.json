@@ -380,6 +380,7 @@
   },
   "tabs": {
     "label": "打开的笔记",
+    "new": "新标签页",
     "close": "关闭 {{name}}",
     "openInNewTab": "在新标签页中打开",
     "closeTab": "关闭",

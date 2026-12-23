@@ -2,7 +2,9 @@ import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { useVault, type Pane } from "../notes/store/vaultStore";
+import { NotePicker } from "../notes/ui/QuickSwitcher";
 import { ContextMenu } from "../shared/ui/ContextMenu";
+import { Icon } from "../shared/ui/Icon";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { usePlatform } from "./platformStore";
 import { moveToNewWindow } from "./popout";
@@ -26,6 +28,7 @@ export function TabBar({ pane }: { pane: Pane }) {
   );
   const {
     select,
+    openInNewTab,
     closeTab,
     closeOtherTabs,
     closeAllTabs,
@@ -34,6 +37,7 @@ export function TabBar({ pane }: { pane: Pane }) {
     toggleStacked,
   } = useVault.getState();
   const [menu, setMenu] = useState<Menu | null>(null);
+  const [choosingNote, setChoosingNote] = useState(false);
 
   if (tabs.length === 0) {
     return null;
@@ -48,62 +52,73 @@ export function TabBar({ pane }: { pane: Pane }) {
   };
 
   return (
-    <div
-      role="tablist"
-      aria-label={t("tabs.label")}
-      className={styles.bar}
-      onDragOver={(event) => event.preventDefault()}
-      onDrop={() => dropOn(null)}
-    >
-      {tabs.map((path) => {
-        const name = titleOf(path);
-        const closeOnMiddleClick = (event: MouseEvent) => {
-          if (event.button === MIDDLE_BUTTON) {
-            event.preventDefault();
-            closeTab(path);
-          }
-        };
-        return (
-          <div
-            key={path}
-            className={styles.tab}
-            data-active={path === selected}
-            title={path}
-            draggable
-            onDragStart={() =>
-              useDraggedTab.setState({ tab: { pane: pane.id, path } })
-            }
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.stopPropagation();
-              dropOn(path);
-            }}
-            onAuxClick={closeOnMiddleClick}
-            onContextMenu={(event) => {
+    <>
+      <div
+        role="tablist"
+        aria-label={t("tabs.label")}
+        className={styles.bar}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={() => dropOn(null)}
+      >
+        {tabs.map((path) => {
+          const name = titleOf(path);
+          const closeOnMiddleClick = (event: MouseEvent) => {
+            if (event.button === MIDDLE_BUTTON) {
               event.preventDefault();
-              setMenu({ path, x: event.clientX, y: event.clientY });
-            }}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={path === selected}
-              className={styles.title}
-              onClick={() => select(path)}
+              closeTab(path);
+            }
+          };
+          return (
+            <div
+              key={path}
+              className={styles.tab}
+              data-active={path === selected}
+              title={path}
+              draggable
+              onDragStart={() =>
+                useDraggedTab.setState({ tab: { pane: pane.id, path } })
+              }
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.stopPropagation();
+                dropOn(path);
+              }}
+              onAuxClick={closeOnMiddleClick}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                setMenu({ path, x: event.clientX, y: event.clientY });
+              }}
             >
-              {name}
-            </button>
-            <button
-              type="button"
-              className={styles.close}
-              aria-label={t("tabs.close", { name })}
-              onClick={() => closeTab(path)}
-            >
-              ×
-            </button>
-          </div>
-        );
-      })}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={path === selected}
+                className={styles.title}
+                onClick={() => select(path)}
+              >
+                {name}
+              </button>
+              <button
+                type="button"
+                className={styles.close}
+                aria-label={t("tabs.close", { name })}
+                onClick={() => closeTab(path)}
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
+        <button
+          type="button"
+          className={styles.newTab}
+          title={t("tabs.new")}
+          aria-label={t("tabs.new")}
+          onClick={() => setChoosingNote(true)}
+        >
+          <Icon name="plus" />
+        </button>
+      </div>
       {menu && (
         <ContextMenu
           x={menu.x}
@@ -140,7 +155,15 @@ export function TabBar({ pane }: { pane: Pane }) {
           onClose={() => setMenu(null)}
         />
       )}
-    </div>
+      {choosingNote && (
+        <NotePicker
+          label={t("tabs.new")}
+          placeholder={t("navigation.quickSwitcherPlaceholder")}
+          onPick={openInNewTab}
+          onClose={() => setChoosingNote(false)}
+        />
+      )}
+    </>
   );
 }
 

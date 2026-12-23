@@ -380,6 +380,7 @@
   },
   "tabs": {
     "label": "Open notes",
+    "new": "New tab",
     "close": "Close {{name}}",
     "openInNewTab": "Open in new tab",
     "closeTab": "Close",

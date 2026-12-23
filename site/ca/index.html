@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arbolog — Notes Markdown sincronitzades amb Git</title>
+    <meta
+      name="description"
+      content="Arbolog és una aplicació de notes Markdown gratuïta i de codi obert, compatible amb les caixes d'Obsidian. Les teves notes viuen en un repositori Git: commit, pull i push automàtics, historial complet i sincronització entre macOS, Linux, Windows i Android."
+    />
+    <link rel="canonical" href="https://astonrendar.github.io/arbolog/ca/" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://astonrendar.github.io/arbolog/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://astonrendar.github.io/arbolog/es/"
+    />
+    <link
+      rel="alternate"
+      hreflang="ca"
+      href="https://astonrendar.github.io/arbolog/ca/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://astonrendar.github.io/arbolog/"
+    />
+    <link rel="icon" href="../arbolog.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../icon-256.png" />
+    <meta name="theme-color" content="#1c6e4f" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Arbolog" />
+    <meta
+      property="og:title"
+      content="Arbolog — Notes Markdown sincronitzades amb Git"
+    />
+    <meta
+      property="og:description"
+      content="Una aplicació de notes compatible amb Obsidian en què cada caixa és un repositori Git. Sincronització automàtica, historial complet i cap servei propietari."
+    />
+    <meta
+      property="og:url"
+      content="https://astonrendar.github.io/arbolog/ca/"
+    />
+    <meta property="og:locale" content="ca_ES" />
+    <meta
+      property="og:image"
+      content="https://astonrendar.github.io/arbolog/og-image.png"
+    />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Arbolog",
+        "description": "Aplicació de notes Markdown compatible amb les caixes d'Obsidian, en què cada caixa és un repositori Git que se sincronitza automàticament.",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "macOS, Linux, Windows, Android",
+        "url": "https://astonrendar.github.io/arbolog/ca/",
+        "inLanguage": "ca",
+        "downloadUrl": "https://github.com/AstonRendar/arbolog/releases/latest",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
+
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main>
+      <nav class="languages" aria-label="Idioma">
+        <a href="../" hreflang="en" lang="en">English</a>
+        <a href="../es/" hreflang="es" lang="es">Español</a>
+        <a href="../ca/" hreflang="ca" lang="ca" aria-current="true">Català</a>
+      </nav>
+      <section class="hero">
+        <img
+          src="../arbolog.svg"
+          alt="Logotip d'Arbolog"
+          width="128"
+          height="128"
+        />
+        <h1>Arbolog</h1>
+        <p class="tagline">
+          Notes Markdown que viuen en un repositori Git. Compatibles amb les
+          caixes d'Obsidian, sincronitzades automàticament i amb l'historial
+          complet de cada nota.
+        </p>
+        <div class="actions">
+          <a
+            class="button primary"
+            href="https://github.com/AstonRendar/arbolog/releases/latest"
+            >Descarregar</a
+          >
+          <a
+            class="button"
+            href="https://astonrendar.github.io/arbolog-docs/ca/"
+            >Documentació</a
+          >
+          <a class="button" href="https://github.com/AstonRendar/arbolog"
+            >Codi a GitHub</a
+          >
+        </div>
+        <p class="status">
+          Gratuït i de codi obert (GPL-3.0) · macOS, Linux, Windows i Android ·
+          Versió preliminar
+        </p>
+      </section>
+
+      <section>
+        <h2>Per què Arbolog</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Git és el nucli</h3>
+            <p>
+              Els canvis es desen, passen a un commit i se sincronitzen sols, en
+              segon pla. Tens historial de versions i tots els teus dispositius
+              al dia sense haver de saber Git.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Mai no es perd res</h3>
+            <p>
+              Si dos dispositius editen la mateixa nota, Arbolog conserva les
+              dues versions. Sense marques de conflicte, sense reescriure
+              l'historial i sense forçar cap push.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Compatible amb Obsidian</h3>
+            <p>
+              El mateix format de fitxer i la mateixa sintaxi d'enllaços:
+              <code>[[Nota]]</code>, <code>[[Nota|àlies]]</code>,
+              <code>![[imatge.png]]</code>. Una caixa s'obre a les dues
+              aplicacions.
+            </p>
+          </div>
+          <div class="card">
+            <h3>El teu emmagatzematge, les teves regles</h3>
+            <p>
+              Serveix qualsevol servidor Git accessible per HTTPS: GitHub,
+              GitLab, Gitea o el teu propi. El teu testimoni es queda al
+              magatzem de credencials del sistema.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Tot el que esperes d'una aplicació de notes</h3>
+            <p>
+              Vista en viu, enllaços entrants, cerca, graf, llenç, propietats i
+              bases, quadres destacats, fórmules, diagrames Mermaid, plantilles,
+              notes diàries i espais de treball.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Multilingüe</h3>
+            <p>Disponible en català, castellà, anglès i xinès simplificat.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Com funciona la sincronització</h2>
+        <p>Automàticament cada pocs minuts, o quan li ho demanes, Arbolog:</p>
+        <ol>
+          <li>Fa un commit amb els teus canvis locals.</li>
+          <li>Descarrega la branca remota.</li>
+          <li>
+            Avança a la versió més nova o, si han canviat tots dos costats, els
+            fusiona i conserva les dues versions d'una nota en conflicte.
+          </li>
+          <li>
+            Puja el resultat, i ho repeteix si mentrestant un altre dispositiu
+            ha pujat alguna cosa.
+          </li>
+        </ol>
+        <p>
+          Una caixa sense remot també es versiona en local, i la pots connectar
+          a un més endavant.
+        </p>
+      </section>
+
+      <section>
+        <h2>Descarregar</h2>
+        <p>
+          Descarrega l'instal·lador per al teu sistema des de l'<a
+            href="https://github.com/AstonRendar/arbolog/releases/latest"
+            >última versió</a
+          ><span id="release-version"></span>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Sistema</th>
+              <th>Fitxer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>macOS (Apple silicon i Intel)</td>
+              <td>
+                <a
+                  href="https://github.com/AstonRendar/arbolog/releases/latest"
+                  data-asset="_universal.dmg"
+                  ><code>.dmg</code></a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Ubuntu / Debian</td>
+              <td>
+                <a
+                  href="https://github.com/AstonRendar/arbolog/releases/latest"
+                  data-asset="_amd64.deb"
+                  ><code>.deb</code></a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Fedora / openSUSE</td>
+              <td>
+                <a
+                  href="https://github.com/AstonRendar/arbolog/releases/latest"
+                  data-asset=".x86_64.rpm"
+                  ><code>.rpm</code></a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Altres Linux</td>
+              <td>
+                <a
+                  href="https://github.com/AstonRendar/arbolog/releases/latest"
+                  data-asset="_amd64.AppImage"
+                  ><code>.AppImage</code></a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Windows</td>
+              <td>
+                <a
+                  href="https://github.com/AstonRendar/arbolog/releases/latest"
+                  data-asset="_x64_en-US.msi"
+                  ><code>.msi</code></a
+                >
+                o
+                <a
+                  href="https://github.com/AstonRendar/arbolog/releases/latest"
+                  data-asset="_x64-setup.exe"
+                  ><code>.exe</code></a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Android (arm64)</td>
+              <td>
+                <a
+                  href="https://github.com/AstonRendar/arbolog/releases/latest"
+                  data-asset="_android_arm64.apk"
+                  ><code>.apk</code></a
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Els instal·ladors encara no estan signats, així que cada sistema
+          demana confirmació la primera vegada. Consulta les
+          <a
+            href="https://astonrendar.github.io/arbolog-docs/ca/primers-passos/instal·lar-arbolog"
+            >instruccions d'instal·lació</a
+          >.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      Arbolog és programari lliure amb llicència
+      <a href="https://github.com/AstonRendar/arbolog/blob/main/LICENSE"
+        >GPL-3.0</a
+      >. ·
+      <a href="https://astonrendar.github.io/arbolog-docs/ca/">Documentació</a>
+      ·
+      <a href="https://github.com/AstonRendar/arbolog/issues"
+        >Informar d'un problema</a
+      >
+    </footer>
+    <script src="../download.js"></script>
+  </body>
+</html>

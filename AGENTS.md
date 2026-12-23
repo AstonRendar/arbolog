@@ -5,8 +5,8 @@ made. Do not change a decision here without the maintainer's approval; if a task
 require it, stop and ask.
 
 **Everything in the repository is written in English**: code, identifiers, tests, Gherkin
-features, commit messages, documentation. The only non-English content is the UI
-translations in `locales/`.
+features, commit messages, documentation. The only non-English content is the translations:
+the UI in `locales/` and the website in `site/es/` and `site/ca/`.
 
 ## 1. Product
 
@@ -46,7 +46,8 @@ For every task, in this order:
    the command contract, update `AGENTS.md` and `README.md`.
    If it changes anything a user can see or do, update the user documentation too: it lives
    in the separate repository `AstonRendar/arbolog-docs` (an Arbolog vault, published with Quartz
-   at `https://astonrendar.github.io/arbolog-docs/`), changed through its own pull request.
+   at `https://astonrendar.github.io/arbolog-docs/`), changed through its own pull request, in
+   its three languages (English, Spanish in `es/` and Catalan in `ca/`).
 7. **Commits** — small, ordered and self-contained: tests pass at every commit (e.g. value
    object, then port, then use case, then adapter, then entry point). Commit often.
    Short messages in English following Conventional Commits; anything that is code
@@ -915,11 +916,13 @@ tests never send files to the real trash).
   which must never change. Desktop installers are not signed yet; the README explains how to
   open them. iOS is built locally until signing is set up.
 - `pages.yml`: on push to `main` touching `site/` → publishes the static landing page in
-  `site/` to GitHub Pages (`https://astonrendar.github.io/arbolog/`).
+  `site/` to GitHub Pages (`https://astonrendar.github.io/arbolog/`). The page is in English
+  (`index.html`), Spanish (`es/`) and Catalan (`ca/`), with shared `style.css` and `download.js`:
+  a change to one goes to the three.
 - The user documentation is not in this repository: `AstonRendar/arbolog-docs` holds it as a
-  vault of Markdown notes, and its own workflow builds it with the Quartz GitHub Action and
-  publishes it to `https://astonrendar.github.io/arbolog-docs/`. The README and the landing page
-  link to it.
+  vault of Markdown notes, and its own workflow builds it with the Quartz GitHub Action, one site
+  per language, and publishes it to `https://astonrendar.github.io/arbolog-docs/` (`es/` and `ca/`
+  for the translations). The README and the landing page link to it.
 
 ## 11. Roadmap
 

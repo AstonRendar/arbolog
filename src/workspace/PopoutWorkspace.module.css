@@ -3,3 +3,15 @@
   height: 100vh;
   min-height: 0;
 }
+
+.main {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (min-width: 901px) {
+  .popout[data-with-panel="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  }
+}

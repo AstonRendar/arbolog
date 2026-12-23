@@ -28,9 +28,37 @@
   overflow: auto;
 }
 
+.backdrop {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .panel {
-    display: none;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(85vw, 320px);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) 0;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.2s ease,
+      visibility 0.2s;
+    z-index: 15;
+  }
+
+  .panel[data-open="true"] {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--shadow);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    z-index: 14;
   }
 }
 

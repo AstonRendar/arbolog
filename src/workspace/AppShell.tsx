@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isBase } from "../notes/bases/isBase";
-import { isImage } from "../notes/images/imageFiles";
 import { notesGateway } from "../notes/gateway/notesGateway";
 import { reloadEditors, useEditor } from "../notes/store/editorStore";
 import { useImages } from "../notes/store/imageStore";
@@ -49,6 +47,7 @@ import { Panes } from "./Panes";
 import { GraphDialog } from "../notes/graph/GraphDialog";
 import { FileRecoveryDialog } from "../notes/recovery/FileRecoveryDialog";
 import { SidePanel } from "./SidePanel";
+import { hasSidePanel } from "./sidePanelStore";
 import { Icon } from "../shared/ui/Icon";
 import { WorkspacesDialog } from "./WorkspacesDialog";
 
@@ -75,10 +74,7 @@ export function AppShell() {
   const { t } = useTranslation();
   const vault = useVault((state) => state.vault);
   const selected = useVault((state) => state.selected);
-  const selectedNote =
-    selected !== null && !isBase(selected) && !isImage(selected)
-      ? selected
-      : null;
+  const selectedNote = hasSidePanel(selected) ? selected : null;
   const close = useVault((state) => state.close);
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);

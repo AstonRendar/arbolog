@@ -10,8 +10,10 @@ import { ImageView } from "../notes/images/ImageView";
 import { EditorContext, editorFor } from "../notes/store/editorStore";
 import { editorKey } from "../notes/store/panes";
 import { useVault, type Pane } from "../notes/store/vaultStore";
+import { Icon } from "../shared/ui/Icon";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import styles from "./Panes.module.css";
+import { hasSidePanel, useSidePanel } from "./sidePanelStore";
 import { TabBar } from "./TabBar";
 
 export function Panes() {
@@ -45,6 +47,7 @@ function PaneView({
 
   const focus = () => {
     if (!active) {
+      commitFocusedField();
       useVault.getState().focusPane(pane.id);
     }
   };
@@ -58,7 +61,22 @@ function PaneView({
       onPointerDownCapture={focus}
       onFocusCapture={focus}
     >
-      <TabBar pane={pane} />
+      {pane.tabs.length > 0 && (
+        <div className={styles.top}>
+          <TabBar pane={pane} />
+          {active && hasSidePanel(pane.selected) && (
+            <button
+              type="button"
+              className={styles.showPanel}
+              title={t("layout.showPanel")}
+              aria-label={t("layout.showPanel")}
+              onClick={useSidePanel.getState().show}
+            >
+              <Icon name="sidePanel" />
+            </button>
+          )}
+        </div>
+      )}
       {pane.stacked ? (
         <div className={styles.stack}>
           {pane.tabs.map((tab) => (
@@ -106,6 +124,13 @@ function FileView({ path, editor }: { path: string; editor: string }) {
       <NoteView />
     </EditorContext.Provider>
   );
+}
+
+/** The side panel moves on to the note of the pane, so its field has to save first. */
+function commitFocusedField() {
+  if (document.activeElement instanceof HTMLInputElement) {
+    document.activeElement.blur();
+  }
 }
 
 function titleOf(path: string): string {

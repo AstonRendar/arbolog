@@ -35,7 +35,8 @@
   "layout": {
     "selectNote": "选择或新建一篇笔记。",
     "closeVault": "关闭库",
-    "showNotes": "显示笔记"
+    "showNotes": "显示笔记",
+    "showPanel": "显示侧边栏"
   },
   "vaults": {
     "placeholder": "查找库…",
@@ -231,7 +232,6 @@
     "remote": "远程仓库",
     "versionFolder": "为此文件夹启用版本管理",
     "propertiesInDocument": "文档中的属性",
-    "propertiesVisible": "显示",
     "propertiesHidden": "隐藏",
     "propertiesSource": "源码",
     "spellcheck": "拼写检查",
@@ -357,6 +357,7 @@
   },
   "properties": {
     "title": "属性",
+    "all": "所有属性",
     "add": "添加属性",
     "name": "属性名称",
     "remove": "删除 {{name}}",

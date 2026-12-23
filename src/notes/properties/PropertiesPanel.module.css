@@ -1,10 +1,12 @@
 .panel {
-  max-width: 760px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 16px 16px 8px;
-  box-sizing: border-box;
+  padding: 4px 12px 8px;
   border-bottom: 1px solid var(--border);
+}
+
+.invalid {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--danger-text);
 }
 
 .list {
@@ -15,7 +17,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(110px, 180px) 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: start;
   gap: 8px;
   min-height: 30px;
@@ -142,12 +144,6 @@
 @media (hover: none) {
   .remove {
     visibility: visible;
-  }
-}
-
-@media (max-width: 600px) {
-  .row {
-    grid-template-columns: minmax(80px, 110px) 1fr;
   }
 }
 

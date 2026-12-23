@@ -691,9 +691,12 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   (`useEditHistory`). WebKit only enables Copy/Paste in the menu when `beforecopy`/
   `beforepaste` are cancelled, so the grid cancels them while a cell is selected.
 - GitHub sign-in (`GitHubAccount`, `useAccount`): Settings and the clone form offer "Sign in with
-  GitHub"; it shows the user code with buttons to copy it and open the verification address in
-  the browser, and polls every `intervalSeconds` (longer after `slowDown`) until it is signed in,
-  fails or is cancelled. Signed in, the clone form lists the repositories the app may reach
+  GitHub"; it shows the user code with one button that copies it and opens the verification address
+  in the browser, and polls every `intervalSeconds` (longer after `slowDown`) until it is signed in,
+  fails or is cancelled. Losing the connection counts as still waiting: Android cuts the network of
+  an app in the background, which is where Arbolog is while the user types the code. GitHub ignores
+  a code in the address, and the suggestion of a phone keyboard only fills in its first character,
+  so touch devices explain how to paste it. Signed in, the clone form lists the repositories the app may reach
   (`RepositoryPicker`: filter, pick, reload, and a button to choose repositories on GitHub); a
   pasted token stays available in Settings.
 - `errorHelp` (`workspace/errorHelp.ts`) gives an error notice its button: `auth_failed` on a GitHub

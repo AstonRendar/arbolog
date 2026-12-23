@@ -26,6 +26,11 @@ fn github_authorizes(world: &mut SyncWorld, pending: usize) {
     )));
 }
 
+#[given(expr = "the connection will be lost for {int} polls")]
+fn connection_lost(world: &mut SyncWorld, polls: usize) {
+    *world.github.lost_polls.lock().expect("lost polls") = polls;
+}
+
 #[given("GitHub will deny the sign-in")]
 fn github_denies(world: &mut SyncWorld) {
     world

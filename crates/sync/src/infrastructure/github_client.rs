@@ -259,13 +259,12 @@ fn send(request: RequestBuilder) -> Result<Response, HostingError> {
 
 fn json_of(response: Response) -> Result<Value, HostingError> {
     let status = response.status();
-    let body: Value = response
-        .json()
-        .map_err(|error| HostingError::Unexpected(error.to_string()))?;
     if status.is_server_error() {
         return Err(HostingError::Network(status.to_string()));
     }
-    Ok(body)
+    response
+        .json()
+        .map_err(|error| HostingError::Unexpected(error.to_string()))
 }
 
 fn granted_tokens(reply: &Value) -> Result<GrantedTokens, HostingError> {

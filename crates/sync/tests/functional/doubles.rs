@@ -25,6 +25,7 @@ impl DeviceInfo for NamedDevice {
 pub struct ScriptedGitHub {
     pub polls:
         std::sync::Mutex<std::collections::VecDeque<arbolog_sync::domain::port::AuthorizationPoll>>,
+    pub lost_polls: std::sync::Mutex<usize>,
     pub refreshed: std::sync::Mutex<Option<arbolog_sync::domain::model::GrantedTokens>>,
     pub refreshes: std::sync::Mutex<usize>,
     pub repositories: Vec<arbolog_sync::domain::value_object::HostedRepository>,
@@ -57,6 +58,13 @@ impl arbolog_sync::domain::port::AuthorizationServer for ScriptedGitHub {
         arbolog_sync::domain::port::AuthorizationPoll,
         arbolog_sync::domain::port::HostingError,
     > {
+        let mut lost = self.lost_polls.lock().expect("lost polls");
+        if *lost > 0 {
+            *lost -= 1;
+            return Err(arbolog_sync::domain::port::HostingError::Network(
+                "offline".to_string(),
+            ));
+        }
         Ok(self
             .polls
             .lock()

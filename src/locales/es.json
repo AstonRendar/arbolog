@@ -192,8 +192,8 @@
       "signedIn": "Sesión iniciada con GitHub",
       "signOut": "Cerrar sesión",
       "enterCode": "Abre GitHub e introduce este código para que Arbolog pueda acceder a tus notas:",
-      "copyCode": "Copiar código",
-      "openGitHub": "Abrir GitHub",
+      "openGitHub": "Copiar código y abrir GitHub",
+      "pasteHint": "Para pegarlo, mantén pulsado el primer recuadro y elige Pegar. La sugerencia del teclado solo escribe el primer carácter.",
       "waiting": "Esperando a GitHub…"
     },
     "repositories": {

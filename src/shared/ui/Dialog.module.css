@@ -42,6 +42,7 @@
   margin-bottom: -16px;
   padding-block: 8px 16px;
   background: var(--surface);
+  box-shadow: 0 2px 0 var(--surface);
 }
 
 .primary {

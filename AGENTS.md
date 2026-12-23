@@ -686,7 +686,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   place in this one or searching. `propertiesInDocument` only decides whether the YAML is edited as text in the
   note (`source`); `visible` and `hidden` look the same.
 - Outline: headings can be dragged onto another one to move their whole section
-  before it or after its section (`moveSection`). The editor and the preview report the
+  before it or after its section (`moveSection`). Opening another note starts at its beginning,
+  in the editor and in the preview. The editor and the preview report the
   body line at the top of the screen (`viewLine`, `viewedLine` in the editor store), and the
   outline marks the heading of that section (`headingAt`, `aria-current`) or, inside a folded
   heading, the folded one. Headings with subsections fold in the outline (`outlineRows`),

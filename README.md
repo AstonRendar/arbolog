@@ -54,8 +54,9 @@ Download the installer for your system from the
 | Windows | `Arbolog_<version>_x64_en-US.msi` or `Arbolog_<version>_x64-setup.exe` | Run the installer. SmartScreen may warn that the publisher is unknown: choose *More info → Run anyway*. |
 | Android (arm64) | `Arbolog_<version>_android_arm64.apk` | Open the `.apk` on the phone and allow installing from that source. |
 
-Installers are not signed yet, which is why each system asks for confirmation the
-first time.
+Desktop installers are not signed yet, which is why each system asks for confirmation the
+first time. On Android, versions up to 0.9.0 cannot be updated: synchronise your vaults,
+uninstall Arbolog and install the new version. Later versions install over each other.
 
 ## Platforms
 

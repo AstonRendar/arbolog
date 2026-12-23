@@ -76,6 +76,8 @@ jobs:
   android:
     name: android
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -97,6 +99,19 @@ jobs:
 
       - run: npm ci
 
+      - name: Take the signing key
+        if: env.HAS_KEY == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/arbolog.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/arbolog.jks"
+            echo "storePassword=$PASSWORD"
+            echo "keyAlias=arbolog"
+          } > src-tauri/gen/android/keystore.properties
+
       - name: Build the APK
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
@@ -105,6 +120,13 @@ jobs:
           npm run tauri android build -- --apk --debug --target aarch64
           version=$(node -p "require('./package.json').version")
           cp src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk "Arbolog_${version}_android_arm64.apk"
+
+      - name: The APK carries the signature of every version
+        if: env.HAS_KEY == 'true' || startsWith(github.ref, 'refs/tags/')
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          certificate="$(cat src-tauri/gen/android/signing-certificate.sha256)"
+          "$apksigner" verify --print-certs Arbolog_*_android_arm64.apk | grep "SHA-256 digest: $certificate\$"
 
       - name: Attach the APK to the release
         if: startsWith(github.ref, 'refs/tags/')

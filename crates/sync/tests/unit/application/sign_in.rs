@@ -57,6 +57,21 @@ fn keeps_waiting_while_the_user_has_not_entered_the_code() {
 }
 
 #[test]
+fn keeps_waiting_when_the_connection_is_lost() {
+    // Arrange
+    let mut server = MockAuthorizationServer::new();
+    server
+        .expect_poll()
+        .returning(|_| Err(HostingError::Network("offline".to_string())));
+
+    // Act
+    let progress = complete(server, MockCredentialRepository::new());
+
+    // Assert
+    assert_eq!(progress, Ok(SignInProgress::Pending));
+}
+
+#[test]
 fn slows_down_when_github_asks_for_it() {
     // Arrange
     let server = github_answering(AuthorizationPoll::SlowDown {

@@ -29,6 +29,8 @@ pub enum CompleteSignInError {
     Credentials(#[from] CredentialStoreError),
 }
 
+/// Asks once whether the user has authorized the device. Losing the connection is not an answer:
+/// phones cut the network of an app while its user is in the browser.
 pub struct CompleteSignIn<A, R, K> {
     server: A,
     repository: R,
@@ -61,7 +63,11 @@ where
     type Error = CompleteSignInError;
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
-        match self.server.poll(&request.device_code)? {
+        let poll = match self.server.poll(&request.device_code) {
+            Err(HostingError::Network(_)) => AuthorizationPoll::Pending,
+            answer => answer?,
+        };
+        match poll {
             AuthorizationPoll::Pending => Ok(SignInProgress::Pending),
             AuthorizationPoll::SlowDown { interval_seconds } => {
                 Ok(SignInProgress::SlowDown { interval_seconds })

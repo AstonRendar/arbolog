@@ -263,6 +263,7 @@ fn reports_server_errors_and_malformed_replies() {
     // Arrange
     let github = fake_github(vec![
         (502, r#"{"message":"Bad gateway"}"#),
+        (502, "<html>Bad gateway</html>"),
         (200, r#"{"unexpected":true}"#),
         (200, "not json"),
     ]);
@@ -273,6 +274,7 @@ fn reports_server_errors_and_malformed_replies() {
     let answers = (
         client.repositories(&token),
         client.repositories(&token),
+        client.repositories(&token),
         client.poll("dc"),
     );
 
@@ -280,6 +282,7 @@ fn reports_server_errors_and_malformed_replies() {
     assert!(matches!(
         answers,
         (
+            Err(HostingError::Network(_)),
             Err(HostingError::Network(_)),
             Err(HostingError::Unexpected(_)),
             Err(HostingError::Unexpected(_))

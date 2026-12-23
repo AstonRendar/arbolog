@@ -192,8 +192,8 @@
       "signedIn": "Signed in with GitHub",
       "signOut": "Sign out",
       "enterCode": "Open GitHub and enter this code to let Arbolog reach your notes:",
-      "copyCode": "Copy code",
-      "openGitHub": "Open GitHub",
+      "openGitHub": "Copy code and open GitHub",
+      "pasteHint": "To paste it, press and hold the first box and choose Paste. The keyboard's suggestion only fills in the first character.",
       "waiting": "Waiting for GitHub…"
     },
     "repositories": {

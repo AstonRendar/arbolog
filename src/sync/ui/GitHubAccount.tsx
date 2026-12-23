@@ -1,9 +1,15 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import type { SignInView } from "../../shared/bindings/SignInView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { useAccount } from "../store/accountStore";
 import styles from "./GitHubAccount.module.css";
+
+async function enterCode({ userCode, verificationUri }: SignInView) {
+  await navigator.clipboard?.writeText(userCode).catch(() => undefined);
+  await openUrl(verificationUri);
+}
 
 export function GitHubAccount() {
   const { t } = useTranslation();
@@ -24,14 +30,8 @@ export function GitHubAccount() {
         <div className={styles.actions}>
           <button
             type="button"
-            onClick={() => void navigator.clipboard?.writeText(signIn.userCode)}
-          >
-            {t("sync.account.copyCode")}
-          </button>
-          <button
-            type="button"
             className={styles.primary}
-            onClick={() => void openUrl(signIn.verificationUri)}
+            onClick={() => void reportingErrors(() => enterCode(signIn))}
           >
             {t("sync.account.openGitHub")}
           </button>
@@ -42,6 +42,7 @@ export function GitHubAccount() {
             {t("common.cancel")}
           </button>
         </div>
+        <p className={styles.pasteHint}>{t("sync.account.pasteHint")}</p>
         <p className={styles.muted}>{t("sync.account.waiting")}</p>
       </section>
     );

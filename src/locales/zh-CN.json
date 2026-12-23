@@ -192,8 +192,8 @@
       "signedIn": "已使用 GitHub 登录",
       "signOut": "退出登录",
       "enterCode": "打开 GitHub 并输入此代码，让 Arbolog 可以访问你的笔记：",
-      "copyCode": "复制代码",
-      "openGitHub": "打开 GitHub",
+      "openGitHub": "复制代码并打开 GitHub",
+      "pasteHint": "粘贴时，请长按第一个方框并选择“粘贴”。键盘上的建议只会填入第一个字符。",
       "waiting": "正在等待 GitHub…"
     },
     "repositories": {

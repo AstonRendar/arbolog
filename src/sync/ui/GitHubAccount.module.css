@@ -30,6 +30,13 @@
   color: var(--accent-text);
 }
 
-.muted {
+.muted,
+.pasteHint {
   color: var(--muted);
+}
+
+@media not (pointer: coarse) {
+  .pasteHint {
+    display: none;
+  }
 }

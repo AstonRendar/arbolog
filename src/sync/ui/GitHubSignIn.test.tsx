@@ -2,7 +2,7 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthorizedRepositoriesView } from "../../shared/bindings/AuthorizedRepositoriesView";
 import type { CredentialKindView } from "../../shared/bindings/CredentialKindView";
 import { createI18n } from "../../shared/i18n";
@@ -66,25 +66,49 @@ describe("signing in with GitHub", () => {
     clearMocks();
   });
 
-  it("shows the code to enter and opens GitHub", async () => {
+  it("shows the code to enter, copies it and opens GitHub", async () => {
     // Arrange
     await renderWith(<GitHubAccount />);
+    userEvent.setup();
 
     // Act
     await userEvent.click(
       await screen.findByRole("button", { name: "Sign in with GitHub" }),
     );
     await userEvent.click(
-      await screen.findByRole("button", { name: "Open GitHub" }),
+      await screen.findByRole("button", { name: "Copy code and open GitHub" }),
     );
 
     // Assert
     expect(screen.getByText("WDJB-MJHT")).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe("WDJB-MJHT");
     expect(called("plugin:opener|open_url")).toEqual([
       expect.objectContaining({
         url: "https://github.example.com/login/device",
       }),
     ]);
+  });
+
+  it("opens GitHub even when the code cannot be copied", async () => {
+    // Arrange
+    await renderWith(<GitHubAccount />);
+    userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+      new Error("not allowed"),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Sign in with GitHub" }),
+    );
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Copy code and open GitHub" }),
+    );
+
+    // Assert
+    await waitFor(() =>
+      expect(called("plugin:opener|open_url")).toHaveLength(1),
+    );
   });
 
   it("goes back to the sign-in button when cancelled", async () => {

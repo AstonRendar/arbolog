@@ -10,6 +10,13 @@ Feature: Sign in with GitHub
     And the device is signed in with GitHub
     And Git uses the access token "ghu_first"
 
+  Scenario: Losing the connection while the user is in the browser does not cancel the sign-in
+    Given the connection will be lost for 2 polls
+    And GitHub will authorize the device after 1 pending polls
+    When the device starts signing in with GitHub
+    And the device polls GitHub until the sign-in ends
+    Then the device is signed in with GitHub
+
   Scenario: The user denies access
     Given GitHub will deny the sign-in
     When the device starts signing in with GitHub

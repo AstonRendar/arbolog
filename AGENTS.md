@@ -883,8 +883,12 @@ tests never send files to the real trash).
   Linux (`.deb`, `.rpm`, AppImage, built on Ubuntu 22.04 for older glibc) and Windows (`.msi`,
   NSIS `.exe`) and publishes the release, and a debug arm64 Android APK is attached to
   it without waiting for them (GitHub may take hours to lend a macOS runner). Run manually (`workflow_dispatch`) → the same installers as downloadable
-  artifacts for testing. Installers are not signed yet; the README explains how to open
-  them. iOS is built locally until signing is set up.
+  artifacts for testing. Every APK is signed with the same key, or Android would refuse to
+  install a version over another and uninstalling deletes the vaults. The key is in the
+  secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, and the job fails when the
+  APK does not carry the certificate of `src-tauri/gen/android/signing-certificate.sha256`,
+  which must never change. Desktop installers are not signed yet; the README explains how to
+  open them. iOS is built locally until signing is set up.
 - `pages.yml`: on push to `main` touching `site/` → publishes the static landing page in
   `site/` to GitHub Pages (`https://astonrendar.github.io/arbolog/`).
 - The user documentation is not in this repository: `AstonRendar/arbolog-docs` holds it as a
@@ -960,6 +964,10 @@ make check        # everything CI runs
 make android-dev  # run on a connected Android device or emulator
 make android-apk  # debug APK for arm64 phones
 ```
+
+`src-tauri/gen/android/keystore.properties` (ignored by Git: `storeFile`, `storePassword`,
+`keyAlias`) makes `make android-apk` sign with the key of the releases. Without it, the APK
+carries the debug key of the machine and does not install over a downloaded version.
 
 Android needs the SDK, the NDK (Android Studio → SDK Tools → NDK) and the Rust
 targets `aarch64-linux-android`, `armv7-linux-androideabi`, `i686-linux-android` and

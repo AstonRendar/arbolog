@@ -31,6 +31,7 @@ const NOTES: Record<string, string> = {
   "tasks.md": `${HEAD}- [ ] Write\n- [x] Publish`,
   "tags.md": "Idea #saga/norte and `#code`",
   "sections.md": "# One\nfirst\n# Two\nsecond",
+  "long.md": "# Title\ntext\n".repeat(1000),
   "embeds.md": "Antes\n\n![[Viaje#Día 2]]\n",
   "plan (conflict 2026-12-07 1030).md": "Plan\nremoto",
   "viaje.md": "# Viaje\n## Día 1\nLlegada\n## Día 2\nExcursión a Ostia\n",
@@ -352,6 +353,21 @@ describe("NoteView", () => {
       "first",
     );
     expect(document.querySelector(".cm-content")).toHaveTextContent("second");
+  });
+
+  it("keeps the folds remembered at the end of a long note when it is opened", async () => {
+    // Arrange
+    const key = "arbolog:folds:/vaults/work:long.md";
+    localStorage.setItem(key, "[1,1999]");
+
+    // Act
+    await renderNote("long.md");
+    await waitFor(() =>
+      expect(document.querySelector(".cm-foldPlaceholder")).not.toBeNull(),
+    );
+
+    // Assert
+    expect(localStorage.getItem(key)).toBe("[1,1999]");
   });
 
   it("opens notes in the editor by default", async () => {

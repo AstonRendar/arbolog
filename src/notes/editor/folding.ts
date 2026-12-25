@@ -1,11 +1,11 @@
 import {
   codeFolding,
-  ensureSyntaxTree,
   foldable,
   foldedRanges,
   foldEffect,
   foldGutter,
   foldKeymap,
+  forceParsing,
   unfoldEffect,
 } from "@codemirror/language";
 import type { EditorState, Transaction } from "@codemirror/state";
@@ -42,8 +42,10 @@ export function changesFolds(transaction: Transaction): boolean {
 }
 
 export function restoreFolds(view: EditorView, lines: number[]): void {
+  if (!forceParsing(view, view.state.doc.length, PARSE_BUDGET_MS)) {
+    return;
+  }
   const { state } = view;
-  ensureSyntaxTree(state, state.doc.length, PARSE_BUDGET_MS);
   const effects = lines
     .filter((number) => number <= state.doc.lines)
     .flatMap((number) => {

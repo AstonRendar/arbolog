@@ -342,6 +342,8 @@ arbolog/
   `AddNoteToBase` (a note the view shows: in the folder its filters require, or next to
   the base, with the properties and tags they require),
   `EditBaseView` (changes one view of a `.base` file and returns the view to show),
+  `ReadBase`, `SaveBase` (the text of a `.base` file as it is, errors included, so that a broken base
+  can be corrected),
   `ReadProperties` (the frontmatter of a text and where its body starts; malformed YAML
   is reported and left in the body), `WriteProperties` (rejects blank or repeated
   names), `ListProperties` (every property in the vault with its type, count and the
@@ -451,7 +453,8 @@ Tauri commands are named `<context>_<action>` in snake_case:
   vault kept in the app storage, closes it if open and forgets it), `notes_list_vaults` (`KnownVaultView`s:
   every vault opened on the device, last used first, plus those only kept in the app storage, with
   their repository — without credentials — and whether the folder is missing), `notes_list_entries`, `notes_read_note`, `notes_save_note`,
-  `notes_create_note`, `notes_create_base`, `notes_create_canvas`, `notes_read_canvas`,
+  `notes_create_note`, `notes_create_base`, `notes_read_base`, `notes_save_base` (the text of a
+  `.base` file, even when it is not valid), `notes_create_canvas`, `notes_read_canvas`,
   `notes_save_canvas` (`CanvasView`: flat nodes with `kind` `text`, `file`, `link` or `group`), `notes_create_folder`, `notes_rename_entry`, `notes_merge_note`,
   `notes_delete_entry`, `notes_search`, `notes_find_backlinks`, `notes_find_unlinked_mentions`, `notes_find_outgoing_mentions` (offsets in UTF-16 units of
   the given text), `notes_link_mention`,
@@ -598,8 +601,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   reads the editor it is rendered under (`EditorContext`), or the active one outside panes and in
   `getState()`; editors no pane shows are saved and dropped (`keepEditors`). A note
   open in two panes shares its draft and is saved once; `flushEditors` (before syncs, renames,
-  merges and branch switches) and `reloadEditors` cover every pane. An editor lets go of its note
-  as soon as its pane shows something else or nothing (`leaveNotes`), and deleting a file closes its
+  merges and branch switches) and `reloadEditors` cover every pane. An editor lets go of its file
+  as soon as its pane shows something else or nothing (`leaveFiles`), and deleting a file closes its
   tabs first (`forgetNotes`): a file change never makes the app read or save a note that is gone.
 - Command palette (`Mod+P` or the sidebar button): every command in `workspace/commands.ts`
   with Obsidian's command ids where Obsidian has one (`arbolog:` otherwise). With no query it
@@ -713,6 +716,11 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Folding: chevrons in the editor gutter fold headings and lists (`foldKeymap`, palette
   commands `editor:toggle-fold`, `editor:fold-all`, `editor:unfold-all`). Folded lines
   are remembered per note in `localStorage` (`arbolog:folds:<vault>:<path>`).
+- A base's file (`BaseFileEditor`, "Edit file" in `BaseView`): the YAML of any `.base` file, also one
+  that cannot be shown, whose error stays above the text and is checked again after every save. The
+  text lives in the editor of its pane (`useEditor`, which reads and saves bases with
+  `notes_read_base` and `notes_save_base`), so it is saved, flushed and shared between panes like a
+  note. The other buttons of the base are hidden while its file is edited or cannot be read.
 - Base tables are a `grid`: click or arrows select a cell, `Home`/`End` jump in the row,
   `Enter`/`F2`/typing edit it, `Delete` clears it, copy/cut/paste work on the selected
   cell, and `Mod+Z` / `Mod+Shift+Z` / `Ctrl+Y` undo and redo the view's property edits

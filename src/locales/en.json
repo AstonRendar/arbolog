@@ -339,7 +339,7 @@
       "ascending": "Ascending",
       "descending": "Descending",
       "filters": "Filters",
-      "complexFilters": "This view's filters are nested; edit them in the .base file.",
+      "complexFilters": "This view's filters are nested; change them with “Edit file”.",
       "match": "Match",
       "matchAll": "All conditions",
       "matchAny": "Any condition",
@@ -357,7 +357,9 @@
       "list": "List",
       "kanban": "Board"
     },
-    "newNote": "New note"
+    "newNote": "New note",
+    "editFile": "Edit file",
+    "showResults": "Show results"
   },
   "properties": {
     "title": "Properties",

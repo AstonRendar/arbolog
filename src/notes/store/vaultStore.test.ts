@@ -1,4 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resetStores } from "../../shared/testing/resetStores";
 import { editorFor, reloadEditors } from "./editorStore";
@@ -410,12 +411,14 @@ describe("deleting open notes", () => {
             path: file,
             kind: "note",
           }));
+        case "notes_read_base":
         case "notes_read_note":
           calls.push(`read ${path}`);
           if (!(path in disk)) {
             throw { code: "not_found", params: { path } };
           }
           return disk[path];
+        case "notes_save_base":
         case "notes_save_note":
           calls.push(`save ${path}`);
           disk[path] = content;
@@ -552,6 +555,28 @@ describe("deleting open notes", () => {
     // Assert
     expect(calls).toEqual(["save a.md"]);
     expect(activeEditor()).toMatchObject({ path: null, mode: "preview" });
+  });
+
+  it("keeps the text of a base being edited until its pane shows something else", async () => {
+    // Arrange
+    disk = { "Index.base": "views: []" };
+    useVault.getState().select("Index.base");
+    await loadEveryPane();
+    calls = [];
+    const pane = useVault.getState().activePane;
+    const editor = editorFor(`${pane}`);
+    editor.getState().edit("views: [");
+
+    // Act
+    useVault.getState().split("row", "tower.png");
+    const whileShown = editor.getState();
+    useVault.getState().focusPane(pane);
+    useVault.getState().select("tower.png");
+
+    // Assert
+    expect(whileShown).toMatchObject({ path: "Index.base", draft: "views: [" });
+    expect(editor.getState().path).toBeNull();
+    await waitFor(() => expect(calls).toEqual(["save Index.base"]));
   });
 
   function activeEditor() {

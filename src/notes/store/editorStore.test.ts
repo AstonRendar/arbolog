@@ -19,10 +19,17 @@ describe("editor store", () => {
   beforeEach(() => {
     resetStores();
     calls = [];
-    disk = { "ideas.md": "first", "plan.md": "plan" };
+    disk = {
+      "ideas.md": "first",
+      "plan.md": "plan",
+      "Index.base": "views: [",
+    };
     mockIPC((command, args) => {
       const values = (args ?? {}) as Record<string, unknown>;
       calls.push({ command, args: values });
+      if (command === "notes_read_base") {
+        return disk[values.path as string];
+      }
       if (command === "notes_read_note") {
         if (!((values.path as string) in disk)) {
           throw { code: "not_found", params: { path: values.path } };
@@ -64,6 +71,27 @@ describe("editor store", () => {
       path: "ideas.md",
       draft: "first",
     });
+  });
+
+  it("reads and saves the text of a base like a note", async () => {
+    // Arrange
+    await useEditor.getState().load("Index.base");
+    const read = useEditor.getState().draft;
+
+    // Act
+    useEditor.getState().edit("views: []");
+    await flushEditors();
+
+    // Assert
+    expect(read).toBe("views: [");
+    expect(
+      calls.filter(({ command }) => command === "notes_save_base"),
+    ).toEqual([
+      {
+        command: "notes_save_base",
+        args: { path: "Index.base", content: "views: []" },
+      },
+    ]);
   });
 
   it("saves automatically shortly after the last edit", async () => {

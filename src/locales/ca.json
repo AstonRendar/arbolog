@@ -339,7 +339,7 @@
       "ascending": "Ascendent",
       "descending": "Descendent",
       "filters": "Filtres",
-      "complexFilters": "Els filtres d'aquesta vista són niats; edita'ls al fitxer .base.",
+      "complexFilters": "Els filtres d'aquesta vista són niats; canvia'ls amb «Edita el fitxer».",
       "match": "Coincidència",
       "matchAll": "Totes les condicions",
       "matchAny": "Qualsevol condició",
@@ -357,7 +357,9 @@
       "list": "Llista",
       "kanban": "Tauler"
     },
-    "newNote": "Nota nova"
+    "newNote": "Nota nova",
+    "editFile": "Edita el fitxer",
+    "showResults": "Mostra els resultats"
   },
   "properties": {
     "title": "Propietats",

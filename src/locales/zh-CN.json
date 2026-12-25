@@ -339,7 +339,7 @@
       "ascending": "升序",
       "descending": "降序",
       "filters": "筛选",
-      "complexFilters": "此视图的筛选条件是嵌套的；请在 .base 文件中编辑。",
+      "complexFilters": "此视图的筛选条件是嵌套的；请用“编辑文件”修改。",
       "match": "匹配",
       "matchAll": "满足所有条件",
       "matchAny": "满足任一条件",
@@ -357,7 +357,9 @@
       "list": "列表",
       "kanban": "看板"
     },
-    "newNote": "新建笔记"
+    "newNote": "新建笔记",
+    "editFile": "编辑文件",
+    "showResults": "显示结果"
   },
   "properties": {
     "title": "属性",

@@ -55,10 +55,17 @@
 
 .viewActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
+  margin-inline-start: auto;
+}
+
+.count + .viewActions {
+  margin-inline-start: 0;
 }
 
 .viewActions button {
+  white-space: nowrap;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: none;
@@ -69,6 +76,31 @@
 .error {
   padding: 16px;
   color: var(--danger-text);
+}
+
+.fileWithError {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+
+.fileWithError > .error {
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.fileWithError > :last-child {
+  grid-row: 2;
+}
+
+.file {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.file > :global(.cm-editor) {
+  height: 100%;
 }
 
 .scroller {

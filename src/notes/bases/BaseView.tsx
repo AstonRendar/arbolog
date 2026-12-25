@@ -7,11 +7,13 @@ import type { ViewEditView } from "../../shared/bindings/ViewEditView";
 import type { ViewSettingsView } from "../../shared/bindings/ViewSettingsView";
 import { PromptDialog } from "../../shared/ui/Dialog";
 import { reportingErrors } from "../../shared/ui/notificationStore";
+import { useEditor } from "../store/editorStore";
 import { usePropertyCatalog } from "../store/propertyStore";
 import { useVault } from "../store/vaultStore";
 import { notesGateway } from "../gateway/notesGateway";
 import styles from "./BaseView.module.css";
 import { BaseCards } from "./BaseCards";
+import { BaseFileEditor } from "./BaseFileEditor";
 import { BaseKanban } from "./BaseKanban";
 import { BaseList } from "./BaseList";
 import { BaseTable, type Sorting } from "./BaseTable";
@@ -47,6 +49,8 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Editing>(null);
+  const [editingFile, setEditingFile] = useState(false);
+  const flush = useEditor((state) => state.flush);
   const catalog = usePropertyCatalog((state) => state.catalog);
 
   useEffect(() => {
@@ -70,6 +74,7 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
       },
       (failure: ErrorView) => {
         if (current) {
+          setTable(null);
           setError(failure);
         }
       },
@@ -90,6 +95,12 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
     setCollapsed(next);
   };
 
+  const showResults = () =>
+    void reportingErrors(async () => {
+      await flush();
+      setEditingFile(false);
+      setRevision((value) => value + 1);
+    });
   const openEditor = (mode: Editing) => {
     void usePropertyCatalog.getState().load();
     setEditing(mode);
@@ -120,7 +131,7 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
     <section className={embed ? styles.embedded : styles.base}>
       <header className={styles.header}>
         {!embed && <h1>{title}</h1>}
-        {table && table.views.length > 1 && (
+        {table && !editingFile && table.views.length > 1 && (
           <div role="tablist" className={styles.views}>
             {table.views.map((summary, index) => (
               <button
@@ -139,22 +150,35 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
             ))}
           </div>
         )}
-        {table && (
+        {table && !editingFile && (
           <span className={styles.count}>
             {t("bases.results", { count: table.total })}
           </span>
         )}
-        {table && !embed && (
+        {!embed && (
           <div className={styles.viewActions}>
-            <button type="button" onClick={() => setEditing("note")}>
-              {t("bases.newNote")}
-            </button>
-            <button type="button" onClick={() => openEditor("configure")}>
-              {t("bases.settings.configure")}
-            </button>
-            <button type="button" onClick={() => openEditor("add")}>
-              {t("bases.settings.addView")}
-            </button>
+            {table && !editingFile && (
+              <>
+                <button type="button" onClick={() => setEditing("note")}>
+                  {t("bases.newNote")}
+                </button>
+                <button type="button" onClick={() => openEditor("configure")}>
+                  {t("bases.settings.configure")}
+                </button>
+                <button type="button" onClick={() => openEditor("add")}>
+                  {t("bases.settings.addView")}
+                </button>
+              </>
+            )}
+            {editingFile ? (
+              <button type="button" onClick={showResults}>
+                {t("bases.showResults")}
+              </button>
+            ) : (
+              <button type="button" onClick={() => setEditingFile(true)}>
+                {t("bases.editFile")}
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -226,10 +250,13 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
           }
         />
       )}
-      {error ? (
-        <p role="alert" className={styles.error}>
-          {t(`errors.${error.code}`, error.params)}
-        </p>
+      {editingFile ? (
+        <div className={styles.fileWithError}>
+          {error && <BaseError error={error} />}
+          <BaseFileEditor path={path} />
+        </div>
+      ) : error ? (
+        <BaseError error={error} />
       ) : table?.views[table.view]?.kind === "cards" ? (
         <BaseCards table={table} />
       ) : table?.views[table.view]?.kind === "kanban" ? (
@@ -248,6 +275,15 @@ export function BaseView({ path, embed, initialView }: BaseViewProps) {
         )
       )}
     </section>
+  );
+}
+
+function BaseError({ error }: { error: ErrorView }) {
+  const { t } = useTranslation();
+  return (
+    <p role="alert" className={styles.error}>
+      {t(`errors.${error.code}`, error.params)}
+    </p>
   );
 }
 

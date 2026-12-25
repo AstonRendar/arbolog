@@ -8,7 +8,7 @@ import {
   flushEditors,
   forgetNotes,
   keepEditors,
-  leaveNotes,
+  leaveFiles,
   reloadEditors,
   setActiveEditor,
 } from "./editorStore";
@@ -265,11 +265,7 @@ useVault.subscribe((state, previous) => {
       })),
     );
     void keepEditors(shown.map(({ key }) => key));
-    void leaveNotes(
-      shown
-        .filter(({ path }) => path === null || !isNote(path))
-        .map(({ key }) => key),
-    );
+    void leaveFiles(shown.filter(({ path }) => path === null || !isNote(path)));
   }
   if (
     state.vault !== null &&

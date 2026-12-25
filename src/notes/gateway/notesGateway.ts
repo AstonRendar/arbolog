@@ -118,6 +118,9 @@ export const notesGateway = {
       },
     }),
   fileUrl: (vault: string, path: string) => convertFileSrc(`${vault}/${path}`),
+  readBase: (path: string) => call<string>("notes_read_base", { path }),
+  saveBase: (path: string, content: string) =>
+    call<null>("notes_save_base", { path, content }),
   queryBase: (path: string, view: string | null) =>
     call<BaseTableView>("notes_query_base", { path, view }),
   queryEmbeddedBase: (

@@ -112,7 +112,11 @@ function FileView({ path, editor }: { path: string; editor: string }) {
   }, [editor, path, note]);
 
   if (isBase(path)) {
-    return <BaseView key={path} path={path} />;
+    return (
+      <EditorContext.Provider value={editor}>
+        <BaseView key={path} path={path} />
+      </EditorContext.Provider>
+    );
   }
   if (isCanvas(path)) {
     return <CanvasBoard key={path} path={path} />;

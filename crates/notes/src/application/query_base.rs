@@ -1,5 +1,6 @@
 use arbolog_shared::application::use_case::UseCase;
 
+use super::base_file::base_path;
 use super::error::{vault_root, NotesError};
 use crate::domain::model::{
     Base, BaseDocument, BaseTable, EntryKind, FileRecord, InvalidBaseError, VaultEntry,
@@ -8,8 +9,6 @@ use crate::domain::model::{
 use crate::domain::port::{Clock, DataFormat, NoteRepository};
 use crate::domain::service::{BaseQuery, FileCatalog, Frontmatter};
 use crate::domain::value_object::{VaultPath, VaultRoot};
-
-const BASE_EXTENSION: &str = ".base";
 
 pub enum BaseSource {
     File(String),
@@ -56,13 +55,7 @@ impl<R: NoteRepository, F: DataFormat, C: Clock> QueryBase<R, F, C> {
     fn text(&self, root: &VaultRoot, source: BaseSource) -> Result<String, NotesError> {
         match source {
             BaseSource::Block(code) => Ok(code),
-            BaseSource::File(path) => {
-                let base = VaultPath::parse(&path)?;
-                if !base.file_name().to_lowercase().ends_with(BASE_EXTENSION) {
-                    return Err(NotesError::InvalidPath(path));
-                }
-                Ok(self.repository.read_text(root, &base)?)
-            }
+            BaseSource::File(path) => Ok(self.repository.read_text(root, &base_path(&path)?)?),
         }
     }
 

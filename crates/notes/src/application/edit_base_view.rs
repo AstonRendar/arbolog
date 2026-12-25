@@ -1,12 +1,10 @@
 use arbolog_shared::application::use_case::UseCase;
 
+use super::base_file::base_path;
 use super::error::{vault_root, NotesError};
 use crate::domain::model::{BaseDocument, InvalidBaseError, ViewEdit};
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::YamlWriter;
-use crate::domain::value_object::VaultPath;
-
-const BASE_EXTENSION: &str = ".base";
 
 pub struct EditBaseViewRequest {
     pub vault_root: String,
@@ -34,10 +32,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for EditBaseView<R, F> {
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let root = vault_root(&request.vault_root)?;
-        let path = VaultPath::parse(&request.path)?;
-        if !path.file_name().to_lowercase().ends_with(BASE_EXTENSION) {
-            return Err(NotesError::InvalidPath(request.path));
-        }
+        let path = base_path(&request.path)?;
         let text = self.repository.read_text(&root, &path)?;
         let data = self
             .format

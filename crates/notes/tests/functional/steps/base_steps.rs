@@ -3,6 +3,8 @@ use arbolog_notes::application::create_base::{CreateBase, CreateBaseRequest};
 use arbolog_notes::application::edit_base_view::{EditBaseView, EditBaseViewRequest};
 use arbolog_notes::application::error::NotesError;
 use arbolog_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
+use arbolog_notes::application::read_base::{ReadBase, ReadBaseRequest};
+use arbolog_notes::application::save_base::{SaveBase, SaveBaseRequest};
 use arbolog_notes::domain::model::{Cell, FilterSettings, SortSetting, ViewEdit, ViewSettings};
 use arbolog_notes::infrastructure::{FsNoteRepository, YamlDataFormat};
 use arbolog_shared::application::use_case::UseCase;
@@ -199,6 +201,27 @@ fn the_base_has_views(world: &mut NotesWorld, path: String, count: usize) {
     query(world, path, None);
     let views = &world.base.as_ref().expect("the base was queried").views;
     assert_eq!(views.len(), count);
+}
+
+#[when(expr = "the text {string} of the base {string} is replaced with:")]
+fn the_text_is_replaced(world: &mut NotesWorld, old: String, path: String, step: &Step) {
+    let new = step
+        .docstring
+        .as_deref()
+        .expect("the step has a text block");
+    let text = ReadBase::new(FsNoteRepository)
+        .execute(ReadBaseRequest {
+            vault_root: world.root(),
+            path: path.clone(),
+        })
+        .expect("the text is read");
+    SaveBase::new(FsNoteRepository)
+        .execute(SaveBaseRequest {
+            vault_root: world.root(),
+            path,
+            content: text.replace(&old, new.trim()),
+        })
+        .expect("the text is saved");
 }
 
 #[when(expr = "the note {string} is added from the view {string} of the base {string}")]

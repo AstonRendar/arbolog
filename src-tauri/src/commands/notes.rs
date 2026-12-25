@@ -416,6 +416,23 @@ pub async fn notes_set_property_type(
 }
 
 #[tauri::command]
+pub async fn notes_read_base(
+    arbolog: State<'_, Arc<AppArbolog>>,
+    path: String,
+) -> Result<String, ErrorView> {
+    blocking(&arbolog, move |arbolog| arbolog.read_base(&path)).await
+}
+
+#[tauri::command]
+pub async fn notes_save_base(
+    arbolog: State<'_, Arc<AppArbolog>>,
+    path: String,
+    content: String,
+) -> Result<(), ErrorView> {
+    blocking(&arbolog, move |arbolog| arbolog.save_base(&path, &content)).await
+}
+
+#[tauri::command]
 pub async fn notes_query_base(
     arbolog: State<'_, Arc<AppArbolog>>,
     path: String,

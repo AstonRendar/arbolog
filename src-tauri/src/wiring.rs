@@ -44,6 +44,7 @@ use arbolog_notes::application::open_dated_note::{
 use arbolog_notes::application::open_vault::{OpenVault, OpenVaultRequest};
 use arbolog_notes::application::query_base::{BaseSource, QueryBase, QueryBaseRequest};
 use arbolog_notes::application::read_appearance::{ReadAppearance, ReadAppearanceRequest};
+use arbolog_notes::application::read_base::{ReadBase, ReadBaseRequest};
 use arbolog_notes::application::read_canvas::{ReadCanvas, ReadCanvasRequest};
 use arbolog_notes::application::read_editor_settings::{
     ReadEditorSettings, ReadEditorSettingsRequest,
@@ -68,6 +69,7 @@ use arbolog_notes::application::rename_property::{RenameProperty, RenameProperty
 use arbolog_notes::application::resolve_files::{ResolveFiles, ResolveFilesRequest};
 use arbolog_notes::application::resolve_links::{ResolveLinks, ResolveLinksRequest};
 use arbolog_notes::application::save_attachment::{SaveAttachment, SaveAttachmentRequest};
+use arbolog_notes::application::save_base::{SaveBase, SaveBaseRequest};
 use arbolog_notes::application::save_canvas::{SaveCanvas, SaveCanvasRequest};
 use arbolog_notes::application::save_note::{SaveNote, SaveNoteRequest};
 use arbolog_notes::application::save_workspace::{SaveWorkspace, SaveWorkspaceRequest};
@@ -444,6 +446,22 @@ where
                 start,
             })?,
         )
+    }
+
+    pub fn read_base(&self, path: &str) -> Result<String, ErrorView> {
+        Ok(ReadBase::new(FsNoteRepository).execute(ReadBaseRequest {
+            vault_root: self.vault()?,
+            path: path.to_string(),
+        })?)
+    }
+
+    pub fn save_base(&self, path: &str, content: &str) -> Result<(), ErrorView> {
+        let _exclusive = self.exclusive()?;
+        Ok(SaveBase::new(FsNoteRepository).execute(SaveBaseRequest {
+            vault_root: self.vault()?,
+            path: path.to_string(),
+            content: content.to_string(),
+        })?)
     }
 
     pub fn query_base(&self, path: &str, view: Option<String>) -> Result<BaseTableView, ErrorView> {

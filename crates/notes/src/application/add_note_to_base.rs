@@ -1,12 +1,11 @@
 use arbolog_shared::application::use_case::UseCase;
 
+use super::base_file::base_path;
 use super::error::{vault_root, NotesError};
 use crate::domain::model::{Base, InvalidBaseError};
 use crate::domain::port::{DataFormat, NoteRepository};
 use crate::domain::service::{FrontmatterWriter, NoteDefaultsReader};
 use crate::domain::value_object::{NotePath, VaultPath};
-
-const BASE_EXTENSION: &str = ".base";
 
 /// Creates a note that the view shows: in the folder its filters require (the base's
 /// folder otherwise) and with the properties and tags they require.
@@ -35,10 +34,7 @@ impl<R: NoteRepository, F: DataFormat> UseCase for AddNoteToBase<R, F> {
 
     fn execute(&self, request: Self::Request) -> Result<Self::Response, Self::Error> {
         let root = vault_root(&request.vault_root)?;
-        let path = VaultPath::parse(&request.base)?;
-        if !path.file_name().to_lowercase().ends_with(BASE_EXTENSION) {
-            return Err(NotesError::InvalidPath(request.base));
-        }
+        let path = base_path(&request.base)?;
         let text = self.repository.read_text(&root, &path)?;
         let data = self
             .format

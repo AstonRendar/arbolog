@@ -509,6 +509,17 @@ fn the_app_queries_a_base(world: &mut AppWorld, device: String, path: String) {
     world.record(&device, result);
 }
 
+#[when(expr = "the app on {string} saves the base {string} as {string}")]
+fn the_app_saves_a_base(world: &mut AppWorld, device: String, path: String, content: String) {
+    let saved = world.app(&device).save_base(&path, &content);
+    assert_eq!(saved, Ok(()));
+}
+
+#[then(expr = "the base {string} on {string} reads {string}")]
+fn a_base_reads(world: &mut AppWorld, path: String, device: String, content: String) {
+    assert_eq!(world.app(&device).read_base(&path), Ok(content));
+}
+
 #[then(expr = "the base {string} on {string} shows {string} with {string}")]
 fn the_base_shows(world: &mut AppWorld, path: String, device: String, row: String, cells: String) {
     let table = world

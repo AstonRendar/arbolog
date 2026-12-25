@@ -4,6 +4,7 @@ import { createStore } from "zustand/vanilla";
 import type { NotePropertiesView } from "../../shared/bindings/NotePropertiesView";
 import type { PropertyView } from "../../shared/bindings/PropertyView";
 import { reportingErrors } from "../../shared/ui/notificationStore";
+import { isBase } from "../bases/isBase";
 import { notesGateway } from "../gateway/notesGateway";
 
 export const AUTOSAVE_DELAY_MS = 600;
@@ -29,6 +30,8 @@ type EditorState = {
   flush: () => Promise<void>;
   /** Lets go of the note without saving it, keeping the mode for the next one. */
   forget: () => void;
+  /** Saves the note and lets go of it at once, without waiting for it to be saved. */
+  leave: () => Promise<void>;
   reloadIfChanged: (paths: string[]) => Promise<void>;
   answerFlushRequest: (id: number) => Promise<void>;
   reset: () => void;
@@ -71,14 +74,16 @@ export async function keepEditors(keys: string[]) {
   }
 }
 
-/** Saves the notes these editors no longer show and lets go of them. */
-export async function leaveNotes(keys: string[]) {
+/** Saves the files these editors no longer show and lets go of them. */
+export async function leaveFiles(
+  shown: { key: string; path: string | null }[],
+) {
   await Promise.all(
-    keys.map(async (key) => {
+    shown.map(async ({ key, path }) => {
       const editor = editors.get(key)?.getState();
-      const saving = editor?.flush();
-      editor?.forget();
-      await saving;
+      if (editor && editor.path !== path) {
+        await editor.leave();
+      }
     }),
   );
 }
@@ -122,6 +127,18 @@ function showing(path: string, except: Editor): Editor[] {
   );
 }
 
+function readFile(path: string): Promise<string> {
+  return isBase(path)
+    ? notesGateway.readBase(path)
+    : notesGateway.readNote(path);
+}
+
+function saveFile(path: string, content: string) {
+  return isBase(path)
+    ? notesGateway.saveBase(path, content)
+    : notesGateway.saveNote(path, content);
+}
+
 function createEditor(): Editor {
   let autosave: ReturnType<typeof setTimeout> | undefined;
   const cancelAutosave = () => {
@@ -144,7 +161,7 @@ function createEditor(): Editor {
         set({ path, saved, draft, viewedLine: 1 });
         return;
       }
-      const content = await notesGateway.readNote(path);
+      const content = await readFile(path);
       set({ path, saved: content, draft: content, viewedLine: 1 });
     },
     edit: (text) => {
@@ -188,7 +205,7 @@ function createEditor(): Editor {
       if (path === null || !get().isDirty()) {
         return;
       }
-      await notesGateway.saveNote(path, draft);
+      await saveFile(path, draft);
       for (const shown of [editor, ...showing(path, editor)]) {
         if (shown.getState().path === path) {
           shown.setState({ saved: draft });
@@ -199,13 +216,18 @@ function createEditor(): Editor {
       cancelAutosave();
       set({ path: null, saved: "", draft: "", viewedLine: 1 });
     },
+    leave: async () => {
+      const saving = get().flush();
+      get().forget();
+      await saving;
+    },
     reloadIfChanged: async (paths) => {
       const { path } = get();
       if (path === null || !paths.includes(path) || get().isDirty()) {
         return;
       }
       try {
-        const content = await notesGateway.readNote(path);
+        const content = await readFile(path);
         if (get().path === path && !get().isDirty()) {
           set({ saved: content, draft: content });
         }

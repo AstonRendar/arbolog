@@ -1,6 +1,8 @@
 import { clearMocks, mockConvertFileSrc, mockIPC } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
+import { EditorView } from "@codemirror/view";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -15,6 +17,7 @@ import type { BaseTableView } from "../../shared/bindings/BaseTableView";
 import type { CellView } from "../../shared/bindings/CellView";
 import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
+import { useEditor } from "../store/editorStore";
 import { useVault } from "../store/vaultStore";
 import { BaseView } from "./BaseView";
 import { compareCells } from "./compareCells";
@@ -144,6 +147,7 @@ describe("BaseView", () => {
   let response: BaseTableView;
   let moved: Record<string, unknown>[];
   let edits: Record<string, unknown>[];
+  let text: string;
 
   beforeEach(() => {
     resetStores();
@@ -153,6 +157,7 @@ describe("BaseView", () => {
     response = TABLE;
     moved = [];
     edits = [];
+    text = "views: [";
     mockConvertFileSrc("macos");
     mockIPC(
       (command, args) => {
@@ -163,6 +168,14 @@ describe("BaseView", () => {
             throw { code: "invalid_base", params: { detail: "views" } };
           }
           return { ...response, view: values.view === "Everything" ? 1 : 0 };
+        }
+        if (command === "notes_read_base") {
+          return text;
+        }
+        if (command === "notes_save_base") {
+          text = values.content as string;
+          failing = text !== "views: []";
+          return null;
         }
         if (command === "notes_add_note_to_base") {
           edits.push(values);
@@ -728,7 +741,7 @@ describe("BaseView", () => {
     // Assert
     expect(
       await within(await screen.findByRole("dialog")).findByText(
-        "This view's filters are nested; edit them in the .base file.",
+        "This view's filters are nested; change them with “Edit file”.",
       ),
     ).toBeInTheDocument();
   });
@@ -744,6 +757,72 @@ describe("BaseView", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "This base is not valid: views",
     );
+  });
+
+  it("corrects a base that cannot be shown by editing its file", async () => {
+    // Arrange
+    failing = true;
+    await renderBase();
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Edit file" }),
+    );
+    const editor = await fileEditor();
+    const shown = editor.state.doc.toString();
+    const explained = screen.getByRole("alert").textContent;
+    replaceText(editor, "views: []");
+    await userEvent.click(screen.getByRole("button", { name: "Show results" }));
+
+    // Assert
+    expect(await screen.findByRole("grid")).toBeInTheDocument();
+    expect(shown).toBe("views: [");
+    expect(explained).toBe("This base is not valid: views");
+    expect(text).toBe("views: []");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(document.querySelector(".cm-content")).toBeNull();
+  });
+
+  it("keeps the text and says what is still wrong", async () => {
+    // Arrange
+    await renderBase();
+    await screen.findByRole("grid");
+    await userEvent.click(screen.getByRole("button", { name: "Edit file" }));
+    const editor = await fileEditor();
+    const whileEditing = screen.queryByRole("button", {
+      name: "Configure view",
+    });
+
+    // Act
+    replaceText(editor, "views: [[");
+    await userEvent.click(screen.getByRole("button", { name: "Show results" }));
+
+    // Assert
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This base is not valid: views",
+    );
+    expect(text).toBe("views: [[");
+    expect(whileEditing).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Configure view" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+
+  it("saves the text when the base stops being shown", async () => {
+    // Arrange
+    await renderBase();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Edit file" }),
+    );
+    replaceText(await fileEditor(), "views: []");
+
+    // Act
+    cleanup();
+
+    // Assert
+    await waitFor(() => expect(text).toBe("views: []"));
+    expect(useEditor.getState().path).toBeNull();
   });
 
   it("orders cells of every type with empty values last", () => {
@@ -782,6 +861,19 @@ describe("BaseView", () => {
       <I18nextProvider i18n={i18n}>
         <BaseView path="Index.base" />
       </I18nextProvider>,
+    );
+  }
+
+  async function fileEditor(): Promise<EditorView> {
+    const content = await screen.findByRole("textbox", { name: "Index.base" });
+    return EditorView.findFromDOM(content) as EditorView;
+  }
+
+  function replaceText(editor: EditorView, insert: string) {
+    act(() =>
+      editor.dispatch({
+        changes: { from: 0, to: editor.state.doc.length, insert },
+      }),
     );
   }
 

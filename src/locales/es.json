@@ -339,7 +339,7 @@
       "ascending": "Ascendente",
       "descending": "Descendente",
       "filters": "Filtros",
-      "complexFilters": "Los filtros de esta vista están anidados; edítalos en el archivo .base.",
+      "complexFilters": "Los filtros de esta vista están anidados; cámbialos con «Editar archivo».",
       "match": "Coincidencia",
       "matchAll": "Todas las condiciones",
       "matchAny": "Cualquier condición",
@@ -357,7 +357,9 @@
       "list": "Lista",
       "kanban": "Tablero"
     },
-    "newNote": "Nueva nota"
+    "newNote": "Nueva nota",
+    "editFile": "Editar archivo",
+    "showResults": "Ver resultados"
   },
   "properties": {
     "title": "Propiedades",

@@ -69,6 +69,8 @@ Feature: Notes and history through the app
     Given the folder "notes" has the file "Broken.base" with "views: ["
     When the app on "laptop" queries the base "Broken.base"
     Then the app on "laptop" fails with "invalid_base"
+    When the app on "laptop" saves the base "Broken.base" as "views: []"
+    Then the base "Broken.base" on "laptop" reads "views: []"
 
   Scenario: Editing properties as a form
     Given the folder "notes" has the file "Ideas.md" with "---\nstatus: 🌱 open\n---\nbody"

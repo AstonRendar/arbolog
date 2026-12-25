@@ -405,6 +405,28 @@ describe("navigation, history, sync and settings", () => {
     ).toHaveAttribute("aria-selected", "true");
   });
 
+  it("runs the editor commands of the palette in the active pane", async () => {
+    // Arrange
+    await openVault();
+    useVault.getState().select("ideas.md");
+    useVault.getState().split("row", "projects/plan.md");
+    await waitFor(() =>
+      expect(document.querySelectorAll(".cm-content")).toHaveLength(2),
+    );
+
+    // Act
+    await userEvent.keyboard("{Control>}p{/Control}");
+    await userEvent.type(screen.getByRole("combobox"), "checkbox{Enter}");
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toBe("- [ ] current content"),
+    );
+    expect(document.querySelector(".cm-content")?.textContent).toBe(
+      "Notes about arbolog",
+    );
+  });
+
   it("drags a tab to another pane and stacks a pane's tabs", async () => {
     // Arrange
     await openVault();

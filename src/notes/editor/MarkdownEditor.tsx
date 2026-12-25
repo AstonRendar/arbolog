@@ -28,7 +28,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
-import { useEffect, useRef, type RefObject } from "react";
+import { useContext, useEffect, useRef, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { imageEmbedsIn } from "../images/imageFiles";
 import { useAttachmentQueue } from "../store/attachmentQueueStore";
@@ -37,7 +37,7 @@ import { useEditorSettings } from "../store/editorSettingsStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import { notesGateway } from "../gateway/notesGateway";
-import { useEditor } from "../store/editorStore";
+import { EditorContext, isActiveEditor, useEditor } from "../store/editorStore";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
 import { reportingErrors } from "../../shared/ui/notificationStore";
@@ -119,6 +119,7 @@ export function MarkdownEditor({
   onExtract,
 }: MarkdownEditorProps) {
   const { t, i18n } = useTranslation();
+  const editorKey = useContext(EditorContext);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const phrases = useRef(new Compartment());
@@ -323,6 +324,9 @@ export function MarkdownEditor({
   useEffect(() => {
     const run = (pending: string | null) => {
       const editor = view.current;
+      if (!isActiveEditor(editorKey)) {
+        return;
+      }
       if (editor && pending === "extract") {
         useEditorCommands.getState().handled();
         const { from, to } = editor.state.selection.main;
@@ -343,7 +347,7 @@ export function MarkdownEditor({
     };
     run(useEditorCommands.getState().pending);
     return useEditorCommands.subscribe(({ pending }) => run(pending));
-  }, []);
+  }, [editorKey]);
 
   useEffect(() => {
     const insertQueued = () => {

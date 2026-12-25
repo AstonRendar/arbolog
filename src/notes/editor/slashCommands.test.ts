@@ -1,15 +1,12 @@
 import { CompletionContext } from "@codemirror/autocomplete";
 import { markdown } from "@codemirror/lang-markdown";
-import { ensureSyntaxTree } from "@codemirror/language";
-import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
+import { parsedState } from "../../shared/testing/parsedState";
 import { completeSlash } from "./slashCommands";
 
-function stateOf(doc: string): EditorState {
-  const state = EditorState.create({ doc, extensions: [markdown()] });
-  ensureSyntaxTree(state, doc.length);
-  return state;
+function stateOf(doc: string) {
+  return parsedState({ doc, extensions: [markdown()] });
 }
 
 describe("slash commands", () => {

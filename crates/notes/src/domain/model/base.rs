@@ -138,7 +138,7 @@ impl Base {
             summaries: formulas(data.get("summaries"))?,
             display_names: display_names(data.get("properties")),
             views: if views.is_empty() {
-                vec![default_view()?]
+                vec![default_view()]
             } else {
                 views
             },
@@ -154,12 +154,12 @@ impl Base {
     }
 }
 
-fn default_view() -> Result<BaseView, InvalidBaseError> {
-    Ok(BaseView {
+fn default_view() -> BaseView {
+    BaseView {
         kind: DEFAULT_VIEW_KIND.to_string(),
         name: String::new(),
         filter: None,
-        columns: vec![column(DEFAULT_COLUMN)?],
+        columns: vec![column(DEFAULT_COLUMN)],
         sort: Vec::new(),
         group_by: None,
         limit: None,
@@ -167,26 +167,24 @@ fn default_view() -> Result<BaseView, InvalidBaseError> {
         summaries: Vec::new(),
         image: None,
         cards: CardLayout::default(),
-    })
+    }
 }
 
 fn view(data: &Data) -> Result<BaseView, InvalidBaseError> {
     let text = |key: &str| data.get(key).and_then(Data::as_text).map(str::to_string);
     let columns = match data.get("order").and_then(Data::as_list) {
-        Some(keys) if !keys.is_empty() => keys
-            .iter()
-            .filter_map(Data::as_text)
-            .map(column)
-            .collect::<Result<_, _>>()?,
-        _ => vec![column(DEFAULT_COLUMN)?],
+        Some(keys) if !keys.is_empty() => {
+            keys.iter().filter_map(Data::as_text).map(column).collect()
+        }
+        _ => vec![column(DEFAULT_COLUMN)],
     };
     Ok(BaseView {
         kind: text("type").unwrap_or_else(|| DEFAULT_VIEW_KIND.to_string()),
         name: text("name").unwrap_or_default(),
         filter: present(data.get("filters")).map(filter).transpose()?,
         columns,
-        sort: sort_keys(data.get("sort"))?,
-        group_by: data.get("groupBy").map(sort_key).transpose()?.flatten(),
+        sort: sort_keys(data.get("sort")),
+        group_by: data.get("groupBy").and_then(sort_key),
         limit: data
             .get("limit")
             .and_then(Data::as_number)
@@ -213,8 +211,7 @@ fn view(data: &Data) -> Result<BaseView, InvalidBaseError> {
             .collect(),
         image: text("image")
             .filter(|key| !key.is_empty())
-            .map(|key| column(&key))
-            .transpose()?,
+            .map(|key| column(&key)),
         cards: CardLayout {
             size: positive(data.get("cardSize")).map(|size| size as u32),
             fit_contain: text("imageFit").is_some_and(|fit| fit == "contain"),
@@ -228,33 +225,31 @@ fn positive(data: Option<&Data>) -> Option<f64> {
         .filter(|number| *number > 0.0)
 }
 
-fn column(key: &str) -> Result<Column, InvalidBaseError> {
-    Ok(Column {
+fn column(key: &str) -> Column {
+    Column {
         key: key.to_string(),
-        expression: Expression::parse(key)?,
-    })
+        expression: Expression::property(key),
+    }
 }
 
-fn sort_keys(data: Option<&Data>) -> Result<Vec<SortKey>, InvalidBaseError> {
+fn sort_keys(data: Option<&Data>) -> Vec<SortKey> {
     data.and_then(Data::as_list)
         .unwrap_or_default()
         .iter()
-        .filter_map(|entry| sort_key(entry).transpose())
+        .filter_map(sort_key)
         .collect()
 }
 
-fn sort_key(entry: &Data) -> Result<Option<SortKey>, InvalidBaseError> {
-    let Some(property) = entry.get("property").and_then(Data::as_text) else {
-        return Ok(None);
-    };
+fn sort_key(entry: &Data) -> Option<SortKey> {
+    let property = entry.get("property").and_then(Data::as_text)?;
     let descending = entry
         .get("direction")
         .and_then(Data::as_text)
         .is_some_and(|direction| direction.eq_ignore_ascii_case("desc"));
-    Ok(Some(SortKey {
-        column: column(property)?,
+    Some(SortKey {
+        column: column(property),
         descending,
-    }))
+    })
 }
 
 fn filter(data: &Data) -> Result<Filter, InvalidBaseError> {

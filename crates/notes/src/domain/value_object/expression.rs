@@ -36,6 +36,8 @@ pub enum BinaryOperator {
 #[error("invalid expression `{0}`")]
 pub struct InvalidExpressionError(pub String);
 
+const PROPERTY_ROOTS: [&str; 3] = ["file", "formula", "note"];
+
 impl Expression {
     pub fn parse(source: &str) -> Result<Self, InvalidExpressionError> {
         let invalid = || InvalidExpressionError(source.to_string());
@@ -49,6 +51,18 @@ impl Expression {
             Ok(expression)
         } else {
             Err(invalid())
+        }
+    }
+
+    /// Reads the key of a column, which is a name and never a formula: whatever follows `file.`,
+    /// `formula.` or `note.`, or the whole key, may have spaces and symbols, as in Obsidian.
+    pub fn property(key: &str) -> Self {
+        match key.split_once('.') {
+            Some((root, name)) if PROPERTY_ROOTS.contains(&root) => Self::Member(
+                Box::new(Self::Identifier(root.to_string())),
+                name.to_string(),
+            ),
+            _ => Self::Identifier(key.to_string()),
         }
     }
 }

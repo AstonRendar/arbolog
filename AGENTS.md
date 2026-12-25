@@ -246,7 +246,8 @@ arbolog/
   `tag:`/`#tag`, `task:`, `task-todo:`, `task-done:`, `[property]` and `[property:value]`;
   Unicode- and case-insensitive unless `match-case:`), `Data` (a parsed
   YAML document: null, boolean, number, text, list, map), `Expression` (the Bases
-  expression language, parsed with operator precedence), `PropertyType` (Obsidian's
+  expression language, parsed with operator precedence; the key of a column is read as a property
+  name, with any spaces and symbols, and never as an expression), `PropertyType` (Obsidian's
   property types, read from `.obsidian/types.json` or inferred from the value),
   `PropertiesDisplay` (Obsidian's `propertiesInDocument`: visible, hidden or source),
   `EditorSettings` (Obsidian's `spellcheck`, on by default, `vimMode`, off by default, and

@@ -174,6 +174,7 @@ fn builds_columns_with_display_names_widths_and_typed_cells() {
     // Arrange
     let base = map(vec![
         ("filters", text("file.name == \"Ana.md\"")),
+        ("formulas", map(vec![("tiene orden", text("orden > 0"))])),
         (
             "properties",
             map(vec![("tipo", map(vec![("displayName", text("Type"))]))]),
@@ -193,7 +194,7 @@ fn builds_columns_with_display_names_widths_and_typed_cells() {
                         text("file"),
                         text("datos"),
                         text("missing"),
-                        text("orden > 0"),
+                        text("formula.tiene orden"),
                     ]),
                 ),
                 ("columnSize", map(vec![("tipo", Data::Number(120.0))])),

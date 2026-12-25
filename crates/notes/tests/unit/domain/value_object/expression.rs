@@ -177,3 +177,35 @@ fn rejects_malformed_expressions() {
     // Assert
     assert!(results.iter().all(Result::is_err), "{results:?}");
 }
+
+#[test]
+fn takes_the_key_of_a_column_as_a_name_whatever_it_contains() {
+    // Arrange
+    let member = |root: &str, name: &str| Expression::Member(identifier(root), name.to_string());
+    let keys = [
+        "tipo",
+        "fuente-original",
+        "precio (€)",
+        "file.name",
+        "formula.grado de edad",
+        "note.fecha de entrega",
+        "versión 1.2",
+    ];
+
+    // Act
+    let columns = keys.map(Expression::property);
+
+    // Assert
+    assert_eq!(
+        columns,
+        [
+            *identifier("tipo"),
+            *identifier("fuente-original"),
+            *identifier("precio (€)"),
+            member("file", "name"),
+            member("formula", "grado de edad"),
+            member("note", "fecha de entrega"),
+            *identifier("versión 1.2"),
+        ]
+    );
+}

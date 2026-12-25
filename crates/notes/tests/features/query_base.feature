@@ -145,3 +145,31 @@ Feature: Query a base
       | path              | cells       |
       | Characters/Ana.md | Ana \| A.   |
       | Places/Tower.md   | Tower \| T. |
+
+  Scenario: Columns are named after properties and formulas with spaces and hyphens
+    Given the note "Places/Gate.md" contains "---\nfecha de obra: 1200\nfuente-original: Chronicle\n---\n"
+    And the note "Places/Wall.md" contains "---\nfecha de obra: 900\nfuente-original: Annals\n---\n"
+    And the file "Works.base" contains:
+      """
+      filters: note["fecha de obra"] != null
+      formulas:
+        siglo de obra: (note["fecha de obra"] / 100).floor()
+      views:
+        - type: table
+          order:
+            - file.basename
+            - fecha de obra
+            - fuente-original
+            - formula.siglo de obra
+          sort:
+            - property: fecha de obra
+              direction: ASC
+          groupBy:
+            property: formula.siglo de obra
+            direction: DESC
+      """
+    When the base "Works.base" is queried
+    Then the base rows are:
+      | path           | cells                          |
+      | Places/Gate.md | Gate \| 1200 \| Chronicle \| 12 |
+      | Places/Wall.md | Wall \| 900 \| Annals \| 9      |

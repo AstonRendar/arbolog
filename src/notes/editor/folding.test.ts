@@ -2,7 +2,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { changesFolds, foldedLines, folding, restoreFolds } from "./folding";
+import { foldedLines, folding, foldsMoved, restoreFolds } from "./folding";
 
 const LINES_PER_SECTION = 4;
 
@@ -59,7 +59,7 @@ function viewOf(doc: string, onFolds: () => void = () => {}): EditorView {
         markdown({ base: markdownLanguage }),
         folding,
         EditorView.updateListener.of((update) => {
-          if (update.transactions.some(changesFolds)) {
+          if (foldsMoved(update)) {
             onFolds();
           }
         }),

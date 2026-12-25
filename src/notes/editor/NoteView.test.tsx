@@ -2,6 +2,7 @@ import { EditorView } from "@codemirror/view";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -24,6 +25,7 @@ import { NoteView } from "./NoteView";
 import { followLink } from "../ui/followLink";
 
 const HEAD = "---\ntipo: personaje\n---\n";
+const SECTIONS_FOLDS = "arbolog:folds:/vaults/work:sections.md";
 const NOTES: Record<string, string> = {
   "ideas.md": "# Ideas\n\nSee [[Plan]].",
   "ana.md": `${HEAD}Ana's story`,
@@ -338,9 +340,7 @@ describe("NoteView", () => {
 
     // Act
     fireEvent.click(markers()[0] as HTMLElement);
-    const stored = localStorage.getItem(
-      "arbolog:folds:/vaults/work:sections.md",
-    );
+    const stored = localStorage.getItem(SECTIONS_FOLDS);
     cleanup();
     await renderNote("sections.md");
 
@@ -368,6 +368,56 @@ describe("NoteView", () => {
 
     // Assert
     expect(localStorage.getItem(key)).toBe("[1,1999]");
+  });
+
+  it("remembers where a folded section is after adding lines above it", async () => {
+    // Arrange
+    localStorage.setItem(SECTIONS_FOLDS, "[3]");
+    await renderNote("sections.md");
+
+    // Act
+    openEditor().dispatch({ changes: { from: 0, insert: "Intro\n\n" } });
+
+    // Assert
+    expect(localStorage.getItem(SECTIONS_FOLDS)).toBe("[5]");
+  });
+
+  it("forgets a folded section that is deleted", async () => {
+    // Arrange
+    localStorage.setItem(SECTIONS_FOLDS, "[1,3]");
+    await renderNote("sections.md");
+    const editor = openEditor();
+
+    // Act
+    editor.dispatch({
+      changes: {
+        from: editor.state.doc.line(2).to,
+        to: editor.state.doc.length,
+      },
+    });
+
+    // Assert
+    expect(localStorage.getItem(SECTIONS_FOLDS)).toBe("[1]");
+  });
+
+  it("keeps a section folded when the note changes outside the editor", async () => {
+    // Arrange
+    localStorage.setItem(SECTIONS_FOLDS, "[3]");
+    await renderNote("sections.md");
+
+    // Act
+    act(() =>
+      useEditor
+        .getState()
+        .edit("# One\nfirst\nfrom another device\n# Two\nsecond"),
+    );
+
+    // Assert
+    expect(document.querySelector(".cm-content")).toHaveTextContent(
+      "from another device",
+    );
+    expect(document.querySelector(".cm-foldPlaceholder")).not.toBeNull();
+    expect(localStorage.getItem(SECTIONS_FOLDS)).toBe("[4]");
   });
 
   it("opens notes in the editor by default", async () => {
@@ -534,6 +584,12 @@ describe("NoteView", () => {
     expect(livePreview).toContain("See Plan.");
     await waitFor(() => expect(content).toHaveTextContent("See [[Plan]]."));
   });
+
+  function openEditor(): EditorView {
+    return EditorView.findFromDOM(
+      document.querySelector<HTMLElement>(".cm-content") as HTMLElement,
+    ) as EditorView;
+  }
 
   async function renderNote(path: string) {
     const i18n = await createI18n("en");

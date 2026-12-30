@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import styles from "./ContextMenu.module.css";
 import { Icon } from "./Icon";
 
@@ -23,12 +29,14 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [onClose]);
-  useLayoutEffect(() => {
-    if (menu.current) {
-      const { right, bottom } = overflowOf(menu.current);
-      menu.current.style.translate = `${-right}px ${-bottom}px`;
-    }
-  }, [x, y]);
+  useLayoutEffect(
+    () =>
+      placing(menu, (element) => {
+        const { right, bottom } = overflowOf(element);
+        element.style.translate = `${-right}px ${-bottom}px`;
+      }),
+    [x, y],
+  );
   return (
     <div className={styles.overlay} onClick={onClose} onContextMenu={onClose}>
       <ul
@@ -98,18 +106,32 @@ function Submenu({
   onClose: () => void;
 }) {
   const menu = useRef<HTMLUListElement>(null);
-  useLayoutEffect(() => {
-    if (menu.current) {
-      const { right, bottom } = overflowOf(menu.current);
-      menu.current.dataset.side = right > 0 ? "left" : "right";
-      menu.current.style.translate = `0 ${-bottom}px`;
-    }
-  }, []);
+  useLayoutEffect(
+    () =>
+      placing(menu, (element) => {
+        delete element.dataset.side;
+        const { right, bottom } = overflowOf(element);
+        element.dataset.side = right > 0 ? "left" : "right";
+        element.style.translate = `0 ${-bottom}px`;
+      }),
+    [],
+  );
   return (
     <ul ref={menu} role="menu" aria-label={label} className={styles.submenu}>
       <MenuItems items={items} onClose={onClose} />
     </ul>
   );
+}
+
+/** Places a menu now and whenever the window changes its size, as a phone's keyboard makes it. */
+function placing(
+  menu: RefObject<HTMLUListElement | null>,
+  place: (element: HTMLElement) => void,
+): () => void {
+  const update = () => menu.current && place(menu.current);
+  update();
+  window.addEventListener("resize", update);
+  return () => window.removeEventListener("resize", update);
 }
 
 /** How far a menu goes out of the window, without what it was moved before. */

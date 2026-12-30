@@ -549,8 +549,9 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   a phone), the context menu and the palette. Asking for a format while reading only starts editing.
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
   paste (images in the clipboard become attachments), submenus to format, change the paragraph and
-  insert a table, image or template, and on an embedded image open, show in file tree
-  (`useTreeReveal` opens its folders), copy link, rename and delete. It acts on the place pressed,
+  insert a table, image or template, in a table change its row or column or delete it, and on an
+  embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link, rename and
+  delete. It acts on the place pressed,
   or on the selection when it was pressed. `ContextMenu` keeps every menu inside the window.
 - Settings (`workspace/settings/`): one window (`SettingsDialog`) with its sections on the left, or
   as icons on top on a phone: General, Editor, Appearance, Files and links, GitHub and Hotkeys;
@@ -695,10 +696,20 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   whole vault (`GraphDialog`) and the side panel's local graph keeps the notes within 1–3 links
   of the open one (`localGraph`). `GraphCanvas` draws an SVG with a deterministic force layout
   (`layoutGraph`), wheel zoom, drag to pan and hover highlighting; clicking a note opens it.
-- Tables (`tables.ts`): `Tab`/`Shift-Tab` inside a table reformat it (`parseTable`,
-  `formatTable`: padded cells, alignment row) and move between cells, adding a row after the
-  last one; palette commands insert a table, add/delete rows and columns and align the column
-  under the cursor (Obsidian's `editor:insert-table`, `editor:table-*` ids).
+- Tables: with live preview, every table of the note outside code and quotes is a grid
+  (`tableGrid.ts`, a block widget over the table's lines) whose Markdown stays the only source. The
+  cursor of the note says which cell is being written: that cell holds a small editor that shares the
+  note's formats, suggestions and hotkeys (`cellWriting`), and every key writes the whole table back
+  with its columns aligned (`applyEdit`). `|` is written as `\|` and a line break as `<br>`, the only
+  HTML the preview honours. `Tab` and `Enter` go to the next cell and the one below, adding a row at the
+  end; `Shift+Enter` breaks the line, the arrows cross cells and leave the table, `Escape` leaves it.
+  The bars beside a row and above a column drag it to another place and open its menu when pressed; the
+  edges add a row or a column. Something selected inside a table, such as a search match, shows its
+  text. Pasting the cells of a spreadsheet (`clipboardCells.ts`) fills cells from the active one, or
+  makes a new table outside one. Text written right below a table is left a line apart, or Markdown
+  would read it as a row. The edits are pure (`tableModel.ts`), `tables.ts` finds tables and applies
+  them, and `tableActions.ts` lists them once for the menus and the palette (Obsidian's `editor:table-*`
+  ids). Without live preview tables are text, where `Tab`/`Shift-Tab` align them and move between cells.
 - Conflict copies: a note named like a `ConflictCopyName` whose original exists shows a banner;
   `ConflictMergeDialog` diffs both (`diffLines`, line LCS), lets each change keep this note, the
   copy or both (`mergeHunks`), saves the original and deletes the copy.
@@ -840,7 +851,7 @@ Auto-save to disk 600 ms after the last keystroke.
   GitHub does not ask for one to refresh device flow tokens —, or a token pasted in Settings. The
   app reaches only the repositories each user installs it on.
   Credential callbacks give up after 2 attempts to avoid libgit2 retry loops.
-- Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]`, `[[Target#Heading]]`,
+- Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]` (`\|` inside tables), `[[Target#Heading]]`,
   `![[Embed]]`; Markdown links `[text](path.md#Heading)` and `![alt](file.png)`, also relative
   (`./`, `../`). Following a missing link creates the note where new notes go (Files and links).
 

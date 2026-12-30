@@ -1,18 +1,24 @@
-import { EditorSelection, EditorState } from "@codemirror/state";
+import { EditorSelection, EditorState, Text } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { describe, expect, it } from "vitest";
 import {
-  addColumn,
-  addRow,
-  alignColumn,
-  deleteColumn,
-  deleteRow,
-  formatTable,
+  deleteTable,
+  editTable,
+  insertCells,
   insertTable,
   nextCell,
-  parseTable,
   previousCell,
+  tablesIn,
 } from "./tables";
+import {
+  alignTo,
+  formatTable,
+  insertColumn,
+  insertRow,
+  parseTable,
+  removeColumn,
+  removeRow,
+} from "./tableModel";
 
 const TABLE = "| a | b |\n| --- | --- |\n| 1 | 2 |";
 
@@ -93,12 +99,12 @@ describe("tables", () => {
     const view = editor(TABLE, 2);
 
     // Act
-    addColumn(view);
-    addRow(view);
-    alignColumn("right")(view);
+    editTable(insertColumn(1))(view);
+    editTable(insertRow(1))(view);
+    editTable(alignTo("right"))(view);
     const grown = view.state.doc.toString();
-    deleteColumn(view);
-    deleteRow(view);
+    editTable(removeColumn)(view);
+    editTable(removeRow)(view);
 
     // Assert
     expect(grown).toBe(
@@ -122,6 +128,88 @@ describe("tables", () => {
       "intro\n|     |     |\n| --- | --- |\n|     |     |",
     );
     expect(cursorLine(view)).toBe("2:2");
+    view.destroy();
+  });
+
+  it("finds the tables of a note, also without pipes around", () => {
+    // Arrange
+    const doc = Text.of([
+      "a | b",
+      "--- | ---",
+      "1 | 2",
+      "text",
+      "```",
+      "| code |",
+      "| ---- |",
+      "```",
+      "> | quote |",
+      "> | ----- |",
+      "| not | a table |",
+      "| --- |",
+      "",
+      "  | c |",
+      "  | - |",
+    ]);
+
+    // Act
+    const tables = tablesIn(doc);
+
+    // Assert
+    expect(
+      tables.map(({ from, to, indent }) => [indent, doc.sliceString(from, to)]),
+    ).toEqual([
+      ["", "a | b\n--- | ---\n1 | 2"],
+      ["  ", "  | c |\n  | - |"],
+    ]);
+  });
+
+  it("keeps the indentation of a table", () => {
+    // Arrange
+    const view = editor("- item\n  | a |\n  | - |", 12);
+
+    // Act
+    editTable(insertRow(1))(view);
+
+    // Assert
+    expect(view.state.doc.toString()).toBe(
+      "- item\n  | a   |\n  | --- |\n  |     |",
+    );
+    view.destroy();
+  });
+
+  it.each([
+    ["after the table the cursor is in", TABLE, 2, `${TABLE}\n\nNEW`],
+    [
+      "apart from a table just above",
+      `${TABLE}\n`,
+      TABLE.length + 1,
+      `${TABLE}\n\nNEW`,
+    ],
+    ["apart from the text below", "\ntext", 0, "NEW\n\ntext"],
+    ["below the text of its line", "intro", 2, "intro\nNEW"],
+  ])("inserts a table %s", (_case, doc, cursor, expected) => {
+    // Arrange
+    const view = editor(doc, cursor);
+
+    // Act
+    insertCells(view, [["x"], ["1|2"]]);
+
+    // Assert
+    expect(view.state.doc.toString()).toBe(
+      expected.replace("NEW", "| x    |\n| ---- |\n| 1\\|2 |"),
+    );
+    view.destroy();
+  });
+
+  it("deletes the whole table", () => {
+    // Arrange
+    const view = editor(`before\n${TABLE}\nafter`, 12);
+
+    // Act
+    deleteTable(view);
+
+    // Assert
+    expect(view.state.doc.toString()).toBe("before\n\nafter");
     view.destroy();
   });
 });

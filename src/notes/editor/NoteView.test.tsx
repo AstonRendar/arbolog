@@ -12,7 +12,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
 import { useEditor } from "../store/editorStore";
@@ -33,6 +33,7 @@ const NOTES: Record<string, string> = {
   "tasks.md": `${HEAD}- [ ] Write\n- [x] Publish`,
   "tags.md": "Idea #saga/norte and `#code`",
   "sections.md": "# One\nfirst\n# Two\nsecond",
+  "table.md": "Intro\n\n| a | b |\n| --- | --- |\n| one | two |",
   "embeds.md": "Antes\n\n![[Viaje#Día 2]]\n",
   "plan (conflict 2026-12-07 1030).md": "Plan\nremoto",
   "viaje.md": "# Viaje\n## Día 1\nLlegada\n## Día 2\nExcursión a Ostia\n",
@@ -106,6 +107,9 @@ describe("NoteView", () => {
             path: target === "Plan" ? "plan.md" : `${target.toLowerCase()}.md`,
           }));
         }
+        if (command === "notes_save_attachment") {
+          return { path: "map.png", link: "![[map.png]]" };
+        }
         if (command === "notes_list_templates") {
           return ["Plantillas/Reunión.md", "Plantillas/Libro.md"];
         }
@@ -124,6 +128,7 @@ describe("NoteView", () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     cleanup();
     await new Promise((resolve) => setTimeout(resolve, 0));
     clearMocks();
@@ -607,6 +612,136 @@ describe("NoteView", () => {
     expect(livePreview).toContain("See Plan.");
     await waitFor(() => expect(content).toHaveTextContent("See [[Plan]]."));
   });
+
+  it("changes a table from the menu of a cell", async () => {
+    // Arrange
+    await renderNote("table.md");
+    fireEvent.contextMenu(cell("one"));
+    const offered = screen
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent);
+
+    // Act
+    await choose("Column", "Duplicate column");
+    fireEvent.contextMenu(cell("two"));
+    await choose("Row", "Add row before");
+
+    // Assert
+    expect(offered).toEqual([
+      "Paste",
+      "Format",
+      "Insert",
+      "Row",
+      "Column",
+      "Delete table",
+    ]);
+    expect(rows()).toEqual([
+      ["a", "a", "b"],
+      ["", "", ""],
+      ["one", "one", "two"],
+    ]);
+  });
+
+  it("writes in the cell what is asked while it is being written", async () => {
+    // Arrange
+    await renderNote("table.md");
+    vi.spyOn(EditorView.prototype, "posAtCoords").mockReturnValue(null);
+    fireEvent.mouseDown(cell("one"));
+    const { request } = useEditorCommands.getState();
+
+    // Act
+    act(() => request("bold"));
+    act(() => request("heading1"));
+    fireEvent.paste(cell("**one**"), {
+      clipboardData: {
+        files: [new File(["x"], "map.png", { type: "image/png" })],
+        getData: () => "",
+      },
+    });
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toContain("| **one![[map.png]]** |"),
+    );
+  });
+
+  it("suggests tags once while a cell is being written", async () => {
+    // Arrange
+    await renderNote("table.md");
+    fireEvent.mouseDown(cell("one"));
+    const editor = EditorView.findFromDOM(
+      document.querySelector(".cm-table .cm-content") as HTMLElement,
+    ) as EditorView;
+
+    // Act
+    act(() =>
+      editor.dispatch({
+        changes: { from: 0, to: 3, insert: "#sa" },
+        selection: { anchor: 3 },
+        userEvent: "input.type",
+      }),
+    );
+    await screen.findByRole("option", { name: "saga" });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    // Assert
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
+
+  it("inserts a template after the table that is being written", async () => {
+    // Arrange
+    await renderNote("table.md");
+    fireEvent.mouseDown(cell("one"));
+
+    // Act
+    act(() => useEditorCommands.getState().request("template"));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Reunión/ }),
+    );
+
+    // Assert
+    await waitFor(() => expect(insertions).toHaveLength(1));
+    const { content, at } = insertions[0] as { content: string; at: number };
+    expect(content.slice(0, at)).toBe(`${NOTES["table.md"]}\n\n`);
+  });
+
+  it("shows tables as text without live preview", async () => {
+    // Arrange
+    await renderNote("table.md");
+    const grid = rows();
+
+    // Act
+    useEditorSettings.setState({ livePreview: false });
+
+    // Assert
+    expect(grid).toHaveLength(2);
+    await waitFor(() =>
+      expect(document.querySelector(".cm-content")).toHaveTextContent(
+        "| one | two |",
+      ),
+    );
+    expect(rows()).toEqual([]);
+  });
+
+  function rows() {
+    return [...document.querySelectorAll(".cm-table tr")].map((row) =>
+      [...row.querySelectorAll(".cm-table-cell")].map(
+        (content) => content.textContent,
+      ),
+    );
+  }
+
+  function cell(text: string) {
+    const found = [...document.querySelectorAll(".cm-table-cell")].find(
+      (content) => content.textContent === text,
+    );
+    return (found?.querySelector(".cm-content") ?? found) as HTMLElement;
+  }
+
+  async function choose(submenu: string, item: string) {
+    await userEvent.click(screen.getByRole("menuitem", { name: submenu }));
+    await userEvent.click(screen.getByRole("menuitem", { name: item }));
+  }
 
   async function renderNote(path: string) {
     const i18n = await createI18n("en");

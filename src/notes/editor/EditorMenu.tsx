@@ -20,6 +20,13 @@ import {
   QUOTE_FORMAT,
 } from "./formatActions";
 import type { EditorMenuRequest } from "./MarkdownEditor";
+import {
+  COLUMN_ACTIONS,
+  DELETE_TABLE,
+  INSERT_TABLE,
+  ROW_ACTIONS,
+  type TableAction,
+} from "./tableActions";
 
 type FileDialog = { kind: "rename" | "delete"; path: string } | null;
 
@@ -109,6 +116,12 @@ function menuItems(
   },
 ): MenuItem[] {
   const items: MenuItem[] = [];
+  if (request.table === "row") {
+    return grouped(ROW_ACTIONS);
+  }
+  if (request.table === "column") {
+    return grouped(COLUMN_ACTIONS);
+  }
   if (request.image) {
     const link = `![[${request.image}]]`;
     items.push(
@@ -146,7 +159,9 @@ function menuItems(
     },
     "separator",
     { label: t("editor.menu.format"), items: INLINE_FORMATS.map(commandItem) },
-    {
+  );
+  if (request.table === null) {
+    items.push({
       label: t("editor.menu.paragraph"),
       items: [
         ...LIST_FORMATS.map(commandItem),
@@ -155,17 +170,32 @@ function menuItems(
         "separator",
         ...HEADING_FORMATS.map(commandItem),
       ],
-    },
-    {
-      label: t("editor.menu.insert"),
-      items: [
-        commandItem({ command: "insertTable", label: "editor.table.insert" }),
-        commandItem({ command: "attachment", label: "images.attach" }),
-        commandItem({ command: "template", label: "templates.insert" }),
-      ],
-    },
-  );
+    });
+  }
+  items.push({
+    label: t("editor.menu.insert"),
+    items: [
+      commandItem(INSERT_TABLE),
+      commandItem({ command: "attachment", label: "images.attach" }),
+      commandItem({ command: "template", label: "templates.insert" }),
+    ],
+  });
+  if (request.table !== null) {
+    items.push(
+      "separator",
+      { label: t("editor.table.row"), items: grouped(ROW_ACTIONS) },
+      { label: t("editor.table.column"), items: grouped(COLUMN_ACTIONS) },
+      commandItem(DELETE_TABLE),
+    );
+  }
   return items;
+
+  function grouped(groups: TableAction[][]): MenuItem[] {
+    return groups.flatMap((group, index) => [
+      ...(index === 0 ? [] : ["separator" as const]),
+      ...group.map(commandItem),
+    ]);
+  }
 
   function commandItem({
     command,
@@ -183,7 +213,11 @@ function menuItems(
 
 async function paste(request: EditorMenuRequest) {
   const files: File[] = [];
+  let html = "";
   for (const item of await navigator.clipboard.read()) {
+    if (item.types.includes("text/html")) {
+      html = await (await item.getType("text/html")).text();
+    }
     const type = item.types.find((kind) => kind.startsWith("image/"));
     if (type) {
       files.push(new File([await item.getType(type)], "", { type }));
@@ -192,6 +226,7 @@ async function paste(request: EditorMenuRequest) {
   if (files.length > 0) {
     request.insertFiles(files);
   } else {
-    request.replaceSelection(await navigator.clipboard.readText());
+    const text = await navigator.clipboard.readText();
+    request.paste({ getData: (type) => (type === "text/html" ? html : text) });
   }
 }

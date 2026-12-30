@@ -16,6 +16,7 @@ import {
   QUOTE_FORMAT,
 } from "./formatActions";
 import styles from "./FormatToolbar.module.css";
+import { INSERT_TABLE } from "./tableActions";
 
 type Action = { command: EditorCommand; label: string; icon: IconName };
 
@@ -26,7 +27,7 @@ const TASK: Action = {
 };
 
 const INSERTIONS: Action[] = [
-  { command: "insertTable", label: "editor.table.insert", icon: "table" },
+  { ...INSERT_TABLE, icon: "table" },
   { command: "attachment", label: "images.attach", icon: "image" },
   { command: "template", label: "templates.insert", icon: "template" },
 ];

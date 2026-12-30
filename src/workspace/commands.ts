@@ -1,8 +1,6 @@
 import { FORMAT_ACTIONS } from "../notes/editor/formatActions";
-import {
-  useEditorCommands,
-  type EditorCommand,
-} from "../notes/store/editorCommandStore";
+import { TABLE_ACTIONS } from "../notes/editor/tableActions";
+import { useEditorCommands } from "../notes/store/editorCommandStore";
 import { useEditorSettings } from "../notes/store/editorSettingsStore";
 import { useEditor } from "../notes/store/editorStore";
 import { useVault } from "../notes/store/vaultStore";
@@ -48,25 +46,6 @@ export type ShellActions = {
   switchVault: () => void;
   create: (kind: "newNote" | "newFolder" | "newBase" | "newCanvas") => void;
 };
-
-const TABLE_COMMANDS: [string, string, EditorCommand][] = [
-  ["editor:insert-table", "editor.table.insert", "insertTable"],
-  ["editor:table-row-after", "editor.table.addRow", "tableAddRow"],
-  ["editor:table-col-after", "editor.table.addColumn", "tableAddColumn"],
-  ["editor:table-row-delete", "editor.table.deleteRow", "tableDeleteRow"],
-  ["editor:table-col-delete", "editor.table.deleteColumn", "tableDeleteColumn"],
-  ["editor:table-col-align-left", "editor.table.alignLeft", "tableAlignLeft"],
-  [
-    "editor:table-col-align-center",
-    "editor.table.alignCenter",
-    "tableAlignCenter",
-  ],
-  [
-    "editor:table-col-align-right",
-    "editor.table.alignRight",
-    "tableAlignRight",
-  ],
-];
 
 export function shellCommands(
   actions: ShellActions,
@@ -304,7 +283,7 @@ export function editorCommands(canPrint: boolean): Command[] {
       hotkey,
       run: () => useEditorCommands.getState().request(command),
     })),
-    ...TABLE_COMMANDS.map(([id, label, command]) => ({
+    ...TABLE_ACTIONS.map(({ id, label, command }) => ({
       id,
       label,
       group: "tables" as const,

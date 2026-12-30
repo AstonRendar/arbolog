@@ -1,248 +1,290 @@
-import { EditorSelection, type EditorState } from "@codemirror/state";
+import { Text } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
+import {
+  cellSource,
+  cellSpans,
+  formatTable,
+  parseTable,
+  stepCell,
+  type Cell,
+  type Table,
+  type TableEdit,
+} from "./tableModel";
 
-export type Align = "none" | "left" | "center" | "right";
-export type Table = { rows: string[][]; aligns: Align[] };
+export type LocatedTable = {
+  from: number;
+  to: number;
+  indent: string;
+  table: Table;
+};
 
-const ROW = /^\s*\|.*\|\s*$/;
-const DELIMITER = /^\s*:?-+:?\s*$/;
-const CELL_SEPARATOR = /(?<!\\)\|/;
-const MIN_WIDTH = 3;
+/** A cell of a table of the note, and a place in its source. */
+export type TablePlace = { located: LocatedTable; cell: Cell; offset: number };
 
-export function parseTable(lines: string[]): Table | null {
-  const [header, delimiter, ...body] = lines.map(cellsOf);
-  if (
-    !header ||
-    !delimiter ||
-    !delimiter.every((cell) => DELIMITER.test(cell))
-  ) {
+const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
+const DELIMITER_ROW = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+const OTHER_BLOCK = /^\s*(?:>|#{1,6}\s|(?:[-*+]|\d+[.)])\s)/;
+
+/** The tables of a note, leaving out the ones in code and in quotes. */
+export function tablesIn(doc: Text): LocatedTable[] {
+  const lines = doc.toString().split("\n");
+  const starts = startsOf(lines);
+  const tables: LocatedTable[] = [];
+  let fence: string | null = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const [, marks = "", info = ""] = FENCE.exec(lines[index] ?? "") ?? [];
+    if (fence !== null) {
+      const closes: boolean = marks.startsWith(fence) && info.trim() === "";
+      fence = closes ? null : fence;
+    } else if (marks !== "") {
+      fence = marks;
+    } else if (startsTable(lines[index], lines[index + 1])) {
+      const first = index;
+      index += 1;
+      while (isRow(lines[index + 1])) {
+        index += 1;
+      }
+      const table = parseTable(lines.slice(first, index + 1));
+      if (table) {
+        tables.push({
+          from: starts[first] ?? 0,
+          to: (starts[index] ?? 0) + (lines[index]?.length ?? 0),
+          indent: /^\s*/.exec(lines[first] ?? "")?.[0] ?? "",
+          table,
+        });
+      }
+    }
+  }
+  return tables;
+}
+
+export function placeIn(
+  doc: Text,
+  tables: LocatedTable[],
+  position: number,
+): TablePlace | null {
+  const located = tables.find(
+    ({ from, to }) => from <= position && position <= to,
+  );
+  if (!located) {
     return null;
   }
-  const columns = header.length;
-  const fit = (cells: string[]) =>
-    Array.from({ length: columns }, (_, index) => cells[index] ?? "");
+  const line = doc.lineAt(position);
+  const index = line.number - doc.lineAt(located.from).number;
+  const spans = cellSpans(line.text);
+  const at = position - line.from;
+  const column = Math.max(
+    0,
+    spans.filter(({ start }) => start <= at).length - 1,
+  );
+  const { from = 0, to = 0 } = spans[column] ?? {};
   return {
-    rows: [header, ...body].map(fit),
-    aligns: fit(delimiter).map(alignOf),
+    located,
+    cell: { row: Math.max(0, index - 1), column },
+    offset: index === 1 ? 0 : Math.min(Math.max(at, from), to) - from,
   };
 }
 
-export function formatTable({ rows, aligns }: Table): string[] {
-  const widths = aligns.map((_, column) =>
-    Math.max(MIN_WIDTH, ...rows.map((row) => (row[column] ?? "").length)),
-  );
-  const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
-  const [header = [], ...body] = rows;
-  return [
-    line(
-      header.map((cell, column) =>
-        pad(cell, widths[column] ?? 0, aligns[column]),
-      ),
-    ),
-    line(
-      aligns.map((align, column) => delimiterOf(align, widths[column] ?? 0)),
-    ),
-    ...body.map((row) =>
-      line(
-        row.map((cell, column) =>
-          pad(cell, widths[column] ?? 0, aligns[column]),
-        ),
-      ),
-    ),
-  ];
+/** Where a place of a cell is in the note. */
+export function positionOf(
+  doc: Text,
+  { from }: LocatedTable,
+  cell: Cell,
+  offset = 0,
+): number {
+  const line = doc.line(doc.lineAt(from).number + lineOf(cell));
+  return line.from + placeInLine(line.text, cell.column, offset);
 }
 
-export function insertTable(view: EditorView): boolean {
-  const line = view.state.doc.lineAt(view.state.selection.main.head);
-  const blank = line.text.trim() === "";
-  const from = blank ? line.from : line.to;
-  const prefix = blank ? "" : "\n";
-  const table = formatTable({
-    rows: [
-      ["", ""],
-      ["", ""],
-    ],
-    aligns: ["none", "none"],
-  });
+export function applyEdit(
+  view: EditorView,
+  { located, cell }: { located: LocatedTable; cell: Cell },
+  edit: TableEdit,
+  userEvent = "input",
+): boolean {
+  const edited = edit(located.table, cell);
+  if (!edited) {
+    return true;
+  }
+  const { doc } = view.state;
+  if (edited.table === located.table) {
+    view.dispatch({
+      selection: {
+        anchor: positionOf(doc, located, edited.cell, edited.offset),
+      },
+    });
+    return true;
+  }
+  const lines = linesOf(edited.table, located.indent);
+  const before = lines
+    .slice(0, lineOf(edited.cell))
+    .reduce((total, line) => total + line.length + 1, 0);
+  const line = lines[lineOf(edited.cell)] ?? "";
   view.dispatch({
-    changes: { from, to: line.to, insert: prefix + table.join("\n") },
-    selection: EditorSelection.cursor(from + prefix.length + 2),
+    changes: { from: located.from, to: located.to, insert: lines.join("\n") },
+    selection: {
+      anchor:
+        located.from +
+        before +
+        placeInLine(line, edited.cell.column, edited.offset ?? 0),
+    },
+    userEvent,
   });
   return true;
 }
 
-export const nextCell = (view: EditorView) => moveCell(view, 1);
-export const previousCell = (view: EditorView) => moveCell(view, -1);
-
-export const addRow = (view: EditorView) =>
-  editTable(view, (table, row, column) => {
-    const at = row + 1;
-    table.rows.splice(
-      at,
-      0,
-      table.aligns.map(() => ""),
-    );
-    return { row: at, column };
-  });
-
-export const addColumn = (view: EditorView) =>
-  editTable(view, (table, row, column) => {
-    const at = column + 1;
-    table.rows.forEach((cells) => cells.splice(at, 0, ""));
-    table.aligns.splice(at, 0, "none");
-    return { row, column: at };
-  });
-
-export const deleteRow = (view: EditorView) =>
-  editTable(view, (table, row, column) => {
-    if (row === 0 || table.rows.length <= 1) {
-      return null;
-    }
-    table.rows.splice(row, 1);
-    return { row: Math.min(row, table.rows.length - 1), column };
-  });
-
-export const deleteColumn = (view: EditorView) =>
-  editTable(view, (table, row, column) => {
-    if (table.aligns.length <= 1) {
-      return null;
-    }
-    table.rows.forEach((cells) => cells.splice(column, 1));
-    table.aligns.splice(column, 1);
-    return { row, column: Math.min(column, table.aligns.length - 1) };
-  });
-
-export const alignColumn = (align: Align) => (view: EditorView) =>
-  editTable(view, (table, row, column) => {
-    table.aligns[column] = align;
-    return { row, column };
-  });
-
-type Cell = { row: number; column: number };
-type Located = { from: number; to: number; table: Table; cell: Cell };
-
-function moveCell(view: EditorView, step: 1 | -1): boolean {
-  return editTable(view, (table, row, column) => {
-    const columns = table.aligns.length;
-    const index = row * columns + column + step;
-    if (index < 0) {
-      return { row, column };
-    }
-    if (index >= table.rows.length * columns) {
-      table.rows.push(table.aligns.map(() => ""));
-    }
-    return { row: Math.floor(index / columns), column: index % columns };
-  });
+/** Edits the table the cursor is in. */
+export function editTable(edit: TableEdit) {
+  return (view: EditorView): boolean => {
+    const place = placeAtCursor(view);
+    return place !== null && applyEdit(view, place, edit);
+  };
 }
 
-function editTable(
-  view: EditorView,
-  edit: (table: Table, row: number, column: number) => Cell | null,
-): boolean {
-  const located = locate(view.state);
+export const nextCell = editTable(formatted(stepCell(1)));
+export const previousCell = editTable(formatted(stepCell(-1)));
+
+/** Goes to the text around the table, making room for it at the edges of the note. */
+export function leaveTable(view: EditorView, step: 1 | -1): boolean {
+  const located = placeAtCursor(view)?.located;
   if (!located) {
     return false;
   }
-  const { from, to, table, cell } = located;
-  const target = edit(table, cell.row, cell.column);
-  if (!target) {
+  const { doc } = view.state;
+  if (step < 0) {
+    view.dispatch({
+      changes: { from: 0, insert: located.from === 0 ? "\n" : "" },
+      selection: { anchor: Math.max(0, located.from - 1) },
+      scrollIntoView: true,
+    });
     return true;
   }
-  const lines = formatTable(table);
+  const { room, at } = below(doc, located);
   view.dispatch({
-    changes: { from, to, insert: lines.join("\n") },
-    selection: EditorSelection.cursor(from + cellOffset(lines, target)),
+    changes: { from: doc.length, insert: room },
+    selection: { anchor: at },
+    scrollIntoView: true,
   });
   return true;
 }
 
-function locate(state: EditorState): Located | null {
-  const head = state.selection.main.head;
-  const current = state.doc.lineAt(head);
-  if (!ROW.test(current.text)) {
-    return null;
+/** A place of a note or, when it is inside a table, the one below it, with room to write there. */
+export function outsideTable(
+  text: string,
+  at: number,
+): { text: string; at: number } {
+  const doc = Text.of(text.split("\n"));
+  const place = placeIn(doc, tablesIn(doc), at);
+  if (!place) {
+    return { text, at };
   }
-  let first = current.number;
-  while (first > 1 && ROW.test(state.doc.line(first - 1).text)) {
-    first -= 1;
+  const { room, at: next } = below(doc, place.located);
+  return { text: text + room, at: next };
+}
+
+function below(doc: Text, { to }: LocatedTable): { room: string; at: number } {
+  const rest = doc.sliceString(to);
+  return rest.trim() === ""
+    ? { room: "\n\n".slice(rest.length), at: to + 2 }
+    : { room: "", at: to + 1 };
+}
+
+export function deleteTable(view: EditorView): boolean {
+  const place = placeAtCursor(view);
+  if (place) {
+    const { from, to } = place.located;
+    view.dispatch({
+      changes: { from, to },
+      selection: { anchor: from },
+      userEvent: "delete",
+    });
   }
-  let last = current.number;
-  while (last < state.doc.lines && ROW.test(state.doc.line(last + 1).text)) {
-    last += 1;
-  }
-  const lines = [];
-  for (let number = first; number <= last; number++) {
-    lines.push(state.doc.line(number).text);
-  }
-  const table = parseTable(lines);
-  if (!table) {
-    return null;
-  }
-  const index = current.number - first;
-  const before = current.text.slice(0, head - current.from);
-  const column = Math.min(
-    Math.max(before.split(CELL_SEPARATOR).length - 2, 0),
-    table.aligns.length - 1,
-  );
-  return {
-    from: state.doc.line(first).from,
-    to: state.doc.line(last).to,
-    table,
-    cell: { row: index <= 1 ? 0 : index - 1, column },
+  return place !== null;
+}
+
+export function insertTable(view: EditorView): boolean {
+  return insertCells(view, [
+    ["", ""],
+    ["", ""],
+  ]);
+}
+
+/** Inserts a table at the cursor, apart from other tables and from the text below. */
+export function insertCells(view: EditorView, cells: string[][]): boolean {
+  const { doc, selection } = view.state;
+  const inside = placeAtCursor(view)?.located;
+  const line = doc.lineAt(inside ? inside.to : selection.main.head);
+  const blank = line.text.trim() === "";
+  const above = line.number > 1 ? doc.line(line.number - 1) : null;
+  const below = line.number < doc.lines ? doc.line(line.number + 1) : null;
+  const followsTable =
+    blank && above !== null && placeIn(doc, tablesIn(doc), above.to) !== null;
+  const prefix = inside ? "\n\n" : blank && !followsTable ? "" : "\n";
+  const suffix = below && below.text.trim() !== "" ? "\n" : "";
+  const from = blank ? line.from : line.to;
+  const width = Math.max(...cells.map((row) => row.length));
+  const lines = formatTable({
+    rows: cells.map((row) =>
+      Array.from({ length: width }, (_, column) =>
+        cellSource(row[column] ?? ""),
+      ),
+    ),
+    aligns: Array.from({ length: width }, () => "none"),
+  });
+  view.dispatch({
+    changes: { from, to: line.to, insert: prefix + lines.join("\n") + suffix },
+    selection: {
+      anchor: from + prefix.length + placeInLine(lines[0] ?? "", 0, 0),
+    },
+    userEvent: "input",
+  });
+  return true;
+}
+
+function placeAtCursor({ state }: EditorView): TablePlace | null {
+  return placeIn(state.doc, tablesIn(state.doc), state.selection.main.head);
+}
+
+/** Also writes the table again, with its columns aligned, when nothing else changes. */
+function formatted(edit: TableEdit): TableEdit {
+  return (table, cell) => {
+    const edited = edit(table, cell);
+    return edited && { ...edited, table: { ...edited.table } };
   };
 }
 
-function cellOffset(lines: string[], { row, column }: Cell): number {
-  const lineIndex = row === 0 ? 0 : row + 1;
-  const before = lines
-    .slice(0, lineIndex)
-    .reduce((total, line) => total + line.length + 1, 0);
-  const line = lines[lineIndex] ?? "";
-  const cells = line.split(CELL_SEPARATOR).slice(1, column + 1);
-  return before + 2 + cells.reduce((total, cell) => total + cell.length + 1, 0);
+function startsTable(header = "", delimiter = ""): boolean {
+  return (
+    isRow(header) &&
+    delimiter.includes("|") &&
+    DELIMITER_ROW.test(delimiter) &&
+    cellSpans(header).length === cellSpans(delimiter).length
+  );
 }
 
-function cellsOf(line: string): string[] {
-  const trimmed = line
-    .trim()
-    .replace(/^\|/, "")
-    .replace(/(?<!\\)\|$/, "");
-  return trimmed.split(CELL_SEPARATOR).map((cell) => cell.trim());
+function isRow(line = ""): boolean {
+  return /(?<!\\)\|/.test(line) && !OTHER_BLOCK.test(line);
 }
 
-function alignOf(cell: string): Align {
-  const left = cell.startsWith(":");
-  const right = cell.endsWith(":");
-  if (left && right) {
-    return "center";
-  }
-  if (right) {
-    return "right";
-  }
-  return left ? "left" : "none";
+function startsOf(lines: string[]): number[] {
+  let start = 0;
+  return lines.map((line) => {
+    const current = start;
+    start += line.length + 1;
+    return current;
+  });
 }
 
-function delimiterOf(align: Align, width: number): string {
-  switch (align) {
-    case "left":
-      return `:${"-".repeat(width - 1)}`;
-    case "right":
-      return `${"-".repeat(width - 1)}:`;
-    case "center":
-      return `:${"-".repeat(width - 2)}:`;
-    default:
-      return "-".repeat(width);
-  }
+function linesOf(table: Table, indent: string): string[] {
+  return formatTable(table).map((line) => indent + line);
 }
 
-function pad(cell: string, width: number, align: Align = "none"): string {
-  const space = width - cell.length;
-  if (align === "right") {
-    return " ".repeat(space) + cell;
-  }
-  if (align === "center") {
-    const left = Math.floor(space / 2);
-    return " ".repeat(left) + cell + " ".repeat(space - left);
-  }
-  return cell + " ".repeat(space);
+function lineOf({ row }: Cell): number {
+  return row === 0 ? 0 : row + 1;
+}
+
+function placeInLine(line: string, column: number, offset: number): number {
+  const { from = line.length, to = line.length } =
+    cellSpans(line)[column] ?? {};
+  return Math.min(from + offset, to);
 }

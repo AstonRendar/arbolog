@@ -11,6 +11,7 @@ import { useSearch } from "../store/searchStore";
 import { localDate } from "../ui/datedNote";
 import { readFolds, writeFolds } from "./foldMemory";
 import { flipTask } from "./taskLists";
+import { outsideTable } from "./tables";
 import { TemplatePicker } from "./TemplatePicker";
 import { useImages } from "../store/imageStore";
 import { useEditorCommands } from "../store/editorCommandStore";
@@ -170,12 +171,13 @@ export function NoteView() {
   const insertTemplate = (template: string) =>
     void reportingErrors(async () => {
       const current = useEditor.getState().draft;
+      const place = outsideTable(current.slice(bodyStart), cursor.current);
       const now = new Date();
       const inserted = await notesGateway.insertTemplate({
         template,
         note: path,
-        content: current,
-        at: bodyStart + cursor.current,
+        content: current.slice(0, bodyStart) + place.text,
+        at: bodyStart + place.at,
         date: localDate(now),
         hour: now.getHours(),
         minute: now.getMinutes(),

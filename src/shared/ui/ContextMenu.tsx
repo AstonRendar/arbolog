@@ -112,8 +112,9 @@ function Submenu({
   );
 }
 
-/** How far a menu goes out of the window. */
+/** How far a menu goes out of the window, without what it was moved before. */
 function overflowOf(menu: HTMLElement): { right: number; bottom: number } {
+  menu.style.translate = "none";
   const { right, bottom } = menu.getBoundingClientRect();
   return {
     right: Math.max(0, right + WINDOW_MARGIN_PX - window.innerWidth),

@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -81,5 +82,32 @@ describe("ContextMenu", () => {
 
     // Assert
     expect(screen.getByRole("menu").style.translate).toBe("-188px -258px");
+  });
+
+  it("stays inside the window when it is placed again", () => {
+    // Arrange
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const moved = Number.parseFloat(
+          this.style.translate.split(" ")[1] ?? "",
+        );
+        return new DOMRect(0, window.innerHeight - 50 + (moved || 0), 200, 300);
+      },
+    );
+
+    // Act
+    render(
+      <StrictMode>
+        <ContextMenu
+          x={0}
+          y={window.innerHeight - 50}
+          onClose={vi.fn()}
+          items={[{ label: "Paste", action: vi.fn() }]}
+        />
+      </StrictMode>,
+    );
+
+    // Assert
+    expect(screen.getByRole("menu").style.translate).toContain("-258px");
   });
 });

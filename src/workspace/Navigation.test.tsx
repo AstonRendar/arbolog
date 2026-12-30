@@ -135,6 +135,21 @@ describe("navigation, history, sync and settings", () => {
     ).toBeInTheDocument();
   });
 
+  it("switches between editing and reading with its hotkey", async () => {
+    // Arrange
+    await openNote("projects/plan.md");
+    const modes: string[] = [];
+
+    // Act
+    for (let press = 0; press < 2; press++) {
+      await userEvent.keyboard("{Control>}e{/Control}");
+      modes.push(useEditor.getState().mode);
+    }
+
+    // Assert
+    expect(modes).toEqual(["preview", "edit"]);
+  });
+
   it("checks a task with its hotkey", async () => {
     // Arrange
     await openNote("projects/plan.md");

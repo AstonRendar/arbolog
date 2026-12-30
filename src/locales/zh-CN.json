@@ -165,6 +165,31 @@
       "alignLeft": "列左对齐",
       "alignCenter": "列居中",
       "alignRight": "列右对齐"
+    },
+    "format": {
+      "toolbar": "格式",
+      "bold": "粗体",
+      "italic": "斜体",
+      "strikethrough": "删除线",
+      "highlight": "高亮",
+      "code": "行内代码",
+      "link": "插入链接",
+      "headings": "标题",
+      "bulletList": "无序列表",
+      "numberedList": "有序列表",
+      "quote": "引用",
+      "heading0": "正文",
+      "heading1": "1 级标题",
+      "heading2": "2 级标题",
+      "heading3": "3 级标题",
+      "heading4": "4 级标题",
+      "heading5": "5 级标题",
+      "heading6": "6 级标题"
+    },
+    "menu": {
+      "format": "格式",
+      "paragraph": "段落",
+      "insert": "插入"
     }
   },
   "navigation": {
@@ -479,7 +504,8 @@
     "splitRight": "向右拆分",
     "splitDown": "向下拆分",
     "manageWorkspaces": "管理工作区",
-    "toggleSource": "切换实时预览和源码模式"
+    "toggleSource": "切换实时预览和源码模式",
+    "togglePreview": "切换编辑和预览"
   },
   "footnotes": {
     "title": "脚注",
@@ -569,7 +595,8 @@
       "notes": "笔记",
       "tabs": "标签页和窗格",
       "editor": "编辑器",
-      "tables": "表格"
+      "tables": "表格",
+      "format": "格式"
     }
   },
   "panes": {

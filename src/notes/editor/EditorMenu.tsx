@@ -4,28 +4,31 @@ import { ContextMenu, type MenuItem } from "../../shared/ui/ContextMenu";
 import { ConfirmDialog, PromptDialog } from "../../shared/ui/Dialog";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { notesGateway } from "../gateway/notesGateway";
+import {
+  useEditorCommands,
+  type EditorCommand,
+} from "../store/editorCommandStore";
 import { useSearch } from "../store/searchStore";
 import { useTreeReveal } from "../store/treeRevealStore";
 import { useVault } from "../store/vaultStore";
 import { parentOf } from "../ui/buildTree";
 import { deleteFile } from "../ui/deleteFile";
+import {
+  HEADING_FORMATS,
+  INLINE_FORMATS,
+  LIST_FORMATS,
+  QUOTE_FORMAT,
+} from "./formatActions";
 import type { EditorMenuRequest } from "./MarkdownEditor";
 
 type FileDialog = { kind: "rename" | "delete"; path: string } | null;
 
 type EditorMenuProps = {
   request: EditorMenuRequest | null;
-  onInsertImage: () => void;
-  onInsertTemplate: () => void;
   onDismiss: () => void;
 };
 
-export function EditorMenu({
-  request,
-  onInsertImage,
-  onInsertTemplate,
-  onDismiss,
-}: EditorMenuProps) {
+export function EditorMenu({ request, onDismiss }: EditorMenuProps) {
   const { t } = useTranslation();
   const [dialog, setDialog] = useState<FileDialog>(null);
   const withImage = (action: (path: string) => void) => () => {
@@ -59,8 +62,6 @@ export function EditorMenu({
             }),
             rename: withImage((path) => setDialog({ kind: "rename", path })),
             remove: withImage((path) => setDialog({ kind: "delete", path })),
-            onInsertImage,
-            onInsertTemplate,
           })}
         />
       )}
@@ -105,8 +106,6 @@ function menuItems(
     reveal: () => void;
     rename: () => void;
     remove: () => void;
-    onInsertImage: () => void;
-    onInsertTemplate: () => void;
   },
 ): MenuItem[] {
   const items: MenuItem[] = [];
@@ -121,6 +120,7 @@ function menuItems(
       },
       { label: t("images.rename"), action: actions.rename },
       { label: t("images.delete"), action: actions.remove },
+      "separator",
     );
   }
   if (request.selection) {
@@ -144,10 +144,41 @@ function menuItems(
       label: t("editor.paste"),
       action: () => void reportingErrors(() => paste(request)),
     },
-    { label: t("images.attach"), action: actions.onInsertImage },
-    { label: t("templates.insert"), action: actions.onInsertTemplate },
+    "separator",
+    { label: t("editor.menu.format"), items: INLINE_FORMATS.map(commandItem) },
+    {
+      label: t("editor.menu.paragraph"),
+      items: [
+        ...LIST_FORMATS.map(commandItem),
+        commandItem({ command: "task", label: "editor.toggleTask" }),
+        commandItem(QUOTE_FORMAT),
+        "separator",
+        ...HEADING_FORMATS.map(commandItem),
+      ],
+    },
+    {
+      label: t("editor.menu.insert"),
+      items: [
+        commandItem({ command: "insertTable", label: "editor.table.insert" }),
+        commandItem({ command: "attachment", label: "images.attach" }),
+        commandItem({ command: "template", label: "templates.insert" }),
+      ],
+    },
   );
   return items;
+
+  function commandItem({
+    command,
+    label,
+  }: {
+    command: EditorCommand;
+    label: string;
+  }): MenuItem {
+    return {
+      label: t(label),
+      action: () => useEditorCommands.getState().request(command),
+    };
+  }
 }
 
 async function paste(request: EditorMenuRequest) {

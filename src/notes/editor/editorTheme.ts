@@ -22,6 +22,7 @@ export const editorTheme = EditorView.theme({
     backgroundColor: "var(--selected)",
   },
   ".cm-wikilink": { color: "var(--accent-text)" },
+  ".cm-highlight": { background: "var(--highlight)", borderRadius: "3px" },
   ".cm-tag": {
     color: "var(--accent-text)",
     backgroundColor: "var(--selected)",

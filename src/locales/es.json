@@ -165,6 +165,31 @@
       "alignLeft": "Alinear columna a la izquierda",
       "alignCenter": "Centrar columna",
       "alignRight": "Alinear columna a la derecha"
+    },
+    "format": {
+      "toolbar": "Formato",
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "strikethrough": "Tachado",
+      "highlight": "Resaltado",
+      "code": "Código",
+      "link": "Insertar enlace",
+      "headings": "Títulos",
+      "bulletList": "Lista con viñetas",
+      "numberedList": "Lista numerada",
+      "quote": "Cita",
+      "heading0": "Texto normal",
+      "heading1": "Título 1",
+      "heading2": "Título 2",
+      "heading3": "Título 3",
+      "heading4": "Título 4",
+      "heading5": "Título 5",
+      "heading6": "Título 6"
+    },
+    "menu": {
+      "format": "Formato",
+      "paragraph": "Párrafo",
+      "insert": "Insertar"
     }
   },
   "navigation": {
@@ -479,7 +504,8 @@
     "splitRight": "Dividir a la derecha",
     "splitDown": "Dividir hacia abajo",
     "manageWorkspaces": "Gestionar espacios de trabajo",
-    "toggleSource": "Alternar vista en vivo y modo fuente"
+    "toggleSource": "Alternar vista en vivo y modo fuente",
+    "togglePreview": "Cambiar entre editar y vista previa"
   },
   "footnotes": {
     "title": "Notas al pie",
@@ -569,7 +595,8 @@
       "notes": "Notas",
       "tabs": "Pestañas y paneles",
       "editor": "Editor",
-      "tables": "Tablas"
+      "tables": "Tablas",
+      "format": "Formato"
     }
   },
   "panes": {

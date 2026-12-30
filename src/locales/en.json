@@ -165,6 +165,31 @@
       "alignLeft": "Align column left",
       "alignCenter": "Align column center",
       "alignRight": "Align column right"
+    },
+    "format": {
+      "toolbar": "Formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "highlight": "Highlight",
+      "code": "Inline code",
+      "link": "Insert link",
+      "headings": "Headings",
+      "bulletList": "Bullet list",
+      "numberedList": "Numbered list",
+      "quote": "Quote",
+      "heading0": "Plain text",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "heading4": "Heading 4",
+      "heading5": "Heading 5",
+      "heading6": "Heading 6"
+    },
+    "menu": {
+      "format": "Format",
+      "paragraph": "Paragraph",
+      "insert": "Insert"
     }
   },
   "navigation": {
@@ -479,7 +504,8 @@
     "splitRight": "Split right",
     "splitDown": "Split down",
     "manageWorkspaces": "Manage workspaces",
-    "toggleSource": "Toggle live preview and source mode"
+    "toggleSource": "Toggle live preview and source mode",
+    "togglePreview": "Switch between editing and preview"
   },
   "footnotes": {
     "title": "Footnotes",
@@ -569,7 +595,8 @@
       "notes": "Notes",
       "tabs": "Tabs and panes",
       "editor": "Editor",
-      "tables": "Tables"
+      "tables": "Tables",
+      "format": "Formatting"
     }
   },
   "panes": {

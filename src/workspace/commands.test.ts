@@ -32,6 +32,11 @@ describe("commands", () => {
     ["app:open-settings", "Mod+,"],
     ["graph:open", "Mod+G"],
     ["daily-notes", "Mod+Shift+D"],
+    ["editor:toggle-bold", "Mod+B"],
+    ["editor:toggle-italics", "Mod+I"],
+    ["editor:insert-link", "Mod+K"],
+    ["editor:set-heading-1", "Mod+Alt+1"],
+    ["markdown:toggle-preview", "Mod+E"],
   ])("gives %s the hotkey %s", (id, hotkey) => {
     // Act
     const command = shellCommands(ACTIONS, true).find(

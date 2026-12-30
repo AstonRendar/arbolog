@@ -18,6 +18,8 @@ import { EditorContext, isActiveEditor, useEditor } from "../store/editorStore";
 import { useVault } from "../store/vaultStore";
 import { followLink } from "../ui/followLink";
 import { EditorMenu } from "./EditorMenu";
+import { isFormat } from "./formatActions";
+import { FormatToolbar } from "./FormatToolbar";
 import { HoverPreview } from "./HoverPreview";
 import {
   MarkdownEditor,
@@ -25,7 +27,6 @@ import {
   type Selection,
 } from "./MarkdownEditor";
 import { PromptDialog } from "../../shared/ui/Dialog";
-import { canRecord } from "../recorder/recording";
 import { useRecorder } from "../recorder/recorderStore";
 import { ExportPdfDialog } from "../export/ExportPdfDialog";
 import { SlidesView } from "../slides/SlidesView";
@@ -95,8 +96,11 @@ export function NoteView() {
         if (pending === null || !isActiveEditor(editorKey)) {
           return;
         }
+        const reading = useEditor.getState().mode === "preview";
         show("edit");
-        if (pending === "template") {
+        if (reading && isFormat(pending)) {
+          handled();
+        } else if (pending === "template") {
           handled();
           setPickingTemplate(true);
         } else if (pending === "attachment") {
@@ -196,13 +200,7 @@ export function NoteView() {
     });
 
   return (
-    <section
-      className={
-        conflictOf === null
-          ? styles.note
-          : `${styles.note} ${styles.conflicted}`
-      }
-    >
+    <section className={styles.note}>
       <header className={styles.header}>
         <h1>{title}</h1>
         <span className={styles.words}>
@@ -212,29 +210,6 @@ export function NoteView() {
           path={path}
           position={findFileBookmark(bookmarks, path)}
         />
-        {mode === "edit" && (
-          <button
-            type="button"
-            className={styles.attach}
-            title={t("templates.insert")}
-            aria-label={t("templates.insert")}
-            onClick={() => setPickingTemplate(true)}
-          >
-            <Icon name="template" />
-          </button>
-        )}
-        {mode === "edit" && (
-          <button
-            type="button"
-            className={styles.attach}
-            title={t("images.attach")}
-            aria-label={t("images.attach")}
-            onClick={() => filePicker.current?.click()}
-          >
-            <Icon name="image" />
-          </button>
-        )}
-        {mode === "edit" && canRecord() && <RecordButton />}
         <input
           ref={filePicker}
           type="file"
@@ -262,6 +237,7 @@ export function NoteView() {
           onCompare={() => setMerging(true)}
         />
       )}
+      {mode === "edit" && <FormatToolbar />}
       {head === null ? (
         <div />
       ) : (
@@ -312,12 +288,7 @@ export function NoteView() {
           )}
         </div>
       )}
-      <EditorMenu
-        request={menu}
-        onInsertImage={() => filePicker.current?.click()}
-        onInsertTemplate={() => setPickingTemplate(true)}
-        onDismiss={() => setMenu(null)}
-      />
+      <EditorMenu request={menu} onDismiss={() => setMenu(null)} />
       {pickingTemplate && (
         <TemplatePicker
           onPick={(template) => {
@@ -362,26 +333,6 @@ export function NoteView() {
       )}
       <HoverPreview />
     </section>
-  );
-}
-
-function RecordButton() {
-  const { t } = useTranslation();
-  const recording = useRecorder((state) => state.recording);
-  const label = recording ? t("recorder.stop") : t("recorder.start");
-  return (
-    <button
-      type="button"
-      className={`${styles.attach} ${recording ? styles.recording : ""}`}
-      title={label}
-      aria-label={label}
-      aria-pressed={recording}
-      onClick={() =>
-        void reportingErrors(() => useRecorder.getState().toggle())
-      }
-    >
-      <Icon name={recording ? "stop" : "microphone"} />
-    </button>
   );
 }
 

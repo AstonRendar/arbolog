@@ -8,6 +8,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
@@ -277,6 +278,94 @@ describe("NoteView", () => {
       }),
     );
     expect(useReveal.getState().pending).toBeNull();
+  });
+
+  it("formats the note from its toolbar", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    const toolbar = await screen.findByRole("toolbar", { name: "Formatting" });
+
+    // Act
+    await userEvent.click(
+      within(toolbar).getByRole("button", { name: "Italic" }),
+    );
+    const italic = useEditor.getState().draft;
+    await userEvent.click(
+      within(toolbar).getByRole("button", { name: "Headings" }),
+    );
+    await userEvent.click(screen.getByRole("menuitem", { name: "Heading 2" }));
+
+    // Assert
+    expect(italic).toBe("# *One*\nfirst\n# Two\nsecond");
+    expect(useEditor.getState().draft).toBe("## *One*\nfirst\n# Two\nsecond");
+  });
+
+  it("keeps the place in the note while the toolbar is pressed", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    const bold = await screen.findByRole("button", { name: "Bold" });
+
+    // Act
+    const taken = fireEvent.mouseDown(bold);
+
+    // Assert
+    expect(taken).toBe(false);
+  });
+
+  it("only shows the toolbar while editing", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    await screen.findByRole("toolbar");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Assert
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+  });
+
+  it("starts editing instead of formatting a note that is being read", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Preview" }),
+    );
+
+    // Act
+    act(() => useEditorCommands.getState().request("bold"));
+
+    // Assert
+    expect(await screen.findByRole("toolbar")).toBeInTheDocument();
+    expect(useEditor.getState().draft).toBe("# One\nfirst\n# Two\nsecond");
+    expect(useEditorCommands.getState().pending).toBeNull();
+  });
+
+  it("formats and inserts from the context menu", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    const content = await waitFor(() => {
+      const found = document.querySelector(".cm-content");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+
+    // Act
+    fireEvent.contextMenu(content);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Paragraph" }));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Bullet list" }),
+    );
+    fireEvent.contextMenu(content);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Insert" }));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Insert template" }),
+    );
+
+    // Assert
+    expect(useEditor.getState().draft).toBe("- # One\nfirst\n# Two\nsecond");
+    expect(
+      await screen.findByRole("dialog", { name: "Insert template" }),
+    ).toBeInTheDocument();
   });
 
   it("checks tasks from the editor, its command and the preview", async () => {

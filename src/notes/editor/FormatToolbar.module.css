@@ -1,0 +1,55 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.toolbar > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 5px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+}
+
+.toolbar > button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.toolbar > button[aria-pressed="true"] {
+  color: var(--danger-text);
+  animation: recording 1.2s ease-in-out infinite;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin-inline: 2px;
+  background: var(--border);
+}
+
+@keyframes recording {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .toolbar > button {
+    padding: 8px;
+  }
+}

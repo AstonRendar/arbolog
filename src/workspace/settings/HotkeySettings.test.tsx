@@ -3,11 +3,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useHotkeys } from "../notes/store/hotkeyStore";
-import { createI18n } from "../shared/i18n";
-import { resetStores } from "../shared/testing/resetStores";
-import type { Command } from "./commands";
-import { HotkeysDialog } from "./HotkeysDialog";
+import { useHotkeys } from "../../notes/store/hotkeyStore";
+import { createI18n } from "../../shared/i18n";
+import { resetStores } from "../../shared/testing/resetStores";
+import type { Command } from "../commands";
+import { HotkeySettings } from "./HotkeySettings";
 
 const COMMANDS: Command[] = [
   {
@@ -19,7 +19,7 @@ const COMMANDS: Command[] = [
   { id: "random-note", label: "commands.randomNote", run: vi.fn() },
 ];
 
-describe("HotkeysDialog", () => {
+describe("HotkeySettings", () => {
   let saved: Record<string, unknown>[];
 
   beforeEach(() => {
@@ -37,18 +37,18 @@ describe("HotkeysDialog", () => {
     clearMocks();
   });
 
-  async function renderDialog() {
+  async function renderSettings() {
     const i18n = await createI18n("en");
     render(
       <I18nextProvider i18n={i18n}>
-        <HotkeysDialog commands={COMMANDS} onClose={vi.fn()} />
+        <HotkeySettings commands={COMMANDS} />
       </I18nextProvider>,
     );
   }
 
   it("records a new hotkey for a command", async () => {
     // Arrange
-    await renderDialog();
+    await renderSettings();
 
     // Act
     await userEvent.click(
@@ -72,7 +72,7 @@ describe("HotkeysDialog", () => {
 
   it("removes a default hotkey and restores it", async () => {
     // Arrange
-    await renderDialog();
+    await renderSettings();
 
     // Act
     await userEvent.click(
@@ -99,7 +99,7 @@ describe("HotkeysDialog", () => {
     });
 
     // Act
-    await renderDialog();
+    await renderSettings();
 
     // Assert
     expect(

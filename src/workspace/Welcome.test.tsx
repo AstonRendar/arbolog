@@ -490,11 +490,11 @@ describe("welcome screen on each platform", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Settings" }),
     );
+    await userEvent.click(screen.getByRole("tab", { name: "GitHub" }));
     await userEvent.type(
       screen.getByLabelText("Or paste a GitHub token"),
-      "token-123",
+      "token-123{Enter}",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     // Assert
     await waitFor(() =>
@@ -505,7 +505,7 @@ describe("welcome screen on each platform", () => {
     expect(called("sync_get_status")).toEqual([]);
   });
 
-  it("shows the version of the app at the bottom of the settings", async () => {
+  it("shows the version of the app in the general settings", async () => {
     // Arrange
     await renderWorkspace();
 
@@ -515,9 +515,9 @@ describe("welcome screen on each platform", () => {
     );
 
     // Assert
-    expect(
-      screen.getByRole("dialog", { name: "Settings" }).lastElementChild,
-    ).toHaveTextContent("Version 0.9.0");
+    expect(screen.getByRole("tabpanel", { name: "General" })).toHaveTextContent(
+      "Version 0.9.0",
+    );
   });
 
   it("does not offer repository settings without an open vault", async () => {
@@ -528,6 +528,7 @@ describe("welcome screen on each platform", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Settings" }),
     );
+    await userEvent.click(screen.getByRole("tab", { name: "GitHub" }));
 
     // Assert
     expect(

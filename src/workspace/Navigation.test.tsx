@@ -886,7 +886,7 @@ describe("navigation, history, sync and settings", () => {
     // Arrange
     status = { ...status, isRepository: false, branch: null, remote: null };
     await openVault();
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    await openSettings("GitHub");
 
     // Act
     await userEvent.click(
@@ -897,41 +897,33 @@ describe("navigation, history, sync and settings", () => {
     await waitFor(() => expect(called("sync_init_repository")).toHaveLength(1));
   });
 
-  it("saves the chosen language, theme, sync interval and properties display", async () => {
+  it("applies the chosen theme and properties display at once", async () => {
     // Arrange
     await openVault();
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
-    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    const dialog = await openSettings("Appearance");
 
     // Act
-    await userEvent.selectOptions(
-      within(dialog).getByLabelText("Language"),
-      "es",
-    );
     await userEvent.selectOptions(
       within(dialog).getByLabelText("Theme"),
       "dark",
     );
+    await userEvent.click(within(dialog).getByRole("tab", { name: "Editor" }));
     const properties = within(dialog).getByLabelText("Properties in document");
     const choices = within(properties)
       .getAllByRole("option")
       .map((option) => option.textContent);
     await userEvent.selectOptions(properties, "source");
-    const minutes = within(dialog).getByLabelText(
-      "Sync every (minutes, 0 = off)",
-    );
-    await userEvent.clear(minutes);
-    await userEvent.type(minutes, "15");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     // Assert
     await waitFor(() =>
-      expect(called("preferences_update")).toContainEqual({
-        locale: "es",
-        theme: "dark",
-        autoSyncMinutes: 15,
-        syncMode: "automatic",
-      }),
+      expect(called("preferences_update")).toEqual([
+        {
+          locale: "en",
+          theme: "dark",
+          autoSyncMinutes: 5,
+          syncMode: "automatic",
+        },
+      ]),
     );
     await waitFor(() =>
       expect(document.documentElement.dataset.theme).toBe("dark"),
@@ -940,6 +932,21 @@ describe("navigation, history, sync and settings", () => {
     expect(called("notes_set_properties_display")).toEqual([
       { mode: "source" },
     ]);
+  });
+
+  it("opens the settings in the hotkeys from the palette", async () => {
+    // Arrange
+    await openVault();
+
+    // Act
+    await userEvent.keyboard("{Control>}p{/Control}");
+    await userEvent.type(screen.getByRole("combobox"), "hotkeys{Enter}");
+
+    // Assert
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    expect(
+      within(dialog).getByRole("tabpanel", { name: "Hotkeys" }),
+    ).toBeInTheDocument();
   });
 
   it("asks what has been done before uploading by hand", async () => {
@@ -1022,15 +1029,13 @@ describe("navigation, history, sync and settings", () => {
   it("changes to uploading by hand in the settings", async () => {
     // Arrange
     await openVault();
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
-    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    const dialog = await openSettings("GitHub");
 
     // Act
     await userEvent.selectOptions(
       within(dialog).getByLabelText("Upload changes"),
       "manual",
     );
-    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     // Assert
     expect(
@@ -1044,13 +1049,11 @@ describe("navigation, history, sync and settings", () => {
   it("saves the spellcheck and Vim settings in the vault", async () => {
     // Arrange
     await openVault();
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
-    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    const dialog = await openSettings("Editor");
 
     // Act
     await userEvent.click(within(dialog).getByLabelText("Spellcheck"));
     await userEvent.click(within(dialog).getByLabelText("Vim key bindings"));
-    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     // Assert
     await waitFor(() =>
@@ -1064,18 +1067,23 @@ describe("navigation, history, sync and settings", () => {
   it("stores the access token and the remote", async () => {
     // Arrange
     await openVault();
-    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
-    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    const dialog = await openSettings("GitHub");
 
     // Act
     await userEvent.type(
       within(dialog).getByLabelText("Or paste a GitHub token"),
       "token-123",
     );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Save token" }),
+    );
     const remote = within(dialog).getByLabelText("Remote repository");
     await userEvent.clear(remote);
     await userEvent.type(remote, "https://git.example.com/new.git");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    const beforeConnecting = called("sync_connect_remote");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Connect" }),
+    );
 
     // Assert
     await waitFor(() =>
@@ -1083,10 +1091,20 @@ describe("navigation, history, sync and settings", () => {
         token: "token-123",
       }),
     );
-    expect(called("sync_connect_remote")).toContainEqual({
-      url: "https://git.example.com/new.git",
-    });
+    expect(beforeConnecting).toEqual([]);
+    await waitFor(() =>
+      expect(called("sync_connect_remote")).toEqual([
+        { url: "https://git.example.com/new.git" },
+      ]),
+    );
   });
+
+  async function openSettings(section: string) {
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    await userEvent.click(within(dialog).getByRole("tab", { name: section }));
+    return dialog;
+  }
 
   async function openVault() {
     const i18n = await createI18n("en");

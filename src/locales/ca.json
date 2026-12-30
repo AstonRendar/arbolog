@@ -239,14 +239,17 @@
     "propertiesSource": "Codi font",
     "spellcheck": "Corrector ortogràfic",
     "vimMode": "Dreceres de Vim",
-    "save": "Desar",
     "livePreview": "Vista en viu",
     "version": "Versió {{version}}",
     "github": "GitHub",
     "upload": "Pujar els canvis",
     "uploadAutomatic": "Automàticament",
     "uploadManual": "Quan premi el botó",
-    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent."
+    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent.",
+    "general": "General",
+    "editor": "Editor",
+    "saveToken": "Desa el token",
+    "connectRemote": "Connecta"
   },
   "filesAndLinks": {
     "title": "Fitxers i enllaços",

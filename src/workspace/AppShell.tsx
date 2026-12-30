@@ -34,10 +34,10 @@ import { MyVaultsDialog } from "./MyVaultsDialog";
 import { CommandPalette } from "./CommandPalette";
 import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
-import { SettingsDialog } from "./SettingsDialog";
-import { AppearanceDialog } from "./AppearanceDialog";
-import { FilesAndLinksDialog } from "./FilesAndLinksDialog";
-import { HotkeysDialog } from "./HotkeysDialog";
+import {
+  SettingsDialog,
+  type SettingsSection,
+} from "./settings/SettingsDialog";
 import { commandFor, hotkeyOf } from "./hotkeys";
 import { useAppearance } from "../notes/store/appearanceStore";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
@@ -57,17 +57,14 @@ type Overlay =
         | "switcher"
         | "version"
         | "palette"
-        | "settings"
         | "branches"
         | "merge"
         | "graph"
-        | "hotkeys"
-        | "filesAndLinks"
-        | "appearance"
         | "recovery"
         | "workspaces"
         | "vaults";
     }
+  | { kind: "settings"; section?: SettingsSection }
   | { kind: "newNote" | "newFolder" | "newBase" | "newCanvas"; folder: null };
 
 export function AppShell() {
@@ -201,7 +198,7 @@ export function AppShell() {
     nameVersion,
     openSwitcher: () => setOverlay({ kind: "switcher" }),
     openPalette: () => setOverlay({ kind: "palette" }),
-    openHotkeys: () => setOverlay({ kind: "hotkeys" }),
+    openHotkeys: () => setOverlay({ kind: "settings", section: "hotkeys" }),
     openSearch: showSearch,
     openSettings: () => setOverlay({ kind: "settings" }),
     chooseBranch: () => setOverlay({ kind: "branches" }),
@@ -402,15 +399,6 @@ export function AppShell() {
         />
       )}
       {overlay?.kind === "graph" && <GraphDialog onClose={closeOverlay} />}
-      {overlay?.kind === "hotkeys" && (
-        <HotkeysDialog commands={allCommands} onClose={closeOverlay} />
-      )}
-      {overlay?.kind === "filesAndLinks" && (
-        <FilesAndLinksDialog onClose={closeOverlay} />
-      )}
-      {overlay?.kind === "appearance" && (
-        <AppearanceDialog onClose={closeOverlay} />
-      )}
       {overlay?.kind === "workspaces" && (
         <WorkspacesDialog onClose={closeOverlay} />
       )}
@@ -419,10 +407,9 @@ export function AppShell() {
       )}
       {overlay?.kind === "settings" && (
         <SettingsDialog
+          section={overlay.section}
+          commands={allCommands}
           onClose={closeOverlay}
-          onHotkeys={() => setOverlay({ kind: "hotkeys" })}
-          onFilesAndLinks={() => setOverlay({ kind: "filesAndLinks" })}
-          onAppearance={() => setOverlay({ kind: "appearance" })}
         />
       )}
       {(overlay?.kind === "newNote" ||

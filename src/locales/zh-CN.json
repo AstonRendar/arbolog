@@ -239,14 +239,17 @@
     "propertiesSource": "源码",
     "spellcheck": "拼写检查",
     "vimMode": "Vim 键位",
-    "save": "保存",
     "livePreview": "实时预览",
     "version": "版本 {{version}}",
     "github": "GitHub",
     "upload": "上传更改",
     "uploadAutomatic": "自动",
     "uploadManual": "当我按下按钮时",
-    "uploadManualHint": "没有待上传的更改时，其他设备的更改仍会自动同步。"
+    "uploadManualHint": "没有待上传的更改时，其他设备的更改仍会自动同步。",
+    "general": "通用",
+    "editor": "编辑器",
+    "saveToken": "保存令牌",
+    "connectRemote": "连接"
   },
   "filesAndLinks": {
     "title": "文件与链接",

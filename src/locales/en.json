@@ -239,14 +239,17 @@
     "propertiesSource": "Source",
     "spellcheck": "Spellcheck",
     "vimMode": "Vim key bindings",
-    "save": "Save",
     "livePreview": "Live preview",
     "version": "Version {{version}}",
     "github": "GitHub",
     "upload": "Upload changes",
     "uploadAutomatic": "Automatically",
     "uploadManual": "When I press the button",
-    "uploadManualHint": "Changes from your other devices still arrive on their own while you have nothing pending."
+    "uploadManualHint": "Changes from your other devices still arrive on their own while you have nothing pending.",
+    "general": "General",
+    "editor": "Editor",
+    "saveToken": "Save token",
+    "connectRemote": "Connect"
   },
   "filesAndLinks": {
     "title": "Files and links",

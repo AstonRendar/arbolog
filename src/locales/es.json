@@ -239,14 +239,17 @@
     "propertiesSource": "Código fuente",
     "spellcheck": "Corrector ortográfico",
     "vimMode": "Atajos de Vim",
-    "save": "Guardar",
     "livePreview": "Vista en vivo",
     "version": "Versión {{version}}",
     "github": "GitHub",
     "upload": "Subir los cambios",
     "uploadAutomatic": "Automáticamente",
     "uploadManual": "Cuando pulse el botón",
-    "uploadManualHint": "Los cambios de tus otros dispositivos siguen llegando solos mientras no tengas nada pendiente."
+    "uploadManualHint": "Los cambios de tus otros dispositivos siguen llegando solos mientras no tengas nada pendiente.",
+    "general": "General",
+    "editor": "Editor",
+    "saveToken": "Guardar token",
+    "connectRemote": "Conectar"
   },
   "filesAndLinks": {
     "title": "Archivos y enlaces",

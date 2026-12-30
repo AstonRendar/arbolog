@@ -1,28 +1,15 @@
-.dialog {
+.hotkeys {
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
   gap: 12px;
-  width: min(640px, calc(100vw - 32px));
-  height: min(600px, 75vh);
-  padding: 16px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
 }
 
-.dialog:focus {
+.hotkeys:focus {
   outline: none;
-}
-
-.dialog h2 {
-  margin: 0;
-  font-size: 1rem;
 }
 
 .commands {
   margin: 0;
   padding: 0;
-  overflow: auto;
   list-style: none;
 }
 

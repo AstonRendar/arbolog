@@ -164,9 +164,9 @@ describe("table grid", () => {
     open(NOTE, { menu });
 
     // Act
-    drag(buttons("Row options")[2]);
+    tap(buttons("Row options")[2]);
     const row = cellEditorOf(view)?.state.doc.toString();
-    drag(buttons("Column options")[1]);
+    tap(buttons("Column options")[1]);
     const column = cellEditorOf(view)?.state.doc.toString();
 
     // Assert
@@ -175,6 +175,38 @@ describe("table grid", () => {
       "column",
     ]);
     expect([row, column]).toEqual(["a|b", ""]);
+  });
+
+  it("opens the menu with the click of a tap, which would close it if it was open before", () => {
+    // Arrange
+    const menu = vi.fn();
+    open(NOTE, { menu });
+    const handle = buttons("Row options")[2];
+
+    // Act
+    drag(handle);
+    const before = menu.mock.calls.length;
+    fireEvent.click(handle as HTMLElement);
+
+    // Assert
+    expect(before).toBe(0);
+    expect(menu).toHaveBeenCalledOnce();
+  });
+
+  it("does not open the menu of a row dragged back to its place", () => {
+    // Arrange
+    const menu = vi.fn();
+    open(NOTE, { menu });
+    placeCellsEvery(100, 20);
+    const handle = buttons("Row options")[1];
+
+    // Act
+    drag(handle, { clientY: 22 }, { clientY: 36 });
+    fireEvent.click(handle as HTMLElement);
+
+    // Assert
+    expect(menu).not.toHaveBeenCalled();
+    expect(view.state.doc.toString()).toBe(NOTE);
   });
 
   it("goes in from the text with the arrows and never joins text to a table", async () => {
@@ -388,6 +420,11 @@ describe("table grid", () => {
     fireEvent(handle as HTMLElement, pointer("pointerdown", start));
     fireEvent(window, pointer("pointermove", end));
     fireEvent(window, pointer("pointerup", end));
+  }
+
+  function tap(handle: HTMLElement | undefined) {
+    drag(handle);
+    fireEvent.click(handle as HTMLElement);
   }
 
   function pointer(type: string, init: MouseEventInit) {

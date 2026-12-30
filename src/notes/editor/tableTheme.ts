@@ -77,8 +77,10 @@ export const tableTheme = EditorView.theme({
   },
   ".cm-table tr:hover .cm-table-row-handle, .cm-table th:hover .cm-table-column-handle, .cm-table [data-row] .cm-table-row-handle, .cm-table [data-column] .cm-table-column-handle":
     { opacity: "1" },
-  ".cm-table .cm-table-row-handle:hover, .cm-table .cm-table-column-handle:hover":
-    { background: "var(--accent)" },
+  "@media (hover: hover)": {
+    ".cm-table .cm-table-row-handle:hover, .cm-table .cm-table-column-handle:hover":
+      { background: "var(--accent)" },
+  },
   ".cm-table-add-column": {
     ...EDGE,
     insetBlock: "14px 20px",

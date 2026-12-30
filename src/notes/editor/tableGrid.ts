@@ -182,6 +182,7 @@ class TableGrid {
   private readonly rows = document.createElement("table");
   private painted: Painted[][] = [];
   private active: { cell: Cell; editor: EditorView } | null = null;
+  private dragged = false;
   private focusLost = false;
 
   constructor(
@@ -605,6 +606,11 @@ class TableGrid {
     button.addEventListener("pointerdown", (event) =>
       this.drag(event, axis, index),
     );
+    button.addEventListener("click", () => {
+      if (!this.dragged) {
+        this.openMenu(button, axis, index);
+      }
+    });
     return button;
   }
 
@@ -619,13 +625,19 @@ class TableGrid {
     return button;
   }
 
-  /** Moves a row or a column to where its handle is dropped; pressing it opens its menu. */
+  private openMenu(handle: HTMLElement, axis: Axis, index: number) {
+    const { right, bottom } = handle.getBoundingClientRect();
+    this.enter(this.cellAlong(axis, index));
+    this.handlers()?.menu(right, bottom, axis);
+  }
+
+  /** Moves a row or a column to where its handle is dropped. */
   private drag(start: PointerEvent, axis: Axis, index: number) {
     if (start.button !== 0) {
       return;
     }
     start.preventDefault();
-    const handle = start.currentTarget as HTMLElement;
+    this.dragged = false;
     const placeOf = (event: MouseEvent) =>
       axis === "row" ? event.clientY : event.clientX;
     let target: number | null = null;
@@ -644,15 +656,11 @@ class TableGrid {
     };
     const drop = () => {
       stop();
-      const cell = this.cellAlong(axis, index);
-      if (target === null) {
-        const { right, bottom } = handle.getBoundingClientRect();
-        this.enter(cell);
-        this.handlers()?.menu(right, bottom, axis);
-      } else if (target !== index) {
+      this.dragged = target !== null;
+      if (target !== null && target !== index) {
         this.takeFocus();
         const edit = axis === "row" ? moveRowTo(target) : moveColumnTo(target);
-        this.edit(edit, "move", cell);
+        this.edit(edit, "move", this.cellAlong(axis, index));
       }
     };
     window.addEventListener("pointermove", move);

@@ -545,12 +545,22 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   paste (images in the clipboard become attachments), insert image or template, and on
   an embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link,
   rename and delete.
-- Hotkeys: every shortcut outside the editor goes through `AppShell`'s keydown handler, which
-  turns the event into an Obsidian hotkey (`hotkeyOf`: `Mod` is ⌘ on macOS and Ctrl elsewhere,
-  letters and digits by physical key) and runs the command bound to it (`commandFor`: the vault's
-  `hotkeys.json` entry if any, else the command's default `hotkey`; events the editor already
-  handled are skipped). `HotkeysDialog` (Settings → Hotkeys, `arbolog:open-hotkeys`) records, removes
-  and restores hotkeys per command and marks the ones two commands share.
+- Settings (`workspace/settings/`): one window (`SettingsDialog`) with its sections on the left, or
+  as icons on top on a phone: General, Editor, Appearance, Files and links, GitHub and Hotkeys;
+  the ones of the vault are left out when none is open. Every change applies as soon as it is made:
+  there is no Save button. What is typed applies when the edit is over (`SettledInput`: on Enter, on
+  leaving the field or on closing the window) and what is not valid goes back to the last value. Only
+  the token and the address of the repository have a button of their own.
+- Hotkeys: every shortcut goes through `useCommandHotkeys`, which turns the event into an Obsidian
+  hotkey (`hotkeyOf`: `Mod` is ⌘ on macOS and Ctrl elsewhere, letters and digits by physical key,
+  never the characters written with AltGr) and runs the command bound to it (`commandFor`: the
+  vault's `hotkeys.json` entry if any, else the command's default `hotkey`; the vault's own win over
+  another command's default). The editor asks for it (`useHotkeys.press`) before its own keys, but
+  after Vim's; elsewhere a window listener does, for events nobody handled. A key without `Mod`,
+  `Ctrl`, `Meta` or `Alt` is text and never runs a command (`runsCommands`), function keys aside.
+  `HotkeySettings` (Settings → Hotkeys, `arbolog:open-hotkeys`) lists the commands by `group`;
+  pressing a hotkey or a blank records another one, and it names the command that shares one.
+  Default hotkeys are Obsidian's where it has one and must not clash (`commands.test.ts`).
 - Tabs and split panes: `useVault.panes` holds the panes side by side (`direction`: `row` or
   `column` for all of them), each with its own tabs and selected file; `selected` and `tabs`
   are the active pane's. `Panes` shows every pane with its `TabBar`; pressing or focusing a pane
@@ -576,7 +586,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `workspace:move-to-new-window` open the file in a `popout-*` window (`windowGateway`, capability
   `core:webview:allow-create-webview-window`) that loads `index.html?vault=…&file=…`; `main.tsx`
   renders `PopoutWorkspace` there: the panes and the side panel, following file changes and flush requests,
-  without remembering its tabs (`stopRememberingLayout`). Every window shares the core's open
+  without remembering its tabs (`stopRememberingLayout`), and with the hotkeys of the commands its
+  note runs on its own (`editorCommands`). Every window shares the core's open
   vault and lock.
 - **My vaults** and **Recent vaults** are different lists (decision of 2026-12-23). `MyVaultsDialog`
   holds every known vault with where it is saved, and opens from the vault name in the sidebar header
@@ -656,16 +667,16 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `path=<absolute vault path>`) and `arbolog://search?vault=…&query=…`. `deepLinkGateway` hands the
   links the system opens to `followArbologLink`, which finds the vault (`findVault`: the open one,
   then recent ones by folder name), opens it, then the note (`notes_resolve_files`) or the search.
-- Files and links (Settings → Files and links, `FilesAndLinksDialog`, `useFilesAndLinks`): the
+- Files and links (Settings → Files and links, `FilesAndLinksSettings`, `useFilesAndLinks`): the
   vault's new-note location, link format, wikilinks or Markdown links, attachment folder,
   excluded files (one filter per line) and where deleted files go.
-- Appearance (Settings → Appearance, `AppearanceDialog`, `useAppearance`): `applyAppearance` sets
+- Appearance (Settings → Appearance, `AppearanceSettings`, `useAppearance`): `applyAppearance` sets
   `--font-text-size` (note text in the editor and preview, 16 px by default as in Obsidian),
   `--font-text`, `--font-monospace`, `--font-interface` and the accent variables on the root, and
   puts the enabled snippets' CSS in a `<style id="arbolog-css-snippets">`; closing the vault undoes it.
 - Spellcheck, Vim keys and live preview follow the vault's `.obsidian/app.json` (`useEditorSettings`,
-  Settings dialog): the editor reconfigures a compartment for the `spellcheck` attribute, another,
-  first in the extension list, for `vim()`, and another for `livePreview`, which hides headings'
+  Settings → Editor): the editor reconfigures a compartment for the `spellcheck` attribute, another,
+  with the highest precedence, for `vim()`, and another for `livePreview`, which hides headings'
   `#`, emphasis, strikethrough and inline code marks and the syntax of links (wikilinks and
   Markdown links show only their text) except on the lines a selection touches and in code
   (`hiddenSyntax`). `editor:toggle-source` switches it with source mode.

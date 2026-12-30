@@ -16,7 +16,7 @@ import {
 } from "@codemirror/language";
 import { languages } from "@codemirror/language-data";
 import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
 import {
   Decoration,
   drawSelection,
@@ -38,6 +38,7 @@ import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import { notesGateway } from "../gateway/notesGateway";
 import { EditorContext, isActiveEditor, useEditor } from "../store/editorStore";
+import { useHotkeys } from "../store/hotkeyStore";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
 import { reportingErrors } from "../../shared/ui/notificationStore";
@@ -175,7 +176,12 @@ export function MarkdownEditor({
       state: EditorState.create({
         doc: initialValue.current,
         extensions: [
-          keys.current.of([]),
+          Prec.highest(keys.current.of([])),
+          Prec.high(
+            EditorView.domEventHandlers({
+              keydown: (event) => useHotkeys.getState().press(event),
+            }),
+          ),
           history(),
           drawSelection(),
           closeBrackets(),
@@ -207,13 +213,11 @@ export function MarkdownEditor({
           phrases.current.of(EditorState.phrases.of(initialPhrases.current)),
           spelling.current.of([]),
           keymap.of([
-            { key: "Mod-Alt-f", run: openReplacePanel },
-            { key: "Mod-l", run: toggleTasks },
             { key: "Tab", run: nextCell },
             { key: "Shift-Tab", run: previousCell },
             ...defaultKeymap,
             ...historyKeymap,
-            ...searchKeymap,
+            ...searchKeymap.filter(({ key }) => key !== "Mod-f"),
             indentWithTab,
           ]),
           preview.current.of([]),

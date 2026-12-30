@@ -2,6 +2,7 @@ import { EditorView } from "@codemirror/view";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -278,7 +279,7 @@ describe("NoteView", () => {
     expect(useReveal.getState().pending).toBeNull();
   });
 
-  it("checks tasks from the editor, its shortcut and the preview", async () => {
+  it("checks tasks from the editor, its command and the preview", async () => {
     // Arrange
     await renderNote("tasks.md");
     const boxes = () =>
@@ -289,8 +290,7 @@ describe("NoteView", () => {
     // Act
     fireEvent.mouseDown(boxes()[0] as HTMLElement);
     const clicked = useEditor.getState().draft;
-    (document.querySelector(".cm-content") as HTMLElement).focus();
-    await userEvent.keyboard("{Control>}l{/Control}");
+    act(() => useEditorCommands.getState().request("task"));
     const toggled = useEditor.getState().draft;
     await userEvent.click(screen.getByRole("button", { name: "Preview" }));
     await userEvent.click(

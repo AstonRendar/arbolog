@@ -1,6 +1,8 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useEditor } from "../notes/store/editorStore";
 import { useVault } from "../notes/store/vaultStore";
 import { windowGateway } from "../shared/gateway/windowGateway";
 import { createI18n } from "../shared/i18n";
@@ -37,6 +39,9 @@ describe("pop-out windows", () => {
               bodyStart: 0,
               valid: true,
             };
+          case "notes_get_editor_settings":
+            return { spellcheck: true, vimMode: false, livePreview: true };
+          case "notes_get_hotkeys":
           case "notes_list_bookmarks":
           case "notes_list_properties":
             return [];
@@ -126,6 +131,31 @@ describe("pop-out windows", () => {
     expect(commands).not.toContain("sync_get_status");
     expect(await screen.findByRole("combobox", { name: "status" })).toHaveValue(
       "draft",
+    );
+  });
+
+  it("runs the editor commands with their hotkeys", async () => {
+    // Arrange
+    const i18n = await createI18n("en");
+    render(
+      <PopoutWorkspace
+        i18n={i18n}
+        popout={{ vault: "/vaults/work", file: "plan.md" }}
+      />,
+    );
+    const content = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>(".cm-content");
+      expect(found).not.toBeNull();
+      return found;
+    });
+    content?.focus();
+
+    // Act
+    await userEvent.keyboard("{Control>}l{/Control}");
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toBe("- [ ] # Plan\n"),
     );
   });
 });

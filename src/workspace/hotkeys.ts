@@ -22,10 +22,11 @@ export function hotkeyOf(
   event: Pick<
     KeyboardEvent,
     "key" | "code" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey"
-  >,
+  > &
+    Partial<Pick<KeyboardEvent, "getModifierState">>,
   mac = IS_MAC,
 ): HotkeyView | null {
-  if (MODIFIER_KEYS.has(event.key)) {
+  if (MODIFIER_KEYS.has(event.key) || writesWithAltGr(event, mac)) {
     return null;
   }
   const modifiers: string[] = [];
@@ -42,6 +43,21 @@ export function hotkeyOf(
     modifiers.push("Alt");
   }
   return { modifiers, key: keyName(event) };
+}
+
+/** Windows reports AltGr as Ctrl and Alt together, also when it writes characters such as `@`. */
+function writesWithAltGr(
+  event: Partial<Pick<KeyboardEvent, "getModifierState">>,
+  mac: boolean,
+): boolean {
+  return !mac && event.getModifierState?.("AltGraph") === true;
+}
+
+/** Whether a hotkey can run a command: a key with nothing else, or with Shift, is text. */
+export function runsCommands({ modifiers, key }: HotkeyView): boolean {
+  return (
+    /^F\d+$/.test(key) || modifiers.some((modifier) => modifier !== "Shift")
+  );
 }
 
 function keyName(event: Pick<KeyboardEvent, "key" | "code">): string {
@@ -85,7 +101,13 @@ export function commandFor(
   custom: CustomHotkeys,
   mac = IS_MAC,
 ): Command | undefined {
-  return commands.find((command) =>
-    hotkeysOf(command, custom).some((bound) => sameHotkey(bound, hotkey, mac)),
+  if (!runsCommands(hotkey)) {
+    return undefined;
+  }
+  const bound = commands.filter((command) =>
+    hotkeysOf(command, custom).some((option) =>
+      sameHotkey(option, hotkey, mac),
+    ),
   );
+  return bound.find(({ id }) => id in custom) ?? bound[0];
 }

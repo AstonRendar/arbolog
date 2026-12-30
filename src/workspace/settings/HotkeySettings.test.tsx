@@ -1,5 +1,5 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,10 +13,23 @@ const COMMANDS: Command[] = [
   {
     id: "switcher:open",
     label: "commands.openSwitcher",
+    group: "notes",
     hotkey: "Mod+O",
     run: vi.fn(),
   },
-  { id: "random-note", label: "commands.randomNote", run: vi.fn() },
+  {
+    id: "random-note",
+    label: "commands.randomNote",
+    group: "notes",
+    run: vi.fn(),
+  },
+  {
+    id: "workspace:close",
+    label: "commands.closeTab",
+    group: "tabs",
+    hotkey: "Mod+W",
+    run: vi.fn(),
+  },
 ];
 
 describe("HotkeySettings", () => {
@@ -46,14 +59,29 @@ describe("HotkeySettings", () => {
     );
   }
 
-  it("records a new hotkey for a command", async () => {
+  it("shows the commands by groups with their hotkeys filled in", async () => {
+    // Act
+    await renderSettings();
+
+    // Assert
+    const notes = screen.getByRole("region", { name: "Notes" });
+    expect(within(notes).getByText("Ctrl+O")).toBeInTheDocument();
+    expect(within(notes).getByText("Blank")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Tabs and panes" })).getByText(
+        "Ctrl+W",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("gives a hotkey to a command by pressing on its blank", async () => {
     // Arrange
     await renderSettings();
 
     // Act
     await userEvent.click(
       screen.getByRole("button", {
-        name: "Add a hotkey to “Open random note”",
+        name: "Set a hotkey for “Open random note”",
       }),
     );
     await userEvent.keyboard("{Control>}r{/Control}");
@@ -67,7 +95,96 @@ describe("HotkeySettings", () => {
         },
       ]),
     );
-    expect(useHotkeys.getState().custom["random-note"]).toHaveLength(1);
+    expect(await screen.findByText("Ctrl+R")).toBeInTheDocument();
+  });
+
+  it("changes a hotkey by pressing on it", async () => {
+    // Arrange
+    await renderSettings();
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("button", { name: "Change Ctrl+O of “Open note”" }),
+    );
+    await userEvent.keyboard("{Control>}{Shift>}k{/Shift}{/Control}");
+
+    // Assert
+    await waitFor(() =>
+      expect(saved).toEqual([
+        {
+          command: "switcher:open",
+          hotkeys: [{ modifiers: ["Mod", "Shift"], key: "K" }],
+        },
+      ]),
+    );
+  });
+
+  it("adds a second hotkey to a command", async () => {
+    // Arrange
+    await renderSettings();
+
+    // Act
+    await userEvent.click(
+      screen.getByRole("button", { name: "Add a hotkey to “Open note”" }),
+    );
+    await userEvent.keyboard("{F2}");
+
+    // Assert
+    await waitFor(() =>
+      expect(saved).toEqual([
+        {
+          command: "switcher:open",
+          hotkeys: [
+            { modifiers: ["Mod"], key: "O" },
+            { modifiers: [], key: "F2" },
+          ],
+        },
+      ]),
+    );
+  });
+
+  it("keeps waiting when the key alone would be text", async () => {
+    // Arrange
+    await renderSettings();
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Set a hotkey for “Open random note”",
+      }),
+    );
+
+    // Act
+    await userEvent.keyboard("d");
+    const refused = screen.getByText("Hold Ctrl or Alt too");
+    await userEvent.keyboard("{Alt>}d{/Alt}");
+
+    // Assert
+    expect(refused).toBeInstanceOf(HTMLElement);
+    await waitFor(() =>
+      expect(saved).toEqual([
+        { command: "random-note", hotkeys: [{ modifiers: ["Alt"], key: "D" }] },
+      ]),
+    );
+  });
+
+  it("leaves the hotkey as it was on Escape or on going elsewhere", async () => {
+    // Arrange
+    await renderSettings();
+    const change = () =>
+      userEvent.click(
+        screen.getByRole("button", { name: "Change Ctrl+O of “Open note”" }),
+      );
+
+    // Act
+    await change();
+    await userEvent.keyboard("{Escape}");
+    const afterEscape = screen.queryByText("Press the keys…");
+    await change();
+    await userEvent.click(screen.getByRole("searchbox"));
+
+    // Assert
+    expect(afterEscape).not.toBeInTheDocument();
+    expect(screen.queryByText("Press the keys…")).not.toBeInTheDocument();
+    expect(saved).toEqual([]);
   });
 
   it("removes a default hotkey and restores it", async () => {
@@ -92,7 +209,7 @@ describe("HotkeySettings", () => {
     expect(await screen.findByText("Ctrl+O")).toBeInTheDocument();
   });
 
-  it("marks a hotkey used by another command", async () => {
+  it("names the other command that uses a hotkey", async () => {
     // Arrange
     useHotkeys.setState({
       custom: { "random-note": [{ modifiers: ["Mod"], key: "O" }] },
@@ -103,7 +220,10 @@ describe("HotkeySettings", () => {
 
     // Assert
     expect(
-      screen.getAllByTitle("Another command uses this hotkey"),
-    ).toHaveLength(2);
+      screen.getByTitle("“Open random note” uses it too"),
+    ).toHaveTextContent("Ctrl+O");
+    expect(screen.getByTitle("“Open note” uses it too")).toHaveTextContent(
+      "Ctrl+O",
+    );
   });
 });

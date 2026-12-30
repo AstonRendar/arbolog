@@ -560,7 +560,17 @@
     "restore": "恢复“{{command}}”的默认快捷键",
     "press": "请按下按键…",
     "blank": "无",
-    "conflict": "另一个命令使用了此快捷键"
+    "conflict": "“{{command}}”也使用此快捷键",
+    "set": "为“{{command}}”设置快捷键",
+    "change": "更改“{{command}}”的 {{hotkey}}",
+    "needsModifier": "请同时按住 {{keys}}",
+    "group": {
+      "general": "通用",
+      "notes": "笔记",
+      "tabs": "标签页和窗格",
+      "editor": "编辑器",
+      "tables": "表格"
+    }
   },
   "panes": {
     "pane": "窗格"

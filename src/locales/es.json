@@ -560,7 +560,17 @@
     "restore": "Restaurar los atajos por defecto de «{{command}}»",
     "press": "Pulsa las teclas…",
     "blank": "Sin atajo",
-    "conflict": "Otro comando usa este atajo"
+    "conflict": "«{{command}}» también lo usa",
+    "set": "Poner un atajo a «{{command}}»",
+    "change": "Cambiar {{hotkey}} de «{{command}}»",
+    "needsModifier": "Mantén pulsada también {{keys}}",
+    "group": {
+      "general": "General",
+      "notes": "Notas",
+      "tabs": "Pestañas y paneles",
+      "editor": "Editor",
+      "tables": "Tablas"
+    }
   },
   "panes": {
     "pane": "Panel"

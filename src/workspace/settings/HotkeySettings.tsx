@@ -1,42 +1,46 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useHotkeys } from "../../notes/store/hotkeyStore";
-import type { HotkeyView } from "../../shared/bindings/HotkeyView";
-import { Icon } from "../../shared/ui/Icon";
-import { hotkeyLabel } from "../../shared/ui/hotkeyLabel";
-import { reportingErrors } from "../../shared/ui/notificationStore";
 import { fuzzyMatch } from "../../notes/ui/fuzzyMatch";
-import type { Command } from "../commands";
+import type { HotkeyView } from "../../shared/bindings/HotkeyView";
+import { COMMAND_MODIFIERS, hotkeyLabel } from "../../shared/ui/hotkeyLabel";
+import { Icon } from "../../shared/ui/Icon";
+import { reportingErrors } from "../../shared/ui/notificationStore";
+import { COMMAND_GROUPS, type Command } from "../commands";
 import {
   formatHotkey,
   hotkeyOf,
   hotkeysOf,
+  runsCommands,
   sameHotkey,
   type CustomHotkeys,
 } from "../hotkeys";
 import styles from "./HotkeySettings.module.css";
 
+type Recording = {
+  command: string;
+  replaced: HotkeyView | null;
+  refused: boolean;
+};
+
 export function HotkeySettings({ commands }: { commands: Command[] }) {
   const { t } = useTranslation();
   const custom = useHotkeys((state) => state.custom);
   const [query, setQuery] = useState("");
-  const [recording, setRecording] = useState<string | null>(null);
+  const [recording, setRecording] = useState<Recording | null>(null);
   const recorder = useRef<HTMLDivElement>(null);
 
-  const named = useMemo(
-    () =>
-      commands
-        .map((command) => ({ command, name: t(command.label) }))
-        .filter(({ name }) => query.trim() === "" || fuzzyMatch(query, name))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [commands, query, t],
-  );
+  const start = (command: Command, replaced: HotkeyView | null) => {
+    setRecording({ command: command.id, replaced, refused: false });
+    recorder.current?.focus();
+  };
 
   const change = (command: string, hotkeys: HotkeyView[] | null) =>
     void reportingErrors(() => useHotkeys.getState().change(command, hotkeys));
 
-  const record = (event: React.KeyboardEvent) => {
-    if (recording === null) {
+  const record = (event: KeyboardEvent) => {
+    const command = commands.find(({ id }) => id === recording?.command);
+    if (recording === null || !command) {
       return;
     }
     event.preventDefault();
@@ -45,14 +49,24 @@ export function HotkeySettings({ commands }: { commands: Command[] }) {
       setRecording(null);
       return;
     }
-    const hotkey = hotkeyOf(event.nativeEvent);
-    const command = commands.find(({ id }) => id === recording);
-    if (hotkey === null || !command) {
+    const pressed = hotkeyOf(event.nativeEvent);
+    if (pressed === null) {
+      return;
+    }
+    if (!runsCommands(pressed)) {
+      setRecording({ ...recording, refused: true });
       return;
     }
     setRecording(null);
-    change(command.id, [...hotkeysOf(command, custom), hotkey]);
+    change(
+      command.id,
+      withHotkey(hotkeysOf(command, custom), pressed, recording.replaced),
+    );
   };
+
+  const matching = commands.filter(
+    ({ label }) => query.trim() === "" || fuzzyMatch(query, t(label)),
+  );
 
   return (
     <div
@@ -60,6 +74,9 @@ export function HotkeySettings({ commands }: { commands: Command[] }) {
       tabIndex={-1}
       className={styles.hotkeys}
       onKeyDown={record}
+      onBlur={(event) =>
+        event.target === event.currentTarget && setRecording(null)
+      }
     >
       <input
         type="search"
@@ -68,85 +85,167 @@ export function HotkeySettings({ commands }: { commands: Command[] }) {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <ul className={styles.commands}>
-        {named.map(({ command, name }) => {
-          const hotkeys = hotkeysOf(command, custom);
-          return (
-            <li key={command.id}>
-              <span className={styles.name}>{name}</span>
-              <span className={styles.keys}>
-                {hotkeys.map((hotkey) => {
-                  const label = hotkeyLabel(formatHotkey(hotkey));
-                  const conflict = isTaken(hotkey, command, commands, custom);
-                  return (
-                    <span
-                      key={formatHotkey(hotkey)}
-                      className={styles.key}
-                      data-conflict={conflict}
-                      title={conflict ? t("hotkeys.conflict") : undefined}
-                    >
-                      {label}
-                      <button
-                        type="button"
-                        aria-label={t("hotkeys.remove", { hotkey: label })}
-                        onClick={() =>
-                          change(
-                            command.id,
-                            hotkeys.filter((other) => other !== hotkey),
-                          )
-                        }
-                      >
-                        <Icon name="close" small />
-                      </button>
-                    </span>
-                  );
-                })}
-                {recording === command.id ? (
-                  <span className={styles.recording}>{t("hotkeys.press")}</span>
-                ) : (
-                  hotkeys.length === 0 && (
-                    <span className={styles.blank}>{t("hotkeys.blank")}</span>
-                  )
-                )}
-              </span>
-              {command.id in custom && (
-                <button
-                  type="button"
-                  aria-label={t("hotkeys.restore", { command: name })}
-                  title={t("hotkeys.restore", { command: name })}
-                  onClick={() => change(command.id, null)}
-                >
-                  <Icon name="restore" />
-                </button>
-              )}
-              <button
-                type="button"
-                aria-label={t("hotkeys.add", { command: name })}
-                title={t("hotkeys.add", { command: name })}
-                onClick={() => {
-                  setRecording(command.id);
-                  recorder.current?.focus();
-                }}
-              >
-                <Icon name="plus" />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {COMMAND_GROUPS.map((group) => {
+        const members = matching.filter((command) => command.group === group);
+        const name = t(`hotkeys.group.${group}`);
+        return (
+          members.length > 0 && (
+            <section key={group} aria-label={name}>
+              <h3 className={styles.group}>{name}</h3>
+              <ul className={styles.commands}>
+                {members.map((command) => (
+                  <CommandHotkeys
+                    key={command.id}
+                    command={command}
+                    commands={commands}
+                    custom={custom}
+                    recording={
+                      recording?.command === command.id ? recording : null
+                    }
+                    onRecord={(replaced) => start(command, replaced)}
+                    onChange={(hotkeys) => change(command.id, hotkeys)}
+                  />
+                ))}
+              </ul>
+            </section>
+          )
+        );
+      })}
     </div>
   );
 }
 
-function isTaken(
-  hotkey: HotkeyView,
-  owner: Command,
-  commands: Command[],
-  custom: CustomHotkeys,
-): boolean {
-  return commands.some(
-    (command) =>
-      command.id !== owner.id &&
-      hotkeysOf(command, custom).some((other) => sameHotkey(other, hotkey)),
+function CommandHotkeys({
+  command,
+  commands,
+  custom,
+  recording,
+  onRecord,
+  onChange,
+}: {
+  command: Command;
+  commands: Command[];
+  custom: CustomHotkeys;
+  recording: Recording | null;
+  onRecord: (replaced: HotkeyView | null) => void;
+  onChange: (hotkeys: HotkeyView[] | null) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const name = t(command.label);
+  const hotkeys = hotkeysOf(command, custom);
+  const adding = recording !== null && recording.replaced === null;
+  const needsModifier = () =>
+    t("hotkeys.needsModifier", {
+      keys: new Intl.ListFormat(i18n.language, { type: "disjunction" }).format(
+        COMMAND_MODIFIERS,
+      ),
+    });
+
+  const prompt = recording && (
+    <span className={styles.recording} aria-live="polite">
+      {recording.refused ? needsModifier() : t("hotkeys.press")}
+    </span>
   );
+
+  const problemOf = (hotkey: HotkeyView) => {
+    if (!runsCommands(hotkey)) {
+      return needsModifier();
+    }
+    const other = commands.find(
+      (option) =>
+        option.id !== command.id &&
+        hotkeysOf(option, custom).some((taken) => sameHotkey(taken, hotkey)),
+    );
+    return other && t("hotkeys.conflict", { command: t(other.label) });
+  };
+
+  return (
+    <li>
+      <span className={styles.name}>{name}</span>
+      <span className={styles.keys}>
+        {hotkeys.map((hotkey) => {
+          const spec = formatHotkey(hotkey);
+          const label = hotkeyLabel(spec);
+          if (recording?.replaced && sameHotkey(recording.replaced, hotkey)) {
+            return <span key={spec}>{prompt}</span>;
+          }
+          const problem = problemOf(hotkey);
+          return (
+            <span
+              key={spec}
+              className={styles.key}
+              data-conflict={problem !== undefined}
+              title={problem}
+            >
+              <button
+                type="button"
+                aria-label={t("hotkeys.change", {
+                  hotkey: label,
+                  command: name,
+                })}
+                onClick={() => onRecord(hotkey)}
+              >
+                {label}
+              </button>
+              <button
+                type="button"
+                aria-label={t("hotkeys.remove", { hotkey: label })}
+                onClick={() =>
+                  onChange(hotkeys.filter((other) => other !== hotkey))
+                }
+              >
+                <Icon name="close" small />
+              </button>
+            </span>
+          );
+        })}
+        {adding && prompt}
+        {hotkeys.length === 0 && !adding && (
+          <button
+            type="button"
+            className={styles.blank}
+            aria-label={t("hotkeys.set", { command: name })}
+            onClick={() => onRecord(null)}
+          >
+            {t("hotkeys.blank")}
+          </button>
+        )}
+      </span>
+      {command.id in custom && (
+        <button
+          type="button"
+          aria-label={t("hotkeys.restore", { command: name })}
+          title={t("hotkeys.restore", { command: name })}
+          onClick={() => onChange(null)}
+        >
+          <Icon name="restore" />
+        </button>
+      )}
+      {hotkeys.length > 0 && (
+        <button
+          type="button"
+          aria-label={t("hotkeys.add", { command: name })}
+          title={t("hotkeys.add", { command: name })}
+          onClick={() => onRecord(null)}
+        >
+          <Icon name="plus" />
+        </button>
+      )}
+    </li>
+  );
+}
+
+function withHotkey(
+  hotkeys: HotkeyView[],
+  pressed: HotkeyView,
+  replaced: HotkeyView | null,
+): HotkeyView[] {
+  if (hotkeys.some((hotkey) => sameHotkey(hotkey, pressed))) {
+    return hotkeys;
+  }
+  return replaced === null
+    ? [...hotkeys, pressed]
+    : hotkeys.map((hotkey) =>
+        sameHotkey(hotkey, replaced) ? pressed : hotkey,
+      );
 }

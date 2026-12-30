@@ -10,9 +10,21 @@ import {
 } from "./hotkeys";
 
 const COMMANDS: Command[] = [
-  { id: "switcher:open", label: "", hotkey: "Mod+O", run: vi.fn() },
-  { id: "workspace:next-tab", label: "", hotkey: "Ctrl+Tab", run: vi.fn() },
-  { id: "random-note", label: "", run: vi.fn() },
+  {
+    id: "switcher:open",
+    label: "",
+    group: "notes",
+    hotkey: "Mod+O",
+    run: vi.fn(),
+  },
+  {
+    id: "workspace:next-tab",
+    label: "",
+    group: "tabs",
+    hotkey: "Ctrl+Tab",
+    run: vi.fn(),
+  },
+  { id: "random-note", label: "", group: "notes", run: vi.fn() },
 ];
 
 function key(
@@ -86,5 +98,53 @@ describe("hotkeys", () => {
     expect(byDefault?.id).toBe("switcher:open");
     expect(customised?.id).toBe("random-note");
     expect(hotkeysOf(COMMANDS[0] as Command, custom)).toEqual([]);
+  });
+
+  it("prefers the vault's own hotkey over another command's default", () => {
+    // Arrange
+    const custom = { "random-note": [parseHotkey("Mod+O")] };
+
+    // Act
+    const command = commandFor(parseHotkey("Mod+O"), COMMANDS, custom, true);
+
+    // Assert
+    expect(command?.id).toBe("random-note");
+  });
+
+  it("never runs a command with a key that is text on its own", () => {
+    // Arrange
+    const custom = {
+      "random-note": [parseHotkey("D"), parseHotkey("Shift+D")],
+      "switcher:open": [parseHotkey("F2")],
+    };
+
+    // Act
+    const commands = ["D", "Shift+D", "F2"].map((spec) =>
+      commandFor(parseHotkey(spec), COMMANDS, custom, true),
+    );
+
+    // Assert
+    expect(commands.map((command) => command?.id)).toEqual([
+      undefined,
+      undefined,
+      "switcher:open",
+    ]);
+  });
+
+  it("does not take the characters written with AltGr for hotkeys", () => {
+    // Arrange
+    const at = key({
+      key: "@",
+      code: "Digit2",
+      ctrlKey: true,
+      altKey: true,
+      getModifierState: (name) => name === "AltGraph",
+    });
+
+    // Act
+    const hotkey = hotkeyOf(at, false);
+
+    // Assert
+    expect(hotkey).toBeNull();
   });
 });

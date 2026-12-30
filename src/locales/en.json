@@ -560,7 +560,17 @@
     "restore": "Restore the default hotkeys of “{{command}}”",
     "press": "Press the keys…",
     "blank": "Blank",
-    "conflict": "Another command uses this hotkey"
+    "conflict": "“{{command}}” uses it too",
+    "set": "Set a hotkey for “{{command}}”",
+    "change": "Change {{hotkey}} of “{{command}}”",
+    "needsModifier": "Hold {{keys}} too",
+    "group": {
+      "general": "General",
+      "notes": "Notes",
+      "tabs": "Tabs and panes",
+      "editor": "Editor",
+      "tables": "Tables"
+    }
   },
   "panes": {
     "pane": "Pane"

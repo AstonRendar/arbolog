@@ -6,10 +6,13 @@ type HotkeysState = {
   custom: Record<string, HotkeyView[]>;
   load: () => Promise<void>;
   change: (command: string, hotkeys: HotkeyView[] | null) => Promise<void>;
+  /** Runs the command of a key press, if it has one; the window sets it with its commands. */
+  press: (event: KeyboardEvent) => boolean;
 };
 
 export const useHotkeys = create<HotkeysState>((set, get) => ({
   custom: {},
+  press: () => false,
   load: async () => {
     const commands = await notesGateway.getHotkeys();
     set({

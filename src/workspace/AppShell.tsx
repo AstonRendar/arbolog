@@ -38,7 +38,7 @@ import {
   SettingsDialog,
   type SettingsSection,
 } from "./settings/SettingsDialog";
-import { commandFor, hotkeyOf } from "./hotkeys";
+import { useCommandHotkeys } from "./useCommandHotkeys";
 import { useAppearance } from "../notes/store/appearanceStore";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { applyAppearance } from "../notes/ui/applyAppearance";
@@ -226,25 +226,7 @@ export function AppShell() {
     canOpenWindows,
     true,
   );
-  useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
-      const hotkey = hotkeyOf(event);
-      if (event.defaultPrevented || hotkey === null) {
-        return;
-      }
-      const command = commandFor(
-        hotkey,
-        commands,
-        useHotkeys.getState().custom,
-      );
-      if (command) {
-        event.preventDefault();
-        command.run();
-      }
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [commands]);
+  useCommandHotkeys(commands);
   useEffect(() =>
     useSlashCommands
       .getState()

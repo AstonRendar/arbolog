@@ -15,6 +15,7 @@ import { useTreeReveal } from "../notes/store/treeRevealStore";
 import { usePlatform } from "./platformStore";
 import { useEditor } from "../notes/store/editorStore";
 import { useVault } from "../notes/store/vaultStore";
+import type { CommandHotkeysView } from "../shared/bindings/CommandHotkeysView";
 import type { PreferencesView } from "../shared/bindings/PreferencesView";
 import type { RepositoryStatusView } from "../shared/bindings/RepositoryStatusView";
 import { createI18n } from "../shared/i18n";
@@ -30,9 +31,11 @@ describe("navigation, history, sync and settings", () => {
   let preferences: PreferencesView;
   let status: RepositoryStatusView;
   let pinned: string[];
+  let hotkeys: CommandHotkeysView[];
 
   beforeEach(() => {
     resetStores();
+    hotkeys = [];
     calls = [];
     pinned = ["global-search:open"];
     searchHits = [{ path: "ideas.md", line: 1, text: "Notes about arbolog" }];
@@ -104,6 +107,45 @@ describe("navigation, history, sync and settings", () => {
       expect(called("preferences_remember_command")).toEqual([
         { id: "app:open-settings" },
       ]),
+    );
+  });
+
+  it("runs the vault's hotkeys from the editor before the editor's own keys", async () => {
+    // Arrange
+    hotkeys = [
+      {
+        command: "graph:open",
+        hotkeys: [{ modifiers: ["Mod"], key: "D" }],
+      },
+      { command: "editor:toggle-checklist-status", hotkeys: [] },
+    ];
+    await openNote("projects/plan.md");
+    const content = document.querySelector<HTMLElement>(".cm-content");
+    content?.focus();
+
+    // Act
+    await userEvent.keyboard("{Control>}l{/Control}");
+    const afterTheRemovedOne = useEditor.getState().draft;
+    await userEvent.keyboard("{Control>}d{/Control}");
+
+    // Assert
+    expect(afterTheRemovedOne).toBe("current content");
+    expect(
+      await screen.findByRole("dialog", { name: "Graph view" }),
+    ).toBeInTheDocument();
+  });
+
+  it("checks a task with its hotkey", async () => {
+    // Arrange
+    await openNote("projects/plan.md");
+    document.querySelector<HTMLElement>(".cm-content")?.focus();
+
+    // Act
+    await userEvent.keyboard("{Control>}l{/Control}");
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toBe("- [ ] current content"),
     );
   });
 
@@ -1169,7 +1211,7 @@ describe("navigation, history, sync and settings", () => {
       case "notes_get_editor_settings":
         return { spellcheck: true, vimMode: false, livePreview: true };
       case "notes_get_hotkeys":
-        return [];
+        return hotkeys;
       case "notes_get_files_and_links":
         return useFilesAndLinks.getInitialState();
       case "notes_list_bookmarks":

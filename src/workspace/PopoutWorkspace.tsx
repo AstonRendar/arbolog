@@ -1,14 +1,17 @@
 import type { i18n } from "i18next";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { I18nextProvider } from "react-i18next";
 import { notesGateway } from "../notes/gateway/notesGateway";
 import { useBookmarks } from "../notes/store/bookmarkStore";
+import { useEditorSettings } from "../notes/store/editorSettingsStore";
 import { reloadEditors, useEditor } from "../notes/store/editorStore";
+import { useHotkeys } from "../notes/store/hotkeyStore";
 import { stopRememberingLayout } from "../notes/store/tabMemory";
 import { useVault } from "../notes/store/vaultStore";
 import { usePreferences } from "../preferences/store/preferencesStore";
 import { applyTheme } from "../preferences/ui/applyTheme";
 import { resolveLocale } from "../shared/i18n";
+import { editorCommands } from "./commands";
 import { CrashBoundary } from "./CrashBoundary";
 import { errorHelp } from "./errorHelp";
 import { Notifications } from "../shared/ui/Notifications";
@@ -19,6 +22,7 @@ import { hasSidePanel } from "./sidePanelStore";
 import { titleOf, type Popout } from "./popout";
 import styles from "./PopoutWorkspace.module.css";
 import { watchUncaughtErrors } from "./uncaughtErrors";
+import { useCommandHotkeys } from "./useCommandHotkeys";
 
 /** A desktop window with one file of the vault the main window has open. */
 export function PopoutWorkspace({
@@ -33,6 +37,8 @@ export function PopoutWorkspace({
   const locale = usePreferences((state) => state.preferences?.locale);
   const theme = usePreferences((state) => state.preferences?.theme);
 
+  useCommandHotkeys(useMemo(() => editorCommands(false), []));
+
   useEffect(() => {
     stopRememberingLayout();
     document.title = titleOf(popout.file);
@@ -41,6 +47,8 @@ export function PopoutWorkspace({
       await useVault.getState().open(popout.vault);
       useVault.getState().select(popout.file);
       await useBookmarks.getState().load();
+      await useHotkeys.getState().load();
+      await useEditorSettings.getState().load();
     });
     const subscriptions = [
       notesGateway.onChanged((paths) => {

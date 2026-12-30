@@ -8,6 +8,7 @@ import { usePreferences } from "../../preferences/store/preferencesStore";
 import type { PreferencesView } from "../../shared/bindings/PreferencesView";
 import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
+import type { Command } from "../commands";
 import { SettingsDialog, type SettingsSection } from "./SettingsDialog";
 
 const PREFERENCES: PreferencesView = {
@@ -18,6 +19,15 @@ const PREFERENCES: PreferencesView = {
   knownVaults: [],
   recentCommands: [],
 };
+
+const COMMANDS: Command[] = [
+  {
+    id: "random-note",
+    label: "commands.randomNote",
+    group: "notes",
+    run: vi.fn(),
+  },
+];
 
 describe("SettingsDialog", () => {
   let updates: Record<string, unknown>[];
@@ -157,6 +167,24 @@ describe("SettingsDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("stays open when Escape only stops recording a hotkey", async () => {
+    // Arrange
+    givenAnOpenVault();
+    const onClose = vi.fn();
+    await renderDialog({ section: "hotkeys", onClose });
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "Set a hotkey for “Open random note”",
+      }),
+    );
+
+    // Act
+    await userEvent.keyboard("{Escape}");
+
+    // Assert
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   async function renderDialog({
     section,
     onClose = vi.fn(),
@@ -164,7 +192,11 @@ describe("SettingsDialog", () => {
     const i18n = await createI18n("en");
     render(
       <I18nextProvider i18n={i18n}>
-        <SettingsDialog section={section} commands={[]} onClose={onClose} />
+        <SettingsDialog
+          section={section}
+          commands={COMMANDS}
+          onClose={onClose}
+        />
       </I18nextProvider>,
     );
   }

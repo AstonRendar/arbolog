@@ -116,7 +116,7 @@ fn links_in(line: &str) -> Vec<(WikiLink, Range<usize>)> {
 
 fn parse_inner(inner: &str, offset: usize, embed: bool) -> Option<(WikiLink, Range<usize>)> {
     let (reference, alias) = match inner.split_once('|') {
-        Some((reference, alias)) => (reference, Some(alias)),
+        Some((reference, alias)) => (without_table_escape(reference), Some(alias)),
         None => (inner, None),
     };
     let (target, heading) = match reference.split_once('#') {
@@ -127,6 +127,11 @@ fn parse_inner(inner: &str, offset: usize, embed: bool) -> Option<(WikiLink, Ran
     let leading = target.len() - target.trim_start().len();
     let start = offset + leading;
     Some((link, start..start + target.trim().len()))
+}
+
+/// Links in tables write the pipe of their alias as `\|`, so that it does not end the cell.
+fn without_table_escape(reference: &str) -> &str {
+    reference.strip_suffix('\\').unwrap_or(reference)
 }
 
 fn markdown_links_in(line: &str) -> Vec<(WikiLink, Range<usize>)> {

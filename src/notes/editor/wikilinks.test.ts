@@ -11,6 +11,14 @@ import {
 } from "./wikilinks";
 
 describe("wikilinkAt", () => {
+  it("reads links in tables, whose pipe is escaped", () => {
+    // Act
+    const target = wikilinkReferenceAt("| [[Plan#Goals\\|goals]] |", 6);
+
+    // Assert
+    expect(target).toBe("Plan#Goals");
+  });
+
   it("finds the target of the link under the cursor", () => {
     // Arrange
     const line = "see [[Plan#Goals|the plan]] and [[Ideas]]";

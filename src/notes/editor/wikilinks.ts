@@ -28,7 +28,7 @@ export function wikilinkReferenceAt(
   for (const match of text.matchAll(WIKILINK)) {
     const start = match.index;
     if (offset >= start && offset <= start + match[0].length) {
-      return (match[1] ?? "").split("|")[0]?.trim() || null;
+      return (match[1] ?? "").split(/\\?\|/)[0]?.trim() || null;
     }
   }
   return null;

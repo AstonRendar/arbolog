@@ -41,6 +41,29 @@ fn skips_mentions_inside_markdown_links_and_wikilinks() {
     assert_eq!(starts, vec![56]);
 }
 
+#[test]
+fn lists_the_notes_by_path_whatever_order_they_are_read_in() {
+    // Arrange
+    let notes = vec![
+        note("ideas.md", "the plan"),
+        note("Plan.md", ""),
+        note("daily.md", "plan and plan"),
+    ];
+
+    // Act
+    let mentions = MentionFinder.find(&NoteMother::path("Plan.md"), &notes);
+
+    // Assert
+    let places: Vec<(&str, usize)> = mentions
+        .iter()
+        .map(|mention| (mention.source.as_str(), mention.span.start))
+        .collect();
+    assert_eq!(
+        places,
+        vec![("daily.md", 0), ("daily.md", 9), ("ideas.md", 4)]
+    );
+}
+
 fn note(path: &str, content: &str) -> Note {
     Note::new(NoteMother::path(path), content.to_string())
 }

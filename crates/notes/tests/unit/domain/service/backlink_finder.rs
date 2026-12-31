@@ -26,6 +26,29 @@ fn finds_the_lines_that_link_to_a_note() {
 }
 
 #[test]
+fn lists_the_notes_by_path_whatever_order_they_are_read_in() {
+    // Arrange
+    let notes = vec![
+        note("ideas.md", "[[Plan]]"),
+        note("plan.md", ""),
+        note("daily.md", "[[Plan]]\n\n[[Plan]]"),
+    ];
+
+    // Act
+    let backlinks = BacklinkFinder.find(&NoteMother::path("plan.md"), &notes);
+
+    // Assert
+    assert_eq!(
+        backlinks,
+        vec![
+            backlink("daily.md", 1, "[[Plan]]"),
+            backlink("daily.md", 3, "[[Plan]]"),
+            backlink("ideas.md", 1, "[[Plan]]"),
+        ]
+    );
+}
+
+#[test]
 fn ignores_links_from_the_note_to_itself() {
     // Arrange
     let notes = vec![note("plan.md", "see [[Plan#Goals]]")];

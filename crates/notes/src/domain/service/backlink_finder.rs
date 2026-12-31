@@ -16,11 +16,13 @@ impl BacklinkFinder {
     pub fn find(&self, target: &NotePath, notes: &[Note]) -> Vec<Backlink> {
         let paths: Vec<NotePath> = notes.iter().map(|note| note.path().clone()).collect();
         let resolver = LinkResolver::new(&paths);
-        notes
+        let mut backlinks: Vec<Backlink> = notes
             .iter()
             .filter(|note| note.path() != target)
             .flat_map(|note| backlinks_from(note, target, &resolver))
-            .collect()
+            .collect();
+        backlinks.sort_by(|one, other| one.source.cmp(&other.source));
+        backlinks
     }
 }
 

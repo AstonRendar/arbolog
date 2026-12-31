@@ -100,7 +100,10 @@ export const editorTheme = EditorView.theme({
     padding: "2px 8px",
     font: "inherit",
   },
-  ".cm-search button[name=close]": {
+  ".cm-panel.cm-search": { paddingRight: "18px" },
+  ".cm-panel.cm-search button[name=close]": {
+    right: "0",
+    padding: "5px",
     color: "var(--muted)",
     fontSize: "0",
   },

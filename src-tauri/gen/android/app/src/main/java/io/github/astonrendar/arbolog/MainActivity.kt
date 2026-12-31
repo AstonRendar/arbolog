@@ -40,6 +40,14 @@ class MainActivity : TauriActivity() {
     super.onPause()
   }
 
+  /**
+   * Android calls it when back leaves an app that was not opened from the home screen. Finishing
+   * would lose the open vault and note.
+   */
+  override fun finishAfterTransition() {
+    if (!moveTaskToBack(false)) super.finishAfterTransition()
+  }
+
   @Suppress("DEPRECATION")
   private fun responsiveWifiMode(): Int =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) WifiManager.WIFI_MODE_FULL_LOW_LATENCY

@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useDismissible } from "../../shared/ui/dismissals";
 import styles from "./ImageLightbox.module.css";
 
 export function ImageLightbox({
@@ -12,11 +12,7 @@ export function ImageLightbox({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  useEffect(() => {
-    const close = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [onClose]);
+  useDismissible(onClose);
   return (
     <div
       role="dialog"

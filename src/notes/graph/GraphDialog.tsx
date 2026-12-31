@@ -6,9 +6,11 @@ import { notesGateway } from "../gateway/notesGateway";
 import { useVault } from "../store/vaultStore";
 import { GraphCanvas } from "./GraphCanvas";
 import styles from "./Graph.module.css";
+import { useDismissible } from "../../shared/ui/dismissals";
 
 export function GraphDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  useDismissible(onClose);
   const selected = useVault((state) => state.selected);
   const [graph, setGraph] = useState<GraphView | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -27,7 +29,6 @@ export function GraphDialog({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label={t("graph.title")}
-      onKeyDown={(event) => event.key === "Escape" && onClose()}
     >
       <header className={styles.dialogHeader}>
         <h2>{t("graph.title")}</h2>

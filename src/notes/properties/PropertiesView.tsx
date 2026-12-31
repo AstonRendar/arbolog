@@ -91,6 +91,7 @@ function PropertyRow({
             if (event.key === "Enter") {
               commit(event.currentTarget.value);
             } else if (event.key === "Escape") {
+              event.preventDefault();
               setRenaming(false);
             }
           }}

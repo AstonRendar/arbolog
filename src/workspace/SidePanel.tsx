@@ -10,8 +10,10 @@ import { FootnotesPanel } from "../notes/ui/FootnotesPanel";
 import { OutgoingLinksPanel } from "../notes/ui/OutgoingLinksPanel";
 import { OutlinePanel } from "../notes/ui/OutlinePanel";
 import { TagsPanel } from "../notes/ui/TagsPanel";
+import { useDismissible } from "../shared/ui/dismissals";
 import { Icon } from "../shared/ui/Icon";
 import type { IconName } from "../shared/ui/icons";
+import { useMediaQuery } from "../shared/ui/useMediaQuery";
 import { HistoryPanel } from "../sync/ui/HistoryPanel";
 import styles from "./SidePanel.module.css";
 import { useSidePanel } from "./sidePanelStore";
@@ -39,6 +41,8 @@ const TABS: Array<{ tab: Tab; icon: IconName }> = [
   { tab: "history", icon: "clock" },
 ];
 
+/** As in the style sheet. */
+const COVERS_THE_NOTE = "(max-width: 900px)";
 const TAB_KEY = "arbolog:side-panel-tab";
 
 function rememberedTab(): Tab {
@@ -50,6 +54,8 @@ export function SidePanel({ path }: { path: string }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>(rememberedTab);
   const { open, hide } = useSidePanel();
+  const covering = useMediaQuery(COVERS_THE_NOTE);
+  useDismissible(hide, open && covering);
 
   useEffect(() => hide, [path, hide]);
   useEffect(() => useReveal.subscribe(hide), [hide]);

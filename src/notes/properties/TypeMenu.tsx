@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { PropertyTypeView } from "../../shared/bindings/PropertyTypeView";
 import styles from "./PropertiesPanel.module.css";
 import type { PropertyKind } from "./propertyKind";
+import { useDismissible } from "../../shared/ui/dismissals";
 import { Icon } from "../../shared/ui/Icon";
 import type { IconName } from "../../shared/ui/icons";
 
@@ -17,16 +18,12 @@ export function TypeMenu({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  useDismissible(() => setOpen(false), open);
   return (
     <span
       className={styles.typeMenu}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          setOpen(false);
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
           setOpen(false);
         }
       }}

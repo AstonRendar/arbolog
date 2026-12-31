@@ -1,10 +1,11 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "../shared/i18n";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { resetStores } from "../shared/testing/resetStores";
+import { givenAScreenOf } from "../shared/testing/screenWidth";
 import { Workspace } from "./Workspace";
 
 describe("navigation drawer on narrow screens", () => {
@@ -17,6 +18,7 @@ describe("navigation drawer on narrow screens", () => {
     cleanup();
     await new Promise((resolve) => setTimeout(resolve, 0));
     clearMocks();
+    vi.unstubAllGlobals();
   });
 
   it("opens the navigation from the menu button", async () => {
@@ -53,6 +55,25 @@ describe("navigation drawer on narrow screens", () => {
     await userEvent.click(screen.getByTestId("navigation-backdrop"));
 
     // Assert
+    expect(shell()).toHaveAttribute("data-navigation", "closed");
+  });
+
+  it("goes from the search to the tree and then closes with Escape", async () => {
+    // Arrange
+    givenAScreenOf(412);
+    await openVault();
+    await userEvent.click(screen.getByRole("button", { name: "Show notes" }));
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+
+    // Act
+    await userEvent.keyboard("{Escape}");
+    const afterOne = shell().dataset.navigation;
+    const tree = screen.queryByRole("treeitem", { name: "ideas" });
+    await userEvent.keyboard("{Escape}");
+
+    // Assert
+    expect(tree).toBeInTheDocument();
+    expect(afterOne).toBe("open");
     expect(shell()).toHaveAttribute("data-navigation", "closed");
   });
 

@@ -97,6 +97,7 @@ export function SearchPanel() {
           onChange={(event) => setQuery(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
+              event.preventDefault();
               useSearch.getState().close();
             } else if (event.key === "Enter" && files[0]) {
               open(files[0].path, event.metaKey || event.ctrlKey);

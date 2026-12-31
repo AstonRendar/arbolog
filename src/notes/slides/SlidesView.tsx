@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Preview } from "../editor/Preview";
 import { slidesOf } from "./slides";
 import styles from "./SlidesView.module.css";
+import { useDismissible } from "../../shared/ui/dismissals";
 import { Icon } from "../../shared/ui/Icon";
 
 type SlidesViewProps = {
@@ -23,6 +24,7 @@ const PREVIOUS = new Set(["ArrowLeft", "ArrowUp", "PageUp"]);
 
 export function SlidesView({ path, source, onClose }: SlidesViewProps) {
   const { t } = useTranslation();
+  useDismissible(onClose);
   const slides = useMemo(() => slidesOf(source), [source]);
   const [index, setIndex] = useState(0);
   const last = Math.max(slides.length - 1, 0);
@@ -34,9 +36,7 @@ export function SlidesView({ path, source, onClose }: SlidesViewProps) {
   useEffect(() => view.current?.focus(), []);
 
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape") {
-      onClose();
-    } else if (NEXT.has(event.key)) {
+    if (NEXT.has(event.key)) {
       event.preventDefault();
       move(1);
     } else if (PREVIOUS.has(event.key)) {

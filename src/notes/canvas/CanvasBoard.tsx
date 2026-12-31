@@ -12,6 +12,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { CanvasNodeView } from "../../shared/bindings/CanvasNodeView";
 import type { CanvasView } from "../../shared/bindings/CanvasView";
+import { useDismissible } from "../../shared/ui/dismissals";
 import { Icon } from "../../shared/ui/Icon";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { EmbeddedNote } from "../editor/EmbeddedNote";
@@ -644,6 +645,7 @@ function AddForm({
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
+  useDismissible(onCancel);
   const [value, setValue] = useState("");
   const list = `canvas-files-${kind}`;
   return (
@@ -666,7 +668,6 @@ function AddForm({
         list={kind === "file" ? list : undefined}
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => event.key === "Escape" && onCancel()}
       />
       {kind === "file" && (
         <datalist id={list}>

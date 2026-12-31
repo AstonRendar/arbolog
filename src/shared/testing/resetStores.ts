@@ -23,6 +23,7 @@ import { usePublication } from "../../sync/store/publicationStore";
 import { useSync } from "../../sync/store/syncStore";
 import { usePlatform } from "../../workspace/platformStore";
 import { useSidePanel } from "../../workspace/sidePanelStore";
+import { useDismissals } from "../ui/dismissals";
 import { useNotifications } from "../ui/notificationStore";
 
 export function resetStores() {
@@ -44,6 +45,7 @@ export function resetStores() {
   useSlashCommands.setState(useSlashCommands.getInitialState(), true);
   useHoverPreview.setState(useHoverPreview.getInitialState(), true);
   usePreferences.setState(usePreferences.getInitialState(), true);
+  useDismissals.setState(useDismissals.getInitialState(), true);
   useNotifications.setState(useNotifications.getInitialState(), true);
   useAttachmentQueue.setState(useAttachmentQueue.getInitialState(), true);
   useRecorder.setState(useRecorder.getInitialState(), true);

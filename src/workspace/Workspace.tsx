@@ -14,6 +14,7 @@ import { CrashBoundary } from "./CrashBoundary";
 import { errorHelp } from "./errorHelp";
 import { usePlatform } from "./platformStore";
 import { watchUncaughtErrors } from "./uncaughtErrors";
+import { useBackButton } from "./useBackButton";
 import { WelcomeScreen } from "./WelcomeScreen";
 
 export function Workspace({ i18n }: { i18n: i18n }) {
@@ -29,6 +30,8 @@ export function Workspace({ i18n }: { i18n: i18n }) {
   useEffect(() => watchUncaughtErrors(), []);
 
   useEffect(() => followArbologLinks(), []);
+
+  useBackButton();
 
   useEffect(() => {
     void i18n.changeLanguage(locale ?? resolveLocale(navigator.languages));

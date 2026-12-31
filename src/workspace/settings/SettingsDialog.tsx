@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useVault } from "../../notes/store/vaultStore";
 import dialogStyles from "../../shared/ui/Dialog.module.css";
+import { useDismissible } from "../../shared/ui/dismissals";
 import { Icon } from "../../shared/ui/Icon";
 import type { IconName } from "../../shared/ui/icons";
 import type { Command } from "../commands";
@@ -52,6 +53,7 @@ export function SettingsDialog({
     settleTheFieldInUse();
     onClose();
   };
+  useDismissible(close);
 
   const panels: Record<SettingsSection, ReactNode> = {
     general: <GeneralSettings />,
@@ -79,7 +81,6 @@ export function SettingsDialog({
         aria-label={t("settings.title")}
         className={styles.window}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.key === "Escape" && close()}
       >
         <div
           role="tablist"

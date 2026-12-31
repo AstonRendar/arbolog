@@ -1,11 +1,6 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import styles from "./ContextMenu.module.css";
+import { useDismissible } from "./dismissals";
 import { Icon } from "./Icon";
 
 export type MenuItem =
@@ -24,11 +19,7 @@ const WINDOW_MARGIN_PX = 8;
 
 export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
   const menu = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const close = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [onClose]);
+  useDismissible(onClose);
   useLayoutEffect(
     () =>
       placing(menu, (element) => {

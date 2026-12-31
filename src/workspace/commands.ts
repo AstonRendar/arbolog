@@ -31,6 +31,8 @@ export type Command = {
 };
 
 export type ShellActions = {
+  /** Uncovers the open note, which the sidebar hides on a phone. */
+  showNote: () => void;
   openSwitcher: () => void;
   openPalette: () => void;
   openHotkeys: () => void;
@@ -54,6 +56,10 @@ export function shellCommands(
   canOpenWindows = false,
   publishable = false,
 ): Command[] {
+  const onTheNote = (run: () => void) => () => {
+    actions.showNote();
+    run();
+  };
   const commands: Command[] = [
     {
       id: "switcher:open",
@@ -107,57 +113,57 @@ export function shellCommands(
       label: "daily.open",
       group: "notes",
       hotkey: "Mod+Shift+D",
-      run: () => void openDailyNote(),
+      run: onTheNote(() => void openDailyNote()),
     },
     {
       id: "zk-prefixer",
       label: "commands.uniqueNote",
       group: "notes",
-      run: () => void createUniqueNote(),
+      run: onTheNote(() => void createUniqueNote()),
     },
     {
       id: "random-note",
       label: "commands.randomNote",
       group: "notes",
-      run: () => openRandomNote(),
+      run: onTheNote(() => openRandomNote()),
     },
     {
       id: "workspace:close",
       label: "commands.closeTab",
       group: "tabs",
       hotkey: "Mod+W",
-      run: () => {
+      run: onTheNote(() => {
         const active = useVault.getState().selected;
         if (active !== null) {
           useVault.getState().closeTab(active);
         }
-      },
+      }),
     },
     {
       id: "workspace:split-vertical",
       label: "commands.splitRight",
       group: "tabs",
-      run: () => useVault.getState().split("row"),
+      run: onTheNote(() => useVault.getState().split("row")),
     },
     {
       id: "workspace:split-horizontal",
       label: "commands.splitDown",
       group: "tabs",
-      run: () => useVault.getState().split("column"),
+      run: onTheNote(() => useVault.getState().split("column")),
     },
     {
       id: "workspace:next-tab",
       label: "commands.nextTab",
       group: "tabs",
       hotkey: "Ctrl+Tab",
-      run: () => useVault.getState().cycleTab(1),
+      run: onTheNote(() => useVault.getState().cycleTab(1)),
     },
     {
       id: "workspace:previous-tab",
       label: "commands.previousTab",
       group: "tabs",
       hotkey: "Ctrl+Shift+Tab",
-      run: () => useVault.getState().cycleTab(-1),
+      run: onTheNote(() => useVault.getState().cycleTab(-1)),
     },
     {
       id: "arbolog:sync",
@@ -229,23 +235,29 @@ export function shellCommands(
     });
   }
   if (noteOpen) {
-    commands.push(...editorCommands(canPrint), {
-      id: "note-composer:merge-file",
-      label: "composer.merge",
-      group: "notes",
-      run: actions.mergeNote,
-    });
+    commands.push(
+      ...editorCommands(canPrint).map((command) => ({
+        ...command,
+        run: onTheNote(command.run),
+      })),
+      {
+        id: "note-composer:merge-file",
+        label: "composer.merge",
+        group: "notes",
+        run: actions.mergeNote,
+      },
+    );
     if (canOpenWindows) {
       commands.push({
         id: "workspace:move-to-new-window",
         label: "tabs.moveToNewWindow",
         group: "tabs",
-        run: () => {
+        run: onTheNote(() => {
           const selected = useVault.getState().selected;
           if (selected !== null) {
             void reportingErrors(() => moveToNewWindow(selected));
           }
-        },
+        }),
       });
     }
   }

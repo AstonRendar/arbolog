@@ -249,6 +249,27 @@ describe("the back button of Android", () => {
     expect(presses).toEqual(["closed something", "left the app"]);
   });
 
+  it("closes the search inside a note asked for from the sidebar and then leaves", async () => {
+    // Arrange
+    await openApp();
+    await openVault();
+    await openNote();
+    await userEvent.click(screen.getByRole("button", { name: "Show notes" }));
+    await runCommand("Find in note");
+    await waitFor(() => expect(searchInTheNote()).not.toBeNull());
+    const sidebar = navigation();
+
+    // Act
+    const presses = [await pressBack()];
+    const search = searchInTheNote();
+    presses.push(await pressBack());
+
+    // Assert
+    expect(sidebar).toBe("closed");
+    expect(search).toBeNull();
+    expect(presses).toEqual(["closed something", "left the app"]);
+  });
+
   it("does not count the side bars where they do not cover the note", async () => {
     // Arrange
     givenAScreenOf(PHONE_ON_ITS_SIDE);

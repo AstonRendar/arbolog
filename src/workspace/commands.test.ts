@@ -1,10 +1,22 @@
-import { describe, expect, it, vi } from "vitest";
+import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetStores } from "../shared/testing/resetStores";
 import { shellCommands, type ShellActions } from "./commands";
 import { parseHotkey, runsCommands, sameHotkey } from "./hotkeys";
 
 const ACTIONS = new Proxy({} as ShellActions, { get: () => vi.fn() });
 
 describe("commands", () => {
+  beforeEach(() => {
+    resetStores();
+    mockIPC(() => null, { shouldMockEvents: true });
+  });
+
+  afterEach(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    clearMocks();
+  });
+
   it.each([true, false])(
     "have default hotkeys that do not clash (macOS: %s)",
     (mac) => {
@@ -45,5 +57,44 @@ describe("commands", () => {
 
     // Assert
     expect(command?.hotkey).toBe(hotkey);
+  });
+
+  it("show the note, except those that open something else or act on the vault", () => {
+    // Arrange
+    const showNote = vi.fn();
+    const actions = new Proxy({} as ShellActions, {
+      get: (_, name) => (name === "showNote" ? showNote : vi.fn()),
+    });
+
+    // Act
+    const others = shellCommands(actions, true, true, true, true)
+      .filter(({ run }) => {
+        showNote.mockClear();
+        run();
+        return showNote.mock.calls.length === 0;
+      })
+      .map(({ id }) => id);
+
+    // Assert
+    expect(others).toEqual([
+      "switcher:open",
+      "command-palette:open",
+      "global-search:open",
+      "file-explorer:new-file",
+      "file-explorer:new-folder",
+      "bases:new-file",
+      "canvas:new-file",
+      "arbolog:sync",
+      "arbolog:name-version",
+      "arbolog:choose-branch",
+      "graph:open",
+      "workspaces:save-and-load",
+      "file-recovery:open",
+      "app:open-settings",
+      "arbolog:open-hotkeys",
+      "app:open-vault",
+      "arbolog:save-to-github",
+      "note-composer:merge-file",
+    ]);
   });
 });

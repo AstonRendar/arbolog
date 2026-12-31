@@ -204,6 +204,7 @@ export function AppShell() {
       await useSync.getState().synchronize();
     });
   const actions: ShellActions = {
+    showNote: () => setNavigationOpen(false),
     sync,
     nameVersion,
     openSwitcher: () => setOverlay({ kind: "switcher" }),

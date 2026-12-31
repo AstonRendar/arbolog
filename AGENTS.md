@@ -540,6 +540,13 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   are matched only when the query has a `/`) and note text grouped by file. A note that matches
   without a line to show (a tag or a property of its YAML, `path:`, `task:`) is listed by its
   title, unless the files already have it. `Mod+O` uses the same file matching.
+  Where the sidebar covers the note, choosing a note closes it, and so does every command that shows or
+  changes the open one (`ShellActions.showNote`: the editor's, the tabs' and the daily, unique and random
+  notes'), from the palette or with its hotkey. The search, the sync and the commands that open a dialog
+  leave it as it is.
+- Layers: what covers the note is above the editor, whose panels and tooltips take their `z-index` from
+  `editorTheme` (CodeMirror's own, 300 and 500, are above the sidebars and the dialogs);
+  `layers.test.ts` compares them with the style sheets.
 - Icons are one set of our own stroke drawings in `shared/ui/icons.ts`, always in the colour of the
   text around them: `Icon` in React, `iconMarkup` in rendered Markdown and the editor. There are two
   sizes, set in `global.css`: regular for buttons on their own and `small` beside text. No emoji or

@@ -4,7 +4,7 @@ const VIDEO_EXTENSION = /\.(mp4|webm|ogv|mov|mkv)$/i;
 const PDF_EXTENSION = /\.pdf$/i;
 
 export type MediaKind = "audio" | "video" | "pdf";
-const EMBED = /!\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]/g;
+const EMBED = /!\[\[([^\]|#]+?)(?:\\?\|([^\]]*))?\]\]/g;
 const MARKDOWN_IMAGE = /!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
 export type ImageEmbed = { target: string; width?: number; height?: number };

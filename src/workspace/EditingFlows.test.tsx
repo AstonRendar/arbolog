@@ -131,6 +131,81 @@ describe("editing the notes of a vault from opening it to what is saved", () => 
     expect(document.querySelector("li strong")).toHaveTextContent("Buy");
   });
 
+  it("writes a table cell by cell, sorts it and finds it on coming back", async () => {
+    // Arrange
+    disk["trips.md"] = "Trips";
+    await openVault();
+    await openNote("trips");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Insert table" }));
+    await writeCells(["Place", "Price", "Ostia", "12", "Rome", "9"]);
+    fireEvent.contextMenu(cell("Ostia"));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Column" }));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Sort by column (Z to A)" }),
+    );
+    await openNote("ideas");
+    await openNote("trips");
+    const grid = rowsOf(".cm-table");
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+    await screen.findByRole("table");
+
+    // Assert
+    const written = [
+      ["Place", "Price"],
+      ["Rome", "9"],
+      ["Ostia", "12"],
+    ];
+    expect(disk["trips.md"]).toBe(
+      [
+        "Trips",
+        "",
+        "| Place | Price |",
+        "| ----- | ----- |",
+        "| Rome  | 9     |",
+        "| Ostia | 12    |",
+      ].join("\n"),
+    );
+    expect(grid).toEqual(written);
+    expect(rowsOf("table")).toEqual(written);
+  });
+
+  async function writeCells(texts: string[]) {
+    for (const [index, text] of texts.entries()) {
+      if (index > 0) {
+        await userEvent.keyboard("{Tab}");
+      }
+      const content = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>(
+          ".cm-table .cm-content",
+        );
+        expect(found).not.toBeNull();
+        return found as HTMLElement;
+      });
+      const written = EditorView.findFromDOM(content) as EditorView;
+      act(() =>
+        written.dispatch(written.state.replaceSelection(text), {
+          userEvent: "input.type",
+        }),
+      );
+    }
+  }
+
+  function cell(text: string) {
+    return [...document.querySelectorAll<HTMLElement>(".cm-table-cell")].find(
+      (found) => found.textContent === text,
+    ) as HTMLElement;
+  }
+
+  function rowsOf(table: string) {
+    return [...document.querySelectorAll(`${table} tr`)].map((row) =>
+      [...row.querySelectorAll("th, td")]
+        .map((found) => found.textContent)
+        .filter((text) => text !== ""),
+    );
+  }
+
   function select(anchor: number, head: number) {
     act(() => editor()?.dispatch({ selection: { anchor, head } }));
   }

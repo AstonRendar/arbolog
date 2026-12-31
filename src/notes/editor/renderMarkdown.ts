@@ -181,3 +181,8 @@ function parseWikilink(inner: string): Wikilink | null {
 export function renderMarkdown(source: string, images?: Images): string {
   return markdown.render(source, { images });
 }
+
+/** The Markdown of a table cell, whose pipes are escaped. */
+export function renderCell(source: string, images?: Images): string {
+  return markdown.renderInline(source.replace(/\\\|/g, "|"), { images });
+}

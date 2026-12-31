@@ -12,21 +12,35 @@ export type FormatCommand =
   | "quote"
   | `heading${0 | 1 | 2 | 3 | 4 | 5 | 6}`;
 
+export type TableCommand =
+  | "insertTable"
+  | "tableAddRowBefore"
+  | "tableAddRow"
+  | "tableMoveRowUp"
+  | "tableMoveRowDown"
+  | "tableDuplicateRow"
+  | "tableDeleteRow"
+  | "tableAddColumnBefore"
+  | "tableAddColumn"
+  | "tableMoveColumnLeft"
+  | "tableMoveColumnRight"
+  | "tableDuplicateColumn"
+  | "tableDeleteColumn"
+  | "tableSortAscending"
+  | "tableSortDescending"
+  | "tableAlignLeft"
+  | "tableAlignCenter"
+  | "tableAlignRight"
+  | "tableDelete";
+
 export type EditorCommand =
   | FormatCommand
+  | TableCommand
   | "template"
   | "attachment"
   | "record"
   | "exportPdf"
   | "slides"
-  | "insertTable"
-  | "tableAddRow"
-  | "tableAddColumn"
-  | "tableDeleteRow"
-  | "tableDeleteColumn"
-  | "tableAlignLeft"
-  | "tableAlignCenter"
-  | "tableAlignRight"
   | "search"
   | "replace"
   | "task"

@@ -53,6 +53,7 @@ export function installRules(markdown: MarkdownIt): void {
   markdown.inline.ruler.before("emphasis", "highlight", highlight);
   markdown.inline.ruler.before("emphasis", "comment", inlineComment);
   markdown.inline.ruler.push("tag", tag);
+  markdown.inline.ruler.push("line_break", lineBreak);
   markdown.block.ruler.before("paragraph", "comment_block", blockComment, {
     alt: ["paragraph"],
   });
@@ -148,6 +149,19 @@ function highlight(state: StateInline, silent: boolean): boolean {
     state.push("highlight_close", "mark", -1);
   }
   state.pos = end + 2;
+  return true;
+}
+
+/** `<br>` is the only way to break a line in a table cell, so it works without allowing HTML. */
+function lineBreak(state: StateInline, silent: boolean): boolean {
+  const [tag] = /^<br\s*\/?>/i.exec(state.src.slice(state.pos)) ?? [];
+  if (tag === undefined) {
+    return false;
+  }
+  if (!silent) {
+    state.push("hardbreak", "br", 0);
+  }
+  state.pos += tag.length;
   return true;
 }
 

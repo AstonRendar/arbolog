@@ -3,6 +3,14 @@ import { iconMarkup } from "../../shared/ui/icons";
 import { renderMarkdown } from "./renderMarkdown";
 
 describe("renderMarkdown", () => {
+  it("breaks lines at <br> and leaves other HTML as text", () => {
+    // Act
+    const html = renderMarkdown("one<br>two<br/><b>three</b>");
+
+    // Assert
+    expect(html).toBe("<p>one<br>\ntwo<br>\n&lt;b&gt;three&lt;/b&gt;</p>\n");
+  });
+
   it("renders wikilinks as links to their target", () => {
     // Arrange
     const source = "See [[Plan#Goals|the plan]] and [[Ideas]].";

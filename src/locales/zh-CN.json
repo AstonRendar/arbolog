@@ -164,7 +164,49 @@
       "deleteColumn": "删除列",
       "alignLeft": "列左对齐",
       "alignCenter": "列居中",
-      "alignRight": "列右对齐"
+      "alignRight": "列右对齐",
+      "addRowBefore": "在上方添加行",
+      "moveRowUp": "上移行",
+      "moveRowDown": "下移行",
+      "duplicateRow": "创建行副本",
+      "addColumnBefore": "在左侧添加列",
+      "moveColumnLeft": "左移列",
+      "moveColumnRight": "右移列",
+      "duplicateColumn": "创建列副本",
+      "sortAscending": "按列升序排序",
+      "sortDescending": "按列降序排序",
+      "delete": "删除表格",
+      "row": "行",
+      "column": "列",
+      "rowOptions": "行选项(拖动以移动)",
+      "columnOptions": "列选项(拖动以移动)",
+      "newRow": "添加行",
+      "newColumn": "添加列"
+    },
+    "format": {
+      "toolbar": "格式",
+      "bold": "粗体",
+      "italic": "斜体",
+      "strikethrough": "删除线",
+      "highlight": "高亮",
+      "code": "行内代码",
+      "link": "插入链接",
+      "headings": "标题",
+      "bulletList": "无序列表",
+      "numberedList": "有序列表",
+      "quote": "引用",
+      "heading0": "正文",
+      "heading1": "1 级标题",
+      "heading2": "2 级标题",
+      "heading3": "3 级标题",
+      "heading4": "4 级标题",
+      "heading5": "5 级标题",
+      "heading6": "6 级标题"
+    },
+    "menu": {
+      "format": "格式",
+      "paragraph": "段落",
+      "insert": "插入"
     }
   },
   "navigation": {
@@ -239,14 +281,17 @@
     "propertiesSource": "源码",
     "spellcheck": "拼写检查",
     "vimMode": "Vim 键位",
-    "save": "保存",
     "livePreview": "实时预览",
     "version": "版本 {{version}}",
     "github": "GitHub",
     "upload": "上传更改",
     "uploadAutomatic": "自动",
     "uploadManual": "当我按下按钮时",
-    "uploadManualHint": "没有待上传的更改时，其他设备的更改仍会自动同步。"
+    "uploadManualHint": "没有待上传的更改时，其他设备的更改仍会自动同步。",
+    "general": "通用",
+    "editor": "编辑器",
+    "saveToken": "保存令牌",
+    "connectRemote": "连接"
   },
   "filesAndLinks": {
     "title": "文件与链接",
@@ -476,7 +521,8 @@
     "splitRight": "向右拆分",
     "splitDown": "向下拆分",
     "manageWorkspaces": "管理工作区",
-    "toggleSource": "切换实时预览和源码模式"
+    "toggleSource": "切换实时预览和源码模式",
+    "togglePreview": "切换编辑和预览"
   },
   "footnotes": {
     "title": "脚注",
@@ -557,7 +603,18 @@
     "restore": "恢复“{{command}}”的默认快捷键",
     "press": "请按下按键…",
     "blank": "无",
-    "conflict": "另一个命令使用了此快捷键"
+    "conflict": "“{{command}}”也使用此快捷键",
+    "set": "为“{{command}}”设置快捷键",
+    "change": "更改“{{command}}”的 {{hotkey}}",
+    "needsModifier": "请同时按住 {{keys}}",
+    "group": {
+      "general": "通用",
+      "notes": "笔记",
+      "tabs": "标签页和窗格",
+      "editor": "编辑器",
+      "tables": "表格",
+      "format": "格式"
+    }
   },
   "panes": {
     "pane": "窗格"

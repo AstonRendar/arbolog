@@ -19,7 +19,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { editorTheme } from "../editor/editorTheme";
-import { searchPhrases } from "../editor/searchPhrases";
+import { editorPhrases } from "../editor/editorPhrases";
 import { useEditor } from "../store/editorStore";
 import styles from "./BaseView.module.css";
 
@@ -57,7 +57,7 @@ function YamlEditor({ label, value, onChange }: YamlEditorProps) {
   const { t } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const initial = useRef({ label, value, phrases: searchPhrases(t) });
+  const initial = useRef({ label, value, phrases: editorPhrases(t) });
   const latest = useRef(onChange);
 
   useEffect(() => {

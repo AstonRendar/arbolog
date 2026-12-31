@@ -178,3 +178,21 @@ fn marks_markdown_links_and_locates_their_written_target() {
     // Assert
     assert_eq!(located, vec![(false, "Plan"), (true, "My%20Plan.md")]);
 }
+
+#[test]
+fn reads_the_alias_of_links_in_tables_whose_pipe_is_escaped() {
+    // Arrange
+    let content = "| [[Plan#Goals\\|our goals]] | ![[map.png\\|300]] |";
+
+    // Act
+    let links = parse(content);
+
+    // Assert
+    assert_eq!(
+        links,
+        vec![
+            located(1, link("Plan", Some("Goals"), Some("our goals"), false)),
+            located(1, link("map.png", None, Some("300"), true)),
+        ]
+    );
+}

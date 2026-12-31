@@ -164,7 +164,49 @@
       "deleteColumn": "Suprimeix la columna",
       "alignLeft": "Alinea la columna a l'esquerra",
       "alignCenter": "Centra la columna",
-      "alignRight": "Alinea la columna a la dreta"
+      "alignRight": "Alinea la columna a la dreta",
+      "addRowBefore": "Afegeix una fila a sobre",
+      "moveRowUp": "Mou la fila amunt",
+      "moveRowDown": "Mou la fila avall",
+      "duplicateRow": "Duplica la fila",
+      "addColumnBefore": "Afegeix una columna a l'esquerra",
+      "moveColumnLeft": "Mou la columna a l'esquerra",
+      "moveColumnRight": "Mou la columna a la dreta",
+      "duplicateColumn": "Duplica la columna",
+      "sortAscending": "Ordena per la columna (A a Z)",
+      "sortDescending": "Ordena per la columna (Z a A)",
+      "delete": "Suprimeix la taula",
+      "row": "Fila",
+      "column": "Columna",
+      "rowOptions": "Opcions de la fila (arrossega per moure-la)",
+      "columnOptions": "Opcions de la columna (arrossega per moure-la)",
+      "newRow": "Afegeix una fila",
+      "newColumn": "Afegeix una columna"
+    },
+    "format": {
+      "toolbar": "Format",
+      "bold": "Negreta",
+      "italic": "Cursiva",
+      "strikethrough": "Ratllat",
+      "highlight": "Ressaltat",
+      "code": "Codi",
+      "link": "Insereix un enllaç",
+      "headings": "Títols",
+      "bulletList": "Llista amb pics",
+      "numberedList": "Llista numerada",
+      "quote": "Citació",
+      "heading0": "Text normal",
+      "heading1": "Títol 1",
+      "heading2": "Títol 2",
+      "heading3": "Títol 3",
+      "heading4": "Títol 4",
+      "heading5": "Títol 5",
+      "heading6": "Títol 6"
+    },
+    "menu": {
+      "format": "Format",
+      "paragraph": "Paràgraf",
+      "insert": "Insereix"
     }
   },
   "navigation": {
@@ -239,14 +281,17 @@
     "propertiesSource": "Codi font",
     "spellcheck": "Corrector ortogràfic",
     "vimMode": "Dreceres de Vim",
-    "save": "Desar",
     "livePreview": "Vista en viu",
     "version": "Versió {{version}}",
     "github": "GitHub",
     "upload": "Pujar els canvis",
     "uploadAutomatic": "Automàticament",
     "uploadManual": "Quan premi el botó",
-    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent."
+    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent.",
+    "general": "General",
+    "editor": "Editor",
+    "saveToken": "Desa el token",
+    "connectRemote": "Connecta"
   },
   "filesAndLinks": {
     "title": "Fitxers i enllaços",
@@ -476,7 +521,8 @@
     "splitRight": "Divideix a la dreta",
     "splitDown": "Divideix cap avall",
     "manageWorkspaces": "Gestiona els espais de treball",
-    "toggleSource": "Alterna la vista en viu i el mode font"
+    "toggleSource": "Alterna la vista en viu i el mode font",
+    "togglePreview": "Canvia entre editar i vista prèvia"
   },
   "footnotes": {
     "title": "Notes al peu",
@@ -557,7 +603,18 @@
     "restore": "Restaura les dreceres per defecte de «{{command}}»",
     "press": "Prem les tecles…",
     "blank": "Sense drecera",
-    "conflict": "Una altra ordre fa servir aquesta drecera"
+    "conflict": "«{{command}}» també la fa servir",
+    "set": "Posa una drecera a «{{command}}»",
+    "change": "Canvia {{hotkey}} de «{{command}}»",
+    "needsModifier": "Mantén premuda també {{keys}}",
+    "group": {
+      "general": "General",
+      "notes": "Notes",
+      "tabs": "Pestanyes i panells",
+      "editor": "Editor",
+      "tables": "Taules",
+      "format": "Format"
+    }
   },
   "panes": {
     "pane": "Panell"

@@ -6,8 +6,11 @@ import {
   type DecorationSet,
 } from "@codemirror/view";
 import { imageEmbedsIn, isExternal, resizedEmbed } from "../images/imageFiles";
+import { tablesShown } from "./shownTables";
 
 type Urls = Record<string, string | null>;
+
+const NO_URLS: Urls = {};
 
 export const setImageUrls = StateEffect.define<Urls>();
 
@@ -19,6 +22,10 @@ const imageUrls = StateField.define<Urls>({
       urls,
     ),
 });
+
+export function imageUrlsOf(state: EditorState): Urls {
+  return state.field(imageUrls, false) ?? NO_URLS;
+}
 
 class ImageWidget extends WidgetType {
   constructor(
@@ -100,9 +107,13 @@ function resize(
 
 function widgets(state: EditorState): DecorationSet {
   const urls = state.field(imageUrls);
+  const tables = tablesShown(state);
   const ranges = [];
   for (let number = 1; number <= state.doc.lines; number += 1) {
     const line = state.doc.line(number);
+    if (tables.some(({ from, to }) => from <= line.from && line.to <= to)) {
+      continue;
+    }
     for (const embed of imageEmbedsIn(line.text)) {
       const url = urls[embed.target];
       if (url) {
@@ -123,7 +134,8 @@ const imageDecorations = StateField.define<DecorationSet>({
   create: widgets,
   update: (decorations, transaction) =>
     transaction.docChanged ||
-    transaction.effects.some((effect) => effect.is(setImageUrls))
+    transaction.effects.some((effect) => effect.is(setImageUrls)) ||
+    tablesShown(transaction.startState) !== tablesShown(transaction.state)
       ? widgets(transaction.state)
       : decorations,
   provide: (field) => EditorView.decorations.from(field),

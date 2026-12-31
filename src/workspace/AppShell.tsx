@@ -34,11 +34,11 @@ import { MyVaultsDialog } from "./MyVaultsDialog";
 import { CommandPalette } from "./CommandPalette";
 import { shellCommands, type ShellActions } from "./commands";
 import { useSlashCommands } from "../notes/store/slashCommandStore";
-import { SettingsDialog } from "./SettingsDialog";
-import { AppearanceDialog } from "./AppearanceDialog";
-import { FilesAndLinksDialog } from "./FilesAndLinksDialog";
-import { HotkeysDialog } from "./HotkeysDialog";
-import { commandFor, hotkeyOf } from "./hotkeys";
+import {
+  SettingsDialog,
+  type SettingsSection,
+} from "./settings/SettingsDialog";
+import { useCommandHotkeys } from "./useCommandHotkeys";
 import { useAppearance } from "../notes/store/appearanceStore";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
 import { applyAppearance } from "../notes/ui/applyAppearance";
@@ -48,7 +48,9 @@ import { GraphDialog } from "../notes/graph/GraphDialog";
 import { FileRecoveryDialog } from "../notes/recovery/FileRecoveryDialog";
 import { SidePanel } from "./SidePanel";
 import { hasSidePanel } from "./sidePanelStore";
+import { useDismissible } from "../shared/ui/dismissals";
 import { Icon } from "../shared/ui/Icon";
+import { useMediaQuery } from "../shared/ui/useMediaQuery";
 import { WorkspacesDialog } from "./WorkspacesDialog";
 
 type Overlay =
@@ -57,18 +59,18 @@ type Overlay =
         | "switcher"
         | "version"
         | "palette"
-        | "settings"
         | "branches"
         | "merge"
         | "graph"
-        | "hotkeys"
-        | "filesAndLinks"
-        | "appearance"
         | "recovery"
         | "workspaces"
         | "vaults";
     }
+  | { kind: "settings"; section?: SettingsSection }
   | { kind: "newNote" | "newFolder" | "newBase" | "newCanvas"; folder: null };
+
+/** As the sidebar in the style sheet. */
+const COVERS_THE_NOTE = "(max-width: 640px)";
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -79,6 +81,11 @@ export function AppShell() {
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const searching = useSearch((state) => state.open);
+  const covering = useMediaQuery(COVERS_THE_NOTE);
+  useDismissible(
+    () => (searching ? useSearch.getState().close() : setNavigationOpen(false)),
+    navigationOpen && covering,
+  );
   const publishing = usePublication((state) => state.open);
   const publishable = useSync(
     (state) => state.status !== null && state.status.remote === null,
@@ -197,11 +204,12 @@ export function AppShell() {
       await useSync.getState().synchronize();
     });
   const actions: ShellActions = {
+    showNote: () => setNavigationOpen(false),
     sync,
     nameVersion,
     openSwitcher: () => setOverlay({ kind: "switcher" }),
     openPalette: () => setOverlay({ kind: "palette" }),
-    openHotkeys: () => setOverlay({ kind: "hotkeys" }),
+    openHotkeys: () => setOverlay({ kind: "settings", section: "hotkeys" }),
     openSearch: showSearch,
     openSettings: () => setOverlay({ kind: "settings" }),
     chooseBranch: () => setOverlay({ kind: "branches" }),
@@ -229,25 +237,7 @@ export function AppShell() {
     canOpenWindows,
     true,
   );
-  useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
-      const hotkey = hotkeyOf(event);
-      if (event.defaultPrevented || hotkey === null) {
-        return;
-      }
-      const command = commandFor(
-        hotkey,
-        commands,
-        useHotkeys.getState().custom,
-      );
-      if (command) {
-        event.preventDefault();
-        command.run();
-      }
-    };
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  }, [commands]);
+  useCommandHotkeys(commands);
   useEffect(() =>
     useSlashCommands
       .getState()
@@ -402,15 +392,6 @@ export function AppShell() {
         />
       )}
       {overlay?.kind === "graph" && <GraphDialog onClose={closeOverlay} />}
-      {overlay?.kind === "hotkeys" && (
-        <HotkeysDialog commands={allCommands} onClose={closeOverlay} />
-      )}
-      {overlay?.kind === "filesAndLinks" && (
-        <FilesAndLinksDialog onClose={closeOverlay} />
-      )}
-      {overlay?.kind === "appearance" && (
-        <AppearanceDialog onClose={closeOverlay} />
-      )}
       {overlay?.kind === "workspaces" && (
         <WorkspacesDialog onClose={closeOverlay} />
       )}
@@ -419,10 +400,9 @@ export function AppShell() {
       )}
       {overlay?.kind === "settings" && (
         <SettingsDialog
+          section={overlay.section}
+          commands={allCommands}
           onClose={closeOverlay}
-          onHotkeys={() => setOverlay({ kind: "hotkeys" })}
-          onFilesAndLinks={() => setOverlay({ kind: "filesAndLinks" })}
-          onAppearance={() => setOverlay({ kind: "appearance" })}
         />
       )}
       {(overlay?.kind === "newNote" ||

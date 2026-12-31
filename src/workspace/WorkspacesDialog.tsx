@@ -7,12 +7,14 @@ import type { WorkspaceListView } from "../shared/bindings/WorkspaceListView";
 import dialogStyles from "../shared/ui/Dialog.module.css";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import styles from "./WorkspacesDialog.module.css";
+import { useDismissible } from "../shared/ui/dismissals";
 
 const EMPTY: WorkspaceListView = { names: [], active: null };
 
 /** Obsidian's "Manage workspaces": save the open tabs and panes by name, load or delete them. */
 export function WorkspacesDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  useDismissible(onClose);
   const [list, setList] = useState(EMPTY);
   const [name, setName] = useState("");
 
@@ -68,7 +70,6 @@ export function WorkspacesDialog({ onClose }: { onClose: () => void }) {
         aria-label={t("workspaces.title")}
         className={`${dialogStyles.dialog} ${dialogStyles.body}`}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.key === "Escape" && onClose()}
       >
         <h2>{t("workspaces.title")}</h2>
         <form className={styles.save} onSubmit={save}>

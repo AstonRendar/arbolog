@@ -130,6 +130,20 @@ describe("CanvasBoard", () => {
     });
   });
 
+  it("closes the form to add a web page with Escape, wherever the focus is", async () => {
+    // Arrange
+    await renderBoard();
+    await userEvent.click(screen.getByRole("button", { name: "Add web page" }));
+    const field = screen.getByLabelText("Web address");
+    field.blur();
+
+    // Act
+    await userEvent.keyboard("{Escape}");
+
+    // Assert
+    expect(field).not.toBeInTheDocument();
+  });
+
   it("adds a web page from the toolbar", async () => {
     // Arrange
     await renderBoard();

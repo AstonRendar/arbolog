@@ -164,7 +164,49 @@
       "deleteColumn": "Eliminar columna",
       "alignLeft": "Alinear columna a la izquierda",
       "alignCenter": "Centrar columna",
-      "alignRight": "Alinear columna a la derecha"
+      "alignRight": "Alinear columna a la derecha",
+      "addRowBefore": "Añadir fila encima",
+      "moveRowUp": "Subir fila",
+      "moveRowDown": "Bajar fila",
+      "duplicateRow": "Duplicar fila",
+      "addColumnBefore": "Añadir columna a la izquierda",
+      "moveColumnLeft": "Mover columna a la izquierda",
+      "moveColumnRight": "Mover columna a la derecha",
+      "duplicateColumn": "Duplicar columna",
+      "sortAscending": "Ordenar por la columna (A a Z)",
+      "sortDescending": "Ordenar por la columna (Z a A)",
+      "delete": "Eliminar tabla",
+      "row": "Fila",
+      "column": "Columna",
+      "rowOptions": "Opciones de la fila (arrastra para moverla)",
+      "columnOptions": "Opciones de la columna (arrastra para moverla)",
+      "newRow": "Añadir fila",
+      "newColumn": "Añadir columna"
+    },
+    "format": {
+      "toolbar": "Formato",
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "strikethrough": "Tachado",
+      "highlight": "Resaltado",
+      "code": "Código",
+      "link": "Insertar enlace",
+      "headings": "Títulos",
+      "bulletList": "Lista con viñetas",
+      "numberedList": "Lista numerada",
+      "quote": "Cita",
+      "heading0": "Texto normal",
+      "heading1": "Título 1",
+      "heading2": "Título 2",
+      "heading3": "Título 3",
+      "heading4": "Título 4",
+      "heading5": "Título 5",
+      "heading6": "Título 6"
+    },
+    "menu": {
+      "format": "Formato",
+      "paragraph": "Párrafo",
+      "insert": "Insertar"
     }
   },
   "navigation": {
@@ -239,14 +281,17 @@
     "propertiesSource": "Código fuente",
     "spellcheck": "Corrector ortográfico",
     "vimMode": "Atajos de Vim",
-    "save": "Guardar",
     "livePreview": "Vista en vivo",
     "version": "Versión {{version}}",
     "github": "GitHub",
     "upload": "Subir los cambios",
     "uploadAutomatic": "Automáticamente",
     "uploadManual": "Cuando pulse el botón",
-    "uploadManualHint": "Los cambios de tus otros dispositivos siguen llegando solos mientras no tengas nada pendiente."
+    "uploadManualHint": "Los cambios de tus otros dispositivos siguen llegando solos mientras no tengas nada pendiente.",
+    "general": "General",
+    "editor": "Editor",
+    "saveToken": "Guardar token",
+    "connectRemote": "Conectar"
   },
   "filesAndLinks": {
     "title": "Archivos y enlaces",
@@ -476,7 +521,8 @@
     "splitRight": "Dividir a la derecha",
     "splitDown": "Dividir hacia abajo",
     "manageWorkspaces": "Gestionar espacios de trabajo",
-    "toggleSource": "Alternar vista en vivo y modo fuente"
+    "toggleSource": "Alternar vista en vivo y modo fuente",
+    "togglePreview": "Cambiar entre editar y vista previa"
   },
   "footnotes": {
     "title": "Notas al pie",
@@ -557,7 +603,18 @@
     "restore": "Restaurar los atajos por defecto de «{{command}}»",
     "press": "Pulsa las teclas…",
     "blank": "Sin atajo",
-    "conflict": "Otro comando usa este atajo"
+    "conflict": "«{{command}}» también lo usa",
+    "set": "Poner un atajo a «{{command}}»",
+    "change": "Cambiar {{hotkey}} de «{{command}}»",
+    "needsModifier": "Mantén pulsada también {{keys}}",
+    "group": {
+      "general": "General",
+      "notes": "Notas",
+      "tabs": "Pestañas y paneles",
+      "editor": "Editor",
+      "tables": "Tablas",
+      "format": "Formato"
+    }
   },
   "panes": {
     "pane": "Panel"

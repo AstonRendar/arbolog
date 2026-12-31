@@ -4,6 +4,7 @@ import { useEditor } from "../../notes/store/editorStore";
 import styles from "../../notes/ui/SidePanel.module.css";
 import type { RevisionView } from "../../shared/bindings/RevisionView";
 import dialogStyles from "../../shared/ui/Dialog.module.css";
+import { useDismissible } from "../../shared/ui/dismissals";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { syncGateway } from "../gateway/syncGateway";
 
@@ -13,6 +14,7 @@ export function HistoryPanel({ path }: { path: string }) {
   const { t, i18n } = useTranslation();
   const [revisions, setRevisions] = useState<RevisionView[]>([]);
   const [open, setOpen] = useState<OpenRevision | null>(null);
+  useDismissible(() => setOpen(null), open !== null);
   const format = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "medium",
     timeStyle: "short",

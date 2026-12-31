@@ -274,8 +274,9 @@ describe("images", () => {
       "Rename image",
       "Delete image",
       "Paste",
-      "Insert image",
-      "Insert template",
+      "Format",
+      "Paragraph",
+      "Insert",
     ]);
     expect(copied).toEqual(["![[torre.png]]"]);
     await waitFor(() => expect(deleted).toEqual(["Recursos/torre.png"]));

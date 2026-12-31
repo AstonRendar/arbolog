@@ -1,15 +1,14 @@
 import {
   codeFolding,
-  ensureSyntaxTree,
   foldable,
   foldedRanges,
   foldEffect,
   foldGutter,
   foldKeymap,
-  unfoldEffect,
+  forceParsing,
 } from "@codemirror/language";
-import type { EditorState, Transaction } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import type { EditorState } from "@codemirror/state";
+import { EditorView, keymap, type ViewUpdate } from "@codemirror/view";
 import { iconMarkup } from "../../shared/ui/icons";
 
 const PARSE_BUDGET_MS = 200;
@@ -35,15 +34,20 @@ export function foldedLines(state: EditorState): number[] {
   return lines;
 }
 
-export function changesFolds(transaction: Transaction): boolean {
-  return transaction.effects.some(
-    (effect) => effect.is(foldEffect) || effect.is(unfoldEffect),
+export function foldsMoved(update: ViewUpdate): boolean {
+  const before = foldedLines(update.startState);
+  const after = foldedLines(update.state);
+  return (
+    before.length !== after.length ||
+    before.some((line, index) => line !== after[index])
   );
 }
 
 export function restoreFolds(view: EditorView, lines: number[]): void {
+  if (!forceParsing(view, view.state.doc.length, PARSE_BUDGET_MS)) {
+    return;
+  }
   const { state } = view;
-  ensureSyntaxTree(state, state.doc.length, PARSE_BUDGET_MS);
   const effects = lines
     .filter((number) => number <= state.doc.lines)
     .flatMap((number) => {

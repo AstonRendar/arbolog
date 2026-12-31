@@ -13,13 +13,14 @@ import { Icon } from "../shared/ui/Icon";
 import { BusyOverlay } from "../shared/ui/BusyOverlay";
 import { DialogFrame } from "../shared/ui/Dialog";
 import dialogStyles from "../shared/ui/Dialog.module.css";
+import { useDismissible } from "../shared/ui/dismissals";
 import { reportingErrors } from "../shared/ui/notificationStore";
 import { syncGateway } from "../sync/gateway/syncGateway";
 import { usePublication } from "../sync/store/publicationStore";
 import { CloneBranchPicker } from "./CloneBranchPicker";
 import { MyVaultsDialog } from "./MyVaultsDialog";
 import { usePlatform } from "./platformStore";
-import { SettingsDialog } from "./SettingsDialog";
+import { SettingsDialog } from "./settings/SettingsDialog";
 import { folderName, openVault } from "./vaults";
 import styles from "./WelcomeScreen.module.css";
 
@@ -142,6 +143,7 @@ export function WelcomeScreen() {
         {capabilities && form === "clone" && (
           <CloneForm
             capabilities={capabilities}
+            busy={busy !== null}
             onClone={(url) => chooseBranch(capabilities, url)}
             onCancel={() => setForm(null)}
           />
@@ -292,15 +294,18 @@ function CreateVaultDialog({
 
 function CloneForm({
   capabilities,
+  busy,
   onClone,
   onCancel,
 }: {
   capabilities: CapabilitiesView;
+  busy: boolean;
   onClone: (url: string) => Promise<void>;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const [url, setUrl] = useState("");
+  useDismissible(onCancel, !busy);
   const signedIn = useAccount((state) => state.kind === "github_session");
   const submit = (event: FormEvent) => {
     event.preventDefault();

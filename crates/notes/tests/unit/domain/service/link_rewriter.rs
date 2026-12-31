@@ -27,6 +27,18 @@ fn keeps_headings_aliases_and_embeds() {
 }
 
 #[test]
+fn keeps_the_escaped_pipe_of_links_in_tables() {
+    // Arrange
+    let moves = [note_move("plan.md", "Roadmap.md")];
+
+    // Act
+    let rewritten = rewrite("| [[Plan\\|the plan]] |", &moves, &["plan.md"]);
+
+    // Assert
+    assert_eq!(rewritten.as_deref(), Some("| [[Roadmap\\|the plan]] |"));
+}
+
+#[test]
 fn keeps_path_style_links_as_paths() {
     // Arrange
     let moves = [note_move("projects/plan.md", "archive/plan.md")];

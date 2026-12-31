@@ -2,15 +2,17 @@ import { EditorView } from "@codemirror/view";
 import { useEditorCommands } from "../store/editorCommandStore";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createI18n } from "../../shared/i18n";
 import { resetStores } from "../../shared/testing/resetStores";
 import { useEditor } from "../store/editorStore";
@@ -24,6 +26,7 @@ import { NoteView } from "./NoteView";
 import { followLink } from "../ui/followLink";
 
 const HEAD = "---\ntipo: personaje\n---\n";
+const SECTIONS_FOLDS = "arbolog:folds:/vaults/work:sections.md";
 const NOTES: Record<string, string> = {
   "ideas.md": "# Ideas\n\nSee [[Plan]].",
   "ana.md": `${HEAD}Ana's story`,
@@ -31,6 +34,8 @@ const NOTES: Record<string, string> = {
   "tasks.md": `${HEAD}- [ ] Write\n- [x] Publish`,
   "tags.md": "Idea #saga/norte and `#code`",
   "sections.md": "# One\nfirst\n# Two\nsecond",
+  "table.md": "Intro\n\n| a | b |\n| --- | --- |\n| one | two |",
+  "long.md": "# Title\ntext\n".repeat(1000),
   "embeds.md": "Antes\n\n![[Viaje#Día 2]]\n",
   "plan (conflict 2026-12-07 1030).md": "Plan\nremoto",
   "viaje.md": "# Viaje\n## Día 1\nLlegada\n## Día 2\nExcursión a Ostia\n",
@@ -104,6 +109,9 @@ describe("NoteView", () => {
             path: target === "Plan" ? "plan.md" : `${target.toLowerCase()}.md`,
           }));
         }
+        if (command === "notes_save_attachment") {
+          return { path: "map.png", link: "![[map.png]]" };
+        }
         if (command === "notes_list_templates") {
           return ["Plantillas/Reunión.md", "Plantillas/Libro.md"];
         }
@@ -122,6 +130,7 @@ describe("NoteView", () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     cleanup();
     await new Promise((resolve) => setTimeout(resolve, 0));
     clearMocks();
@@ -278,7 +287,95 @@ describe("NoteView", () => {
     expect(useReveal.getState().pending).toBeNull();
   });
 
-  it("checks tasks from the editor, its shortcut and the preview", async () => {
+  it("formats the note from its toolbar", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    const toolbar = await screen.findByRole("toolbar", { name: "Formatting" });
+
+    // Act
+    await userEvent.click(
+      within(toolbar).getByRole("button", { name: "Italic" }),
+    );
+    const italic = useEditor.getState().draft;
+    await userEvent.click(
+      within(toolbar).getByRole("button", { name: "Headings" }),
+    );
+    await userEvent.click(screen.getByRole("menuitem", { name: "Heading 2" }));
+
+    // Assert
+    expect(italic).toBe("# *One*\nfirst\n# Two\nsecond");
+    expect(useEditor.getState().draft).toBe("## *One*\nfirst\n# Two\nsecond");
+  });
+
+  it("keeps the place in the note while the toolbar is pressed", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    const bold = await screen.findByRole("button", { name: "Bold" });
+
+    // Act
+    const taken = fireEvent.mouseDown(bold);
+
+    // Assert
+    expect(taken).toBe(false);
+  });
+
+  it("only shows the toolbar while editing", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    await screen.findByRole("toolbar");
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Assert
+    expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
+  });
+
+  it("starts editing instead of formatting a note that is being read", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Preview" }),
+    );
+
+    // Act
+    act(() => useEditorCommands.getState().request("bold"));
+
+    // Assert
+    expect(await screen.findByRole("toolbar")).toBeInTheDocument();
+    expect(useEditor.getState().draft).toBe("# One\nfirst\n# Two\nsecond");
+    expect(useEditorCommands.getState().pending).toBeNull();
+  });
+
+  it("formats and inserts from the context menu", async () => {
+    // Arrange
+    await renderNote("sections.md");
+    const content = await waitFor(() => {
+      const found = document.querySelector(".cm-content");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+
+    // Act
+    fireEvent.contextMenu(content);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Paragraph" }));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Bullet list" }),
+    );
+    fireEvent.contextMenu(content);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Insert" }));
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Insert template" }),
+    );
+
+    // Assert
+    expect(useEditor.getState().draft).toBe("- # One\nfirst\n# Two\nsecond");
+    expect(
+      await screen.findByRole("dialog", { name: "Insert template" }),
+    ).toBeInTheDocument();
+  });
+
+  it("checks tasks from the editor, its command and the preview", async () => {
     // Arrange
     await renderNote("tasks.md");
     const boxes = () =>
@@ -289,8 +386,7 @@ describe("NoteView", () => {
     // Act
     fireEvent.mouseDown(boxes()[0] as HTMLElement);
     const clicked = useEditor.getState().draft;
-    (document.querySelector(".cm-content") as HTMLElement).focus();
-    await userEvent.keyboard("{Control>}l{/Control}");
+    act(() => useEditorCommands.getState().request("task"));
     const toggled = useEditor.getState().draft;
     await userEvent.click(screen.getByRole("button", { name: "Preview" }));
     await userEvent.click(
@@ -337,9 +433,7 @@ describe("NoteView", () => {
 
     // Act
     fireEvent.click(markers()[0] as HTMLElement);
-    const stored = localStorage.getItem(
-      "arbolog:folds:/vaults/work:sections.md",
-    );
+    const stored = localStorage.getItem(SECTIONS_FOLDS);
     cleanup();
     await renderNote("sections.md");
 
@@ -352,6 +446,71 @@ describe("NoteView", () => {
       "first",
     );
     expect(document.querySelector(".cm-content")).toHaveTextContent("second");
+  });
+
+  it("keeps the folds remembered at the end of a long note when it is opened", async () => {
+    // Arrange
+    const key = "arbolog:folds:/vaults/work:long.md";
+    localStorage.setItem(key, "[1,1999]");
+
+    // Act
+    await renderNote("long.md");
+    await waitFor(() =>
+      expect(document.querySelector(".cm-foldPlaceholder")).not.toBeNull(),
+    );
+
+    // Assert
+    expect(localStorage.getItem(key)).toBe("[1,1999]");
+  });
+
+  it("remembers where a folded section is after adding lines above it", async () => {
+    // Arrange
+    localStorage.setItem(SECTIONS_FOLDS, "[3]");
+    await renderNote("sections.md");
+
+    // Act
+    openEditor().dispatch({ changes: { from: 0, insert: "Intro\n\n" } });
+
+    // Assert
+    expect(localStorage.getItem(SECTIONS_FOLDS)).toBe("[5]");
+  });
+
+  it("forgets a folded section that is deleted", async () => {
+    // Arrange
+    localStorage.setItem(SECTIONS_FOLDS, "[1,3]");
+    await renderNote("sections.md");
+    const editor = openEditor();
+
+    // Act
+    editor.dispatch({
+      changes: {
+        from: editor.state.doc.line(2).to,
+        to: editor.state.doc.length,
+      },
+    });
+
+    // Assert
+    expect(localStorage.getItem(SECTIONS_FOLDS)).toBe("[1]");
+  });
+
+  it("keeps a section folded when the note changes outside the editor", async () => {
+    // Arrange
+    localStorage.setItem(SECTIONS_FOLDS, "[3]");
+    await renderNote("sections.md");
+
+    // Act
+    act(() =>
+      useEditor
+        .getState()
+        .edit("# One\nfirst\nfrom another device\n# Two\nsecond"),
+    );
+
+    // Assert
+    expect(document.querySelector(".cm-content")).toHaveTextContent(
+      "from another device",
+    );
+    expect(document.querySelector(".cm-foldPlaceholder")).not.toBeNull();
+    expect(localStorage.getItem(SECTIONS_FOLDS)).toBe("[4]");
   });
 
   it("opens notes in the editor by default", async () => {
@@ -518,6 +677,142 @@ describe("NoteView", () => {
     expect(livePreview).toContain("See Plan.");
     await waitFor(() => expect(content).toHaveTextContent("See [[Plan]]."));
   });
+
+  it("changes a table from the menu of a cell", async () => {
+    // Arrange
+    await renderNote("table.md");
+    fireEvent.contextMenu(cell("one"));
+    const offered = screen
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent);
+
+    // Act
+    await choose("Column", "Duplicate column");
+    fireEvent.contextMenu(cell("two"));
+    await choose("Row", "Add row before");
+
+    // Assert
+    expect(offered).toEqual([
+      "Paste",
+      "Format",
+      "Insert",
+      "Row",
+      "Column",
+      "Delete table",
+    ]);
+    expect(rows()).toEqual([
+      ["a", "a", "b"],
+      ["", "", ""],
+      ["one", "one", "two"],
+    ]);
+  });
+
+  it("writes in the cell what is asked while it is being written", async () => {
+    // Arrange
+    await renderNote("table.md");
+    vi.spyOn(EditorView.prototype, "posAtCoords").mockReturnValue(null);
+    fireEvent.mouseDown(cell("one"));
+    const { request } = useEditorCommands.getState();
+
+    // Act
+    act(() => request("bold"));
+    act(() => request("heading1"));
+    fireEvent.paste(cell("**one**"), {
+      clipboardData: {
+        files: [new File(["x"], "map.png", { type: "image/png" })],
+        getData: () => "",
+      },
+    });
+
+    // Assert
+    await waitFor(() =>
+      expect(useEditor.getState().draft).toContain("| **one![[map.png]]** |"),
+    );
+  });
+
+  it("suggests tags once while a cell is being written", async () => {
+    // Arrange
+    await renderNote("table.md");
+    fireEvent.mouseDown(cell("one"));
+    const editor = EditorView.findFromDOM(
+      document.querySelector(".cm-table .cm-content") as HTMLElement,
+    ) as EditorView;
+
+    // Act
+    act(() =>
+      editor.dispatch({
+        changes: { from: 0, to: 3, insert: "#sa" },
+        selection: { anchor: 3 },
+        userEvent: "input.type",
+      }),
+    );
+    await screen.findByRole("option", { name: "saga" });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    // Assert
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+  });
+
+  it("inserts a template after the table that is being written", async () => {
+    // Arrange
+    await renderNote("table.md");
+    fireEvent.mouseDown(cell("one"));
+
+    // Act
+    act(() => useEditorCommands.getState().request("template"));
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Reunión/ }),
+    );
+
+    // Assert
+    await waitFor(() => expect(insertions).toHaveLength(1));
+    const { content, at } = insertions[0] as { content: string; at: number };
+    expect(content.slice(0, at)).toBe(`${NOTES["table.md"]}\n\n`);
+  });
+
+  it("shows tables as text without live preview", async () => {
+    // Arrange
+    await renderNote("table.md");
+    const grid = rows();
+
+    // Act
+    useEditorSettings.setState({ livePreview: false });
+
+    // Assert
+    expect(grid).toHaveLength(2);
+    await waitFor(() =>
+      expect(document.querySelector(".cm-content")).toHaveTextContent(
+        "| one | two |",
+      ),
+    );
+    expect(rows()).toEqual([]);
+  });
+
+  function rows() {
+    return [...document.querySelectorAll(".cm-table tr")].map((row) =>
+      [...row.querySelectorAll(".cm-table-cell")].map(
+        (content) => content.textContent,
+      ),
+    );
+  }
+
+  function cell(text: string) {
+    const found = [...document.querySelectorAll(".cm-table-cell")].find(
+      (content) => content.textContent === text,
+    );
+    return (found?.querySelector(".cm-content") ?? found) as HTMLElement;
+  }
+
+  async function choose(submenu: string, item: string) {
+    await userEvent.click(screen.getByRole("menuitem", { name: submenu }));
+    await userEvent.click(screen.getByRole("menuitem", { name: item }));
+  }
+
+  function openEditor(): EditorView {
+    return EditorView.findFromDOM(
+      document.querySelector<HTMLElement>(".cm-content") as HTMLElement,
+    ) as EditorView;
+  }
 
   async function renderNote(path: string) {
     const i18n = await createI18n("en");

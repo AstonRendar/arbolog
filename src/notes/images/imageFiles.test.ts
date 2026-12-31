@@ -36,6 +36,16 @@ describe("image files", () => {
     ]);
   });
 
+  it("reads the size of images in tables, whose pipe is escaped", () => {
+    // Act
+    const embeds = imageEmbedsIn("| ![[Mapa.png\\|300]] |");
+
+    // Assert
+    expect(embeds).toEqual([
+      { target: "Mapa.png", width: 300, height: undefined },
+    ]);
+  });
+
   it("reads sizes only from numbers", () => {
     // Arrange
     const aliases = [undefined, "caption", " 120 "];

@@ -9,13 +9,14 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useReveal } from "../notes/store/revealStore";
 import { useSearch } from "../notes/store/searchStore";
 import { useVault } from "../notes/store/vaultStore";
 import type { PropertyView } from "../shared/bindings/PropertyView";
 import { createI18n } from "../shared/i18n";
 import { resetStores } from "../shared/testing/resetStores";
+import { givenAScreenOf } from "../shared/testing/screenWidth";
 import { Panes } from "./Panes";
 import { SidePanel } from "./SidePanel";
 import { hasSidePanel } from "./sidePanelStore";
@@ -58,6 +59,7 @@ describe("side panel", () => {
     cleanup();
     await act(async () => {});
     clearMocks();
+    vi.unstubAllGlobals();
   });
 
   it("starts with the properties of the open note", async () => {
@@ -103,6 +105,28 @@ describe("side panel", () => {
     expect(opened).toBe("true");
     expect(panel()).toHaveAttribute("data-open", "false");
     expect(screen.queryByTestId("side-panel-backdrop")).toBeNull();
+  });
+
+  it("stays open when Escape only stops naming a property", async () => {
+    // Arrange
+    givenAScreenOf(412);
+    await openNote("A.md");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show side panel" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Add property" }),
+    );
+    const field = screen.getByRole("combobox", { name: "Property name" });
+
+    // Act
+    await userEvent.keyboard("{Escape}");
+    const afterOne = [field.isConnected, panel().dataset.open];
+    await userEvent.keyboard("{Escape}");
+
+    // Assert
+    expect(afterOne).toEqual([false, "true"]);
+    expect(panel()).toHaveAttribute("data-open", "false");
   });
 
   it("gets out of the way when another note or a place in this one is chosen", async () => {

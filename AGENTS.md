@@ -520,6 +520,21 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   system bars, cutout and keyboard insets, and CSS also honours `env(safe-area-inset-*)`
   (`viewport-fit=cover`). Every mobile UI change is checked on a device or emulator
   screenshot (`adb exec-out screencap -p`), not only in tests.
+- Closing what is open: menus, dialogs, the palette, the search inside a note and any other view over
+  the note call `useDismissible(close, open)` (`shared/ui/dismissals.ts`), which keeps them in the order
+  they were opened; none listens to `Escape` on its own. `Escape` closes the last one, unless a field or
+  the editor already used the key (`preventDefault`), and so does Android's back button (`useBackButton`,
+  `backButtonGateway`). `MainActivity` asks the page (`arbolog:back` event) only while it listens, that is,
+  while something is open; with nothing left to close, Android leaves the app by itself. Tauri's
+  `onBackButtonPress` is not used because it only reaches the first activity of the process (2.13.1). The sidebar (up to 640 px wide) and the side panel (up to
+  900 px) count only where they cover the note, with the same widths as their style sheets; the
+  search in the sidebar goes back to the tree first.
+- Leaving with back keeps the open vault and note, as leaving with Home does. Android sends to the back
+  only the apps opened from the home screen, and finishes the ones opened by the installer, an
+  `arbolog://` link or `adb`; up to Android 11 it finishes them all. `MainActivity` overrides
+  `finishAfterTransition`, the method Android finishes them with, to send the task to the back; a back
+  callback of its own would do it too, but without the animation of the system. Check it with the app
+  opened both from its icon and with `adb shell am start`, because they leave in different ways.
 - Android Wi-Fi: while visible, `MainActivity` holds a low-latency `WifiLock`. Without it,
   Wi-Fi power saving on some routers held GitHub's HTTPS replies back for 10–60 s, so
   every sync stalled (measured on a Pixel 8 on 2026-11-25; the same requests from the
@@ -531,6 +546,13 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   are matched only when the query has a `/`) and note text grouped by file. A note that matches
   without a line to show (a tag or a property of its YAML, `path:`, `task:`) is listed by its
   title, unless the files already have it. `Mod+O` uses the same file matching.
+  Where the sidebar covers the note, choosing a note closes it, and so does every command that shows or
+  changes the open one (`ShellActions.showNote`: the editor's, the tabs' and the daily, unique and random
+  notes'), from the palette or with its hotkey. The search, the sync and the commands that open a dialog
+  leave it as it is.
+- Layers: what covers the note is above the editor, whose panels and tooltips take their `z-index` from
+  `editorTheme` (CodeMirror's own, 300 and 500, are above the sidebars and the dialogs);
+  `layers.test.ts` compares them with the style sheets.
 - Icons are one set of our own stroke drawings in `shared/ui/icons.ts`, always in the colour of the
   text around them: `Icon` in React, `iconMarkup` in rendered Markdown and the editor. There are two
   sizes, set in `global.css`: regular for buttons on their own and `small` beside text. No emoji or
@@ -541,16 +563,34 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   events instead of Tauri's native handler.
 - Images in the editor show below their line; dragging the corner of a vault image's frame
   (`.cm-image-handle`) sets its width in the embed (`![[image.png|300]]`, `resizedEmbed`).
+- Formatting (`formatting.ts`: bold, italic, strikethrough, highlight, code, link, headings, lists
+  and quotes): each action also takes its format away, marks line by line after bullets and number
+  signs, never nests a mark inside itself and, without a selection, works on the word under the
+  cursor. `formatActions.ts` lists them once, with their Obsidian ids and hotkeys, for the toolbar
+  above the note (`FormatToolbar`, only while editing; it wraps on a desktop and scrolls sideways on
+  a phone), the context menu and the palette. Asking for a format while reading only starts editing.
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
-  paste (images in the clipboard become attachments), insert image or template, and on
-  an embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link,
-  rename and delete.
-- Hotkeys: every shortcut outside the editor goes through `AppShell`'s keydown handler, which
-  turns the event into an Obsidian hotkey (`hotkeyOf`: `Mod` is ⌘ on macOS and Ctrl elsewhere,
-  letters and digits by physical key) and runs the command bound to it (`commandFor`: the vault's
-  `hotkeys.json` entry if any, else the command's default `hotkey`; events the editor already
-  handled are skipped). `HotkeysDialog` (Settings → Hotkeys, `arbolog:open-hotkeys`) records, removes
-  and restores hotkeys per command and marks the ones two commands share.
+  paste (images in the clipboard become attachments), submenus to format, change the paragraph and
+  insert a table, image or template, in a table change its row or column or delete it, and on an
+  embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link, rename and
+  delete. It acts on the place pressed,
+  or on the selection when it was pressed. `ContextMenu` keeps every menu inside the window.
+- Settings (`workspace/settings/`): one window (`SettingsDialog`) with its sections on the left, or
+  as icons on top on a phone: General, Editor, Appearance, Files and links, GitHub and Hotkeys;
+  the ones of the vault are left out when none is open. Every change applies as soon as it is made:
+  there is no Save button. What is typed applies when the edit is over (`SettledInput`: on Enter, on
+  leaving the field or on closing the window) and what is not valid goes back to the last value. Only
+  the token and the address of the repository have a button of their own.
+- Hotkeys: every shortcut goes through `useCommandHotkeys`, which turns the event into an Obsidian
+  hotkey (`hotkeyOf`: `Mod` is ⌘ on macOS and Ctrl elsewhere, letters and digits by physical key,
+  never the characters written with AltGr) and runs the command bound to it (`commandFor`: the
+  vault's `hotkeys.json` entry if any, else the command's default `hotkey`; the vault's own win over
+  another command's default). The editor asks for it (`useHotkeys.press`) before its own keys, but
+  after Vim's; elsewhere a window listener does, for events nobody handled. A key without `Mod`,
+  `Ctrl`, `Meta` or `Alt` is text and never runs a command (`runsCommands`), function keys aside.
+  `HotkeySettings` (Settings → Hotkeys, `arbolog:open-hotkeys`) lists the commands by `group`;
+  pressing a hotkey or a blank records another one, and it names the command that shares one.
+  Default hotkeys are Obsidian's where it has one and must not clash (`commands.test.ts`).
 - Tabs and split panes: `useVault.panes` holds the panes side by side (`direction`: `row` or
   `column` for all of them), each with its own tabs and selected file; `selected` and `tabs`
   are the active pane's. `Panes` shows every pane with its `TabBar`; pressing or focusing a pane
@@ -576,7 +616,8 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `workspace:move-to-new-window` open the file in a `popout-*` window (`windowGateway`, capability
   `core:webview:allow-create-webview-window`) that loads `index.html?vault=…&file=…`; `main.tsx`
   renders `PopoutWorkspace` there: the panes and the side panel, following file changes and flush requests,
-  without remembering its tabs (`stopRememberingLayout`). Every window shares the core's open
+  without remembering its tabs (`stopRememberingLayout`), and with the hotkeys of the commands its
+  note runs on its own (`editorCommands`). Every window shares the core's open
   vault and lock.
 - **My vaults** and **Recent vaults** are different lists (decision of 2026-12-23). `MyVaultsDialog`
   holds every known vault with where it is saved, and opens from the vault name in the sidebar header
@@ -656,17 +697,17 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `path=<absolute vault path>`) and `arbolog://search?vault=…&query=…`. `deepLinkGateway` hands the
   links the system opens to `followArbologLink`, which finds the vault (`findVault`: the open one,
   then recent ones by folder name), opens it, then the note (`notes_resolve_files`) or the search.
-- Files and links (Settings → Files and links, `FilesAndLinksDialog`, `useFilesAndLinks`): the
+- Files and links (Settings → Files and links, `FilesAndLinksSettings`, `useFilesAndLinks`): the
   vault's new-note location, link format, wikilinks or Markdown links, attachment folder,
   excluded files (one filter per line) and where deleted files go.
-- Appearance (Settings → Appearance, `AppearanceDialog`, `useAppearance`): `applyAppearance` sets
+- Appearance (Settings → Appearance, `AppearanceSettings`, `useAppearance`): `applyAppearance` sets
   `--font-text-size` (note text in the editor and preview, 16 px by default as in Obsidian),
   `--font-text`, `--font-monospace`, `--font-interface` and the accent variables on the root, and
   puts the enabled snippets' CSS in a `<style id="arbolog-css-snippets">`; closing the vault undoes it.
 - Spellcheck, Vim keys and live preview follow the vault's `.obsidian/app.json` (`useEditorSettings`,
-  Settings dialog): the editor reconfigures a compartment for the `spellcheck` attribute, another,
-  first in the extension list, for `vim()`, and another for `livePreview`, which hides headings'
-  `#`, emphasis, strikethrough and inline code marks and the syntax of links (wikilinks and
+  Settings → Editor): the editor reconfigures a compartment for the `spellcheck` attribute, another,
+  with the highest precedence, for `vim()`, and another for `livePreview`, which hides headings'
+  `#`, emphasis, strikethrough, highlight and inline code marks and the syntax of links (wikilinks and
   Markdown links show only their text) except on the lines a selection touches and in code
   (`hiddenSyntax`). `editor:toggle-source` switches it with source mode.
 - Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated
@@ -677,10 +718,20 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   whole vault (`GraphDialog`) and the side panel's local graph keeps the notes within 1–3 links
   of the open one (`localGraph`). `GraphCanvas` draws an SVG with a deterministic force layout
   (`layoutGraph`), wheel zoom, drag to pan and hover highlighting; clicking a note opens it.
-- Tables (`tables.ts`): `Tab`/`Shift-Tab` inside a table reformat it (`parseTable`,
-  `formatTable`: padded cells, alignment row) and move between cells, adding a row after the
-  last one; palette commands insert a table, add/delete rows and columns and align the column
-  under the cursor (Obsidian's `editor:insert-table`, `editor:table-*` ids).
+- Tables: with live preview, every table of the note outside code and quotes is a grid
+  (`tableGrid.ts`, a block widget over the table's lines) whose Markdown stays the only source. The
+  cursor of the note says which cell is being written: that cell holds a small editor that shares the
+  note's formats, suggestions and hotkeys (`cellWriting`), and every key writes the whole table back
+  with its columns aligned (`applyEdit`). `|` is written as `\|` and a line break as `<br>`, the only
+  HTML the preview honours. `Tab` and `Enter` go to the next cell and the one below, adding a row at the
+  end; `Shift+Enter` breaks the line, the arrows cross cells and leave the table, `Escape` leaves it.
+  The bars beside a row and above a column drag it to another place and open its menu when pressed; the
+  edges add a row or a column. Something selected inside a table, such as a search match, shows its
+  text. Pasting the cells of a spreadsheet (`clipboardCells.ts`) fills cells from the active one, or
+  makes a new table outside one. Text written right below a table is left a line apart, or Markdown
+  would read it as a row. The edits are pure (`tableModel.ts`), `tables.ts` finds tables and applies
+  them, and `tableActions.ts` lists them once for the menus and the palette (Obsidian's `editor:table-*`
+  ids). Without live preview tables are text, where `Tab`/`Shift-Tab` align them and move between cells.
 - Conflict copies: a note named like a `ConflictCopyName` whose original exists shows a banner;
   `ConflictMergeDialog` diffs both (`diffLines`, line LCS), lets each change keep this note, the
   copy or both (`mergeHunks`), saves the original and deletes the copy.
@@ -822,7 +873,7 @@ Auto-save to disk 600 ms after the last keystroke.
   GitHub does not ask for one to refresh device flow tokens —, or a token pasted in Settings. The
   app reaches only the repositories each user installs it on.
   Credential callbacks give up after 2 attempts to avoid libgit2 retry loops.
-- Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]`, `[[Target#Heading]]`,
+- Wikilink syntax supported: `[[Target]]`, `[[Target|Alias]]` (`\|` inside tables), `[[Target#Heading]]`,
   `![[Embed]]`; Markdown links `[text](path.md#Heading)` and `![alt](file.png)`, also relative
   (`./`, `../`). Following a missing link creates the note where new notes go (Files and links).
 
@@ -835,6 +886,7 @@ TDD is mandatory (§2). Two kinds of tests, both required:
 | Unit | Domain and application in isolation; ports replaced by `mockall` mocks | `crates/<ctx>/tests/unit/<layer>/…` mirroring `src/`, crate root `tests/unit/main.rs` |
 | Functional | Complete flows written in Gherkin, run with `cucumber` against real adapters on temporary directories | `crates/<ctx>/tests/features/*.feature`, runner `tests/functional/main.rs` (`harness = false`); `src-tauri/tests/features/` for cross-context flows |
 | Frontend | Components and stores with Vitest + RTL; the core is replaced with `mockIPC` | next to the code, `*.test.tsx` |
+| Android | What `MainActivity` does with the system, run by `make android-test` on an emulator; not in CI | `src-tauri/gen/android/app/src/androidTest/` |
 
 Functional tests never touch the network: remotes are bare repositories on disk
 (`file://`), and the credential store is an in-memory adapter. Sync between devices is
@@ -1007,7 +1059,14 @@ make dev          # run the desktop app
 make check        # everything CI runs
 make android-dev  # run on a connected Android device or emulator
 make android-apk  # debug APK for arm64 phones
+make android-test # tests of the Android project, on a running emulator
 ```
+
+`make android-test` installs over the app of the emulator and keeps its vaults; Gradle's
+`connectedAndroidTest` uninstalls it and deletes them. It closes the app first, because Android 17 opens
+it again after an update, and leaves its activity open at the end, because Tauri ends the process with
+its last window and the result could be lost. With several emulators running, choose one:
+`make android-test EMULATOR="adb -s emulator-5554"`.
 
 `src-tauri/gen/android/keystore.properties` (ignored by Git: `storeFile`, `storePassword`,
 `keyAlias`) makes `make android-apk` sign with the key of the releases. Without it, the APK

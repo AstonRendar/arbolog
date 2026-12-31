@@ -19,11 +19,13 @@ pub struct MentionFinder;
 
 impl MentionFinder {
     pub fn find(&self, target: &NotePath, notes: &[Note]) -> Vec<Mention> {
-        notes
+        let mut mentions: Vec<Mention> = notes
             .iter()
             .filter(|note| note.path() != target)
             .flat_map(|note| self.in_note(target.title(), note))
-            .collect()
+            .collect();
+        mentions.sort_by(|one, other| one.source.cmp(&other.source));
+        mentions
     }
 
     pub fn outgoing(&self, note: &Note, notes: &[NotePath]) -> Vec<(NotePath, Mention)> {

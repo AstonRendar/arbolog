@@ -1,4 +1,9 @@
-import { autocompletion, closeBrackets } from "@codemirror/autocomplete";
+import {
+  autocompletion,
+  closeBrackets,
+  type CompletionContext,
+  type CompletionSource,
+} from "@codemirror/autocomplete";
 import {
   defaultKeymap,
   history,
@@ -7,16 +12,15 @@ import {
 } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { yamlFrontmatter } from "@codemirror/lang-yaml";
-import {
-  foldAll,
-  HighlightStyle,
-  syntaxHighlighting,
-  toggleFold,
-  unfoldAll,
-} from "@codemirror/language";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { languages } from "@codemirror/language-data";
-import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
-import { Compartment, EditorState } from "@codemirror/state";
+import { search, searchKeymap } from "@codemirror/search";
+import {
+  Compartment,
+  EditorState,
+  Prec,
+  type Extension,
+} from "@codemirror/state";
 import {
   Decoration,
   drawSelection,
@@ -28,34 +32,41 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
-import { useEffect, useRef, type RefObject } from "react";
+import { useContext, useEffect, useRef, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { imageEmbedsIn } from "../images/imageFiles";
 import { useAttachmentQueue } from "../store/attachmentQueueStore";
-import { useEditorCommands } from "../store/editorCommandStore";
+import {
+  useEditorCommands,
+  type EditorCommand,
+} from "../store/editorCommandStore";
 import { useEditorSettings } from "../store/editorSettingsStore";
 import { useReveal, type RevealRequest } from "../store/revealStore";
 import { imagePreview, setImageUrls } from "./imageWidgets";
 import { notesGateway } from "../gateway/notesGateway";
-import { useEditor } from "../store/editorStore";
+import { EditorContext, isActiveEditor, useEditor } from "../store/editorStore";
+import { useHotkeys } from "../store/hotkeyStore";
 import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import styles from "./NoteView.module.css";
-import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
+import { dismissibleSearch } from "./dismissibleSearch";
+import { foldedLines, folding, foldsMoved, restoreFolds } from "./folding";
+import { runEditorAction } from "./editorActions";
+import { highlighter } from "./highlights";
 import { completeSlash } from "./slashCommands";
 import { completeTag, tagAt, tagHighlighter } from "./tags";
 import {
-  addColumn,
-  addRow,
-  alignColumn,
-  deleteColumn,
-  deleteRow,
-  insertTable,
-  nextCell,
-  previousCell,
-} from "./tables";
-import { taskLists, toggleTasks } from "./taskLists";
+  cellEditorOf,
+  enterCellOf,
+  pasteCells,
+  tableGrids,
+  type TablePart,
+} from "./tableGrid";
+import { tablesShown } from "./shownTables";
+import { nextCell, previousCell } from "./tables";
+import { taskLists } from "./taskLists";
+import { changeBetween } from "./textChange";
 import {
   completeNote,
   completeSubpath,
@@ -66,14 +77,17 @@ import {
 import type { LinkTarget } from "../ui/followLink";
 import { livePreview } from "./livePreview";
 import { editorTheme } from "./editorTheme";
-import { searchPhrases } from "./searchPhrases";
+import { editorPhrases } from "./editorPhrases";
 
 export type EditorMenuRequest = {
   x: number;
   y: number;
   image: string | null;
+  /** What part of a table it is about, if it is about one. */
+  table: TablePart | null;
   selection: string;
   replaceSelection: (text: string) => void;
+  paste: (clipboard: Pick<DataTransfer, "getData">) => void;
   insertFiles: (files: File[]) => void;
 };
 
@@ -119,16 +133,18 @@ export function MarkdownEditor({
   onExtract,
 }: MarkdownEditorProps) {
   const { t, i18n } = useTranslation();
+  const editorKey = useContext(EditorContext);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const phrases = useRef(new Compartment());
   const spelling = useRef(new Compartment());
   const keys = useRef(new Compartment());
   const preview = useRef(new Compartment());
+  const grids = useRef<Extension>([]);
   const spellcheck = useEditorSettings((state) => state.spellcheck);
   const vimMode = useEditorSettings((state) => state.vimMode);
   const livePreviewOn = useEditorSettings((state) => state.livePreview);
-  const initialPhrases = useRef(searchPhrases(t));
+  const initialPhrases = useRef(editorPhrases(t));
   const initialValue = useRef(value);
   const initialFolds = useRef(folds);
   const latest = useRef({
@@ -169,12 +185,24 @@ export function MarkdownEditor({
     if (!host.current) {
       return;
     }
+    const completions: CompletionSource[] = [
+      (context) =>
+        completeNote(
+          context,
+          writeLink,
+          latest.current.notes,
+          latest.current.files,
+        ),
+      (context) => completeTag(context, latest.current.tags),
+      (context) => completeSlash(context, useSlashCommands.getState().commands),
+    ];
     view.current = new EditorView({
       parent: host.current,
       state: EditorState.create({
         doc: initialValue.current,
         extensions: [
-          keys.current.of([]),
+          Prec.highest(keys.current.of([])),
+          appHotkeys,
           history(),
           drawSelection(),
           closeBrackets(),
@@ -186,38 +214,29 @@ export function MarkdownEditor({
             }),
           }),
           syntaxHighlighting(markdownStyle),
-          autocompletion({
-            icons: false,
-            override: [
-              (context) =>
-                completeNote(
-                  context,
-                  writeLink,
-                  latest.current.notes,
-                  latest.current.files,
-                ),
-              (context) => completeSubpath(context, readLinked, writeLinked),
-              (context) => completeTag(context, latest.current.tags),
-              (context) =>
-                completeSlash(context, useSlashCommands.getState().commands),
-            ],
-          }),
+          completion(
+            [
+              (context: CompletionContext) =>
+                completeSubpath(context, readLinked, writeLinked),
+              ...completions,
+            ].map(outsideTables),
+          ),
           search({ top: true }),
+          dismissibleSearch,
           phrases.current.of(EditorState.phrases.of(initialPhrases.current)),
           spelling.current.of([]),
           keymap.of([
-            { key: "Mod-Alt-f", run: openReplacePanel },
-            { key: "Mod-l", run: toggleTasks },
             { key: "Tab", run: nextCell },
             { key: "Shift-Tab", run: previousCell },
             ...defaultKeymap,
             ...historyKeymap,
-            ...searchKeymap,
+            ...searchKeymap.filter(({ key }) => key !== "Mod-f"),
             indentWithTab,
           ]),
           preview.current.of([]),
           wikilinkHighlighter,
           tagHighlighter,
+          highlighter,
           imagePreview,
           taskLists,
           folding,
@@ -232,7 +251,7 @@ export function MarkdownEditor({
             if (update.docChanged || update.selectionSet) {
               latest.current.onCursor?.(update.state.selection.main.head);
             }
-            if (update.transactions.some(changesFolds)) {
+            if (foldsMoved(update)) {
               latest.current.onFolds?.(foldedLines(update.state));
             }
           }),
@@ -265,6 +284,17 @@ export function MarkdownEditor({
     latest.current.onImageTargets(imageTargets(initialValue.current));
     restoreFolds(view.current, initialFolds.current);
     const editor = view.current;
+    grids.current = tableGrids({
+      writing: cellWriting(completions),
+      follow: (target, where) => latest.current.onFollow(target, where),
+      searchTag: (tag) => latest.current.onTag(tag),
+      preview: (target, x, y) =>
+        target === null
+          ? useHoverPreview.getState().leave()
+          : useHoverPreview.getState().show(target, x, y),
+      menu: (x, y, table) => showMenu({ x, y, table }, editor, latest.current),
+      attach: (files) => attachToCell(files, editor, latest.current.onAttach),
+    });
     const reportViewedLine = () =>
       latest.current.onViewedLine?.(topLine(editor));
     editor.scrollDOM.addEventListener("scroll", reportViewedLine, {
@@ -291,7 +321,9 @@ export function MarkdownEditor({
 
   useEffect(() => {
     view.current?.dispatch({
-      effects: preview.current.reconfigure(livePreviewOn ? livePreview : []),
+      effects: preview.current.reconfigure(
+        livePreviewOn ? [livePreview, grids.current] : [],
+      ),
     });
   }, [livePreviewOn]);
 
@@ -315,14 +347,17 @@ export function MarkdownEditor({
   useEffect(() => {
     view.current?.dispatch({
       effects: phrases.current.reconfigure(
-        EditorState.phrases.of(searchPhrases(t)),
+        EditorState.phrases.of(editorPhrases(t)),
       ),
     });
   }, [i18n.language, t]);
 
   useEffect(() => {
-    const run = (pending: string | null) => {
+    const run = (pending: EditorCommand | null) => {
       const editor = view.current;
+      if (!isActiveEditor(editorKey)) {
+        return;
+      }
       if (editor && pending === "extract") {
         useEditorCommands.getState().handled();
         const { from, to } = editor.state.selection.main;
@@ -335,15 +370,13 @@ export function MarkdownEditor({
         }
         return;
       }
-      if (!editor || !pending || !(pending in EDITOR_ACTIONS)) {
-        return;
+      if (editor && pending && runEditorAction(editor, pending)) {
+        useEditorCommands.getState().handled();
       }
-      useEditorCommands.getState().handled();
-      EDITOR_ACTIONS[pending as keyof typeof EDITOR_ACTIONS](editor);
     };
     run(useEditorCommands.getState().pending);
     return useEditorCommands.subscribe(({ pending }) => run(pending));
-  }, []);
+  }, [editorKey]);
 
   useEffect(() => {
     const insertQueued = () => {
@@ -384,10 +417,13 @@ export function MarkdownEditor({
 
   useEffect(() => {
     const editor = view.current;
-    if (editor && editor.state.doc.toString() !== value) {
-      editor.dispatch({
-        changes: { from: 0, to: editor.state.doc.length, insert: value },
-      });
+    if (!editor) {
+      return;
+    }
+    const shown = editor.state.doc.toString();
+    const wanted = editor.state.toText(value).toString();
+    if (shown !== wanted) {
+      editor.dispatch({ changes: changeBetween(shown, wanted) });
     }
   }, [value]);
 
@@ -443,56 +479,113 @@ function attachFiles(
   if (files.length === 0) {
     return false;
   }
+  if (cellEditorOf(editor)) {
+    attachToCell(files, editor, onAttach);
+    return true;
+  }
   void (async () => {
     let at = position;
     for (const file of files) {
       const link = await onAttach(file);
       if (link !== null) {
-        const text = `${link}\n`;
-        editor.dispatch({ changes: { from: at, insert: text } });
-        at += text.length;
+        const transaction = editor.state.update({
+          changes: { from: at, insert: `${link}\n` },
+          userEvent: "input",
+        });
+        editor.dispatch(transaction);
+        at = transaction.changes.mapPos(at, 1);
       }
     }
   })();
   return true;
 }
 
+/** Embeds files in the cell being written once they are saved, or in the note if it was left. */
+function attachToCell(
+  files: File[],
+  editor: EditorView,
+  onAttach: (file: File) => Promise<string | null>,
+) {
+  void (async () => {
+    for (const file of files) {
+      const link = await onAttach(file);
+      if (link !== null) {
+        const place = cellEditorOf(editor) ?? editor;
+        place.dispatch(place.state.replaceSelection(link));
+      }
+    }
+  })();
+}
+
+type MenuHandlers = {
+  onMenu?: (request: EditorMenuRequest) => void;
+  onAttach: (file: File) => Promise<string | null>;
+};
+
 function openMenu(
   event: MouseEvent,
   editor: EditorView,
-  handlers: {
-    onMenu?: (request: EditorMenuRequest) => void;
-    onAttach: (file: File) => Promise<string | null>;
-  },
+  handlers: MenuHandlers,
 ): boolean {
-  const { onMenu } = handlers;
-  if (!onMenu || window.matchMedia?.("(pointer: coarse)").matches) {
+  if (!handlers.onMenu || window.matchMedia?.("(pointer: coarse)").matches) {
     return false;
   }
   event.preventDefault();
+  const pressed = event.target instanceof Element ? event.target : null;
   const image =
-    event.target instanceof Element
-      ? (event.target.closest<HTMLElement>(".cm-image")?.dataset.target ?? null)
-      : null;
-  const { from, to } = editor.state.selection.main;
-  onMenu({
-    x: event.clientX,
-    y: event.clientY,
-    image,
-    selection: editor.state.sliceDoc(from, to),
-    replaceSelection: (text) => {
-      editor.dispatch(editor.state.replaceSelection(text));
-      editor.focus();
+    pressed?.closest<HTMLElement>(".cm-image")?.dataset.target ?? null;
+  const inTable = pressed !== null && enterCellOf(editor, pressed);
+  moveCursorTo(event, (inTable && cellEditorOf(editor)) || editor);
+  showMenu(
+    {
+      x: event.clientX,
+      y: event.clientY,
+      image,
+      table: inTable ? "cell" : null,
+    },
+    editor,
+    handlers,
+  );
+  return true;
+}
+
+function showMenu(
+  request: Pick<EditorMenuRequest, "x" | "y" | "table"> & {
+    image?: string | null;
+  },
+  editor: EditorView,
+  { onMenu, onAttach }: MenuHandlers,
+) {
+  const writing = () => cellEditorOf(editor) ?? editor;
+  const { state } = writing();
+  const { from, to } = state.selection.main;
+  const replaceSelection = (text: string) => {
+    const place = writing();
+    place.dispatch(place.state.replaceSelection(text));
+    place.focus();
+  };
+  onMenu?.({
+    image: null,
+    ...request,
+    selection: state.sliceDoc(from, to),
+    replaceSelection,
+    paste: (clipboard) => {
+      if (!pasteCells(editor, clipboard)) {
+        replaceSelection(clipboard.getData("text/plain"));
+      }
     },
     insertFiles: (files) =>
-      void attachFiles(
-        files,
-        editor,
-        editor.state.selection.main.head,
-        handlers.onAttach,
-      ),
+      void attachFiles(files, editor, state.selection.main.head, onAttach),
   });
-  return true;
+}
+
+/** The menu is about the place that was pressed, unless it is part of the selection. */
+function moveCursorTo(event: MouseEvent, editor: EditorView) {
+  const at = editor.posAtCoords({ x: event.clientX, y: event.clientY });
+  const { from, to } = editor.state.selection.main;
+  if (at !== null && (at < from || at > to)) {
+    editor.dispatch({ selection: { anchor: at } });
+  }
 }
 
 function writeLink(target: string, embed: boolean): Promise<string> {
@@ -568,6 +661,72 @@ function followOnModifierClick(
   return true;
 }
 
+const appHotkeys = Prec.high(
+  EditorView.domEventHandlers({
+    keydown: (event) => useHotkeys.getState().press(event),
+  }),
+);
+
+/** The cells of the tables shown as a grid have their own suggestions. */
+function outsideTables(source: CompletionSource): CompletionSource {
+  return (context) =>
+    tablesShown(context.state).some(
+      ({ from, to }) => from <= context.pos && context.pos <= to,
+    )
+      ? null
+      : source(context);
+}
+
+function completion(sources: CompletionSource[]): Extension {
+  return autocompletion({ icons: false, override: sources });
+}
+
+/** What the cells of tables share with the note: they hold text, but no other blocks. */
+function cellWriting(completions: CompletionSource[]): Extension {
+  return [
+    appHotkeys,
+    drawSelection(),
+    closeBrackets(),
+    markdown({
+      base: markdownLanguage,
+      extensions: { remove: BLOCKS },
+      addKeymap: false,
+    }),
+    syntaxHighlighting(markdownStyle),
+    completion([
+      (context) =>
+        context.matchBefore(OWN_SUBPATH)
+          ? null
+          : completeSubpath(context, readLinked, writeLinked),
+      ...completions,
+    ]),
+    keymap.of(defaultKeymap),
+    wikilinkHighlighter,
+    tagHighlighter,
+    highlighter,
+    editorTheme,
+    EditorView.perLineTextDirection.of(true),
+    EditorView.contentAttributes.of(() => ({
+      spellcheck: String(useEditorSettings.getState().spellcheck),
+    })),
+  ];
+}
+
+const OWN_SUBPATH = /\[\[#[^\]\n|]*$/;
+const BLOCKS = [
+  "ATXHeading",
+  "SetextHeading",
+  "FencedCode",
+  "IndentedCode",
+  "Blockquote",
+  "BulletList",
+  "OrderedList",
+  "HorizontalRule",
+  "HTMLBlock",
+  "LinkReference",
+  "Table",
+];
+
 const wikilinkDecorator = new MatchDecorator({
   regexp: WIKILINK,
   decoration: Decoration.mark({ class: "cm-wikilink" }),
@@ -599,31 +758,3 @@ const markdownStyle = HighlightStyle.define([
   { tag: tags.quote, color: "var(--muted)", fontStyle: "italic" },
   { tag: [tags.processingInstruction, tags.meta], color: "var(--muted)" },
 ]);
-
-const EDITOR_ACTIONS = {
-  search: openSearchPanel,
-  replace: openReplacePanel,
-  foldAll,
-  unfoldAll,
-  toggleFold,
-  task: (editor: EditorView) => {
-    editor.focus();
-    return toggleTasks(editor);
-  },
-  insertTable,
-  tableAddRow: addRow,
-  tableAddColumn: addColumn,
-  tableDeleteRow: deleteRow,
-  tableDeleteColumn: deleteColumn,
-  tableAlignLeft: alignColumn("left"),
-  tableAlignCenter: alignColumn("center"),
-  tableAlignRight: alignColumn("right"),
-};
-
-function openReplacePanel(editor: EditorView): boolean {
-  openSearchPanel(editor);
-  editor.dom
-    .querySelector<HTMLInputElement>(".cm-search [name=replace]")
-    ?.focus();
-  return true;
-}

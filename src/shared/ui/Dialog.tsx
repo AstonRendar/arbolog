@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./Dialog.module.css";
+import { useDismissible } from "./dismissals";
 
 type PromptDialogProps = {
   title: string;
@@ -89,11 +90,9 @@ export function DialogFrame({
   onCancel: () => void;
   children: ReactNode;
 }) {
+  useDismissible(onCancel);
   return (
-    <div
-      className={styles.backdrop}
-      onKeyDown={(event) => event.key === "Escape" && onCancel()}
-    >
+    <div className={styles.backdrop}>
       <div
         role="dialog"
         aria-modal="true"

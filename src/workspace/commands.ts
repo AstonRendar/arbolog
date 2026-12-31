@@ -1,8 +1,10 @@
+import { FORMAT_ACTIONS } from "../notes/editor/formatActions";
 import {
   useEditorCommands,
   type EditorCommand,
 } from "../notes/store/editorCommandStore";
 import { useEditorSettings } from "../notes/store/editorSettingsStore";
+import { useEditor } from "../notes/store/editorStore";
 import { useVault } from "../notes/store/vaultStore";
 import { createUniqueNote, openDailyNote } from "../notes/ui/datedNote";
 import { openRandomNote } from "../notes/ui/randomNote";
@@ -16,6 +18,7 @@ export const COMMAND_GROUPS = [
   "notes",
   "tabs",
   "editor",
+  "format",
   "tables",
 ] as const;
 
@@ -294,12 +297,29 @@ export function editorCommands(canPrint: boolean): Command[] {
       hotkey: "Mod+L",
       run: () => useEditorCommands.getState().request("task"),
     },
+    ...FORMAT_ACTIONS.map(({ id, label, hotkey, command }) => ({
+      id,
+      label,
+      group: "format" as const,
+      hotkey,
+      run: () => useEditorCommands.getState().request(command),
+    })),
     ...TABLE_COMMANDS.map(([id, label, command]) => ({
       id,
       label,
       group: "tables" as const,
       run: () => useEditorCommands.getState().request(command),
     })),
+    {
+      id: "markdown:toggle-preview",
+      label: "commands.togglePreview",
+      group: "editor",
+      hotkey: "Mod+E",
+      run: () => {
+        const { mode, show } = useEditor.getState();
+        show(mode === "edit" ? "preview" : "edit");
+      },
+    },
     {
       id: "editor:toggle-source",
       label: "commands.toggleSource",

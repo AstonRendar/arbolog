@@ -541,10 +541,17 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   events instead of Tauri's native handler.
 - Images in the editor show below their line; dragging the corner of a vault image's frame
   (`.cm-image-handle`) sets its width in the embed (`![[image.png|300]]`, `resizedEmbed`).
+- Formatting (`formatting.ts`: bold, italic, strikethrough, highlight, code, link, headings, lists
+  and quotes): each action also takes its format away, marks line by line after bullets and number
+  signs, never nests a mark inside itself and, without a selection, works on the word under the
+  cursor. `formatActions.ts` lists them once, with their Obsidian ids and hotkeys, for the toolbar
+  above the note (`FormatToolbar`, only while editing; it wraps on a desktop and scrolls sideways on
+  a phone), the context menu and the palette. Asking for a format while reading only starts editing.
 - Editor context menu (mouse only; touch keeps the system's selection menu): cut, copy,
-  paste (images in the clipboard become attachments), insert image or template, and on
-  an embedded image open, show in file tree (`useTreeReveal` opens its folders), copy link,
-  rename and delete.
+  paste (images in the clipboard become attachments), submenus to format, change the paragraph and
+  insert a table, image or template, and on an embedded image open, show in file tree
+  (`useTreeReveal` opens its folders), copy link, rename and delete. It acts on the place pressed,
+  or on the selection when it was pressed. `ContextMenu` keeps every menu inside the window.
 - Settings (`workspace/settings/`): one window (`SettingsDialog`) with its sections on the left, or
   as icons on top on a phone: General, Editor, Appearance, Files and links, GitHub and Hotkeys;
   the ones of the vault are left out when none is open. Every change applies as soon as it is made:
@@ -677,7 +684,7 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
 - Spellcheck, Vim keys and live preview follow the vault's `.obsidian/app.json` (`useEditorSettings`,
   Settings → Editor): the editor reconfigures a compartment for the `spellcheck` attribute, another,
   with the highest precedence, for `vim()`, and another for `livePreview`, which hides headings'
-  `#`, emphasis, strikethrough and inline code marks and the syntax of links (wikilinks and
+  `#`, emphasis, strikethrough, highlight and inline code marks and the syntax of links (wikilinks and
   Markdown links show only their text) except on the lines a selection touches and in code
   (`hiddenSyntax`). `editor:toggle-source` switches it with source mode.
 - Slides (`slides:start`): `SlidesView` presents the open note full screen, one `---`-separated

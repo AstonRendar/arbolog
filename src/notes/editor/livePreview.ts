@@ -8,6 +8,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import type { SyntaxNodeRef } from "@lezer/common";
+import { HIGHLIGHT, HIGHLIGHT_MARK } from "./highlights";
 
 type Range = { from: number; to: number };
 
@@ -95,6 +96,7 @@ export function hiddenSyntax(
       },
     });
     hideWikilinks(state, from, to, revealed, hidden, links);
+    hideHighlightMarks(state, from, to, revealed, hidden);
   }
   return { hidden, links };
 }
@@ -156,6 +158,25 @@ function hideWikilinks(
     hidden.push({ from: start, to: textStart });
     links.push({ from: textStart, to: end - 2 });
     hidden.push({ from: end - 2, to: end });
+  }
+}
+
+function hideHighlightMarks(
+  state: EditorState,
+  from: number,
+  to: number,
+  revealed: (from: number, to: number) => boolean,
+  hidden: Range[],
+) {
+  for (const match of state.doc.sliceString(from, to).matchAll(HIGHLIGHT)) {
+    const start = from + match.index;
+    const end = start + match[0].length;
+    if (!revealed(start, end) && !inCode(state, start)) {
+      hidden.push(
+        { from: start, to: start + HIGHLIGHT_MARK.length },
+        { from: end - HIGHLIGHT_MARK.length, to: end },
+      );
+    }
   }
 }
 

@@ -100,6 +100,41 @@ describe("editing the notes of a vault from opening it to what is saved", () => 
     ).toBeInTheDocument();
   });
 
+  it("formats a note from the toolbar and a hotkey and saves it as Markdown", async () => {
+    // Arrange
+    disk["plan.md"] = "Trip\nBuy tickets";
+    await openVault();
+    await openNote("plan");
+    const toolbar = screen.getByRole("toolbar", { name: "Formatting" });
+
+    // Act
+    select(0, 4);
+    await userEvent.click(
+      within(toolbar).getByRole("button", { name: "Headings" }),
+    );
+    await userEvent.click(screen.getByRole("menuitem", { name: "Heading 2" }));
+    select(8, 11);
+    act(() => editor()?.focus());
+    await userEvent.keyboard("{Control>}b{/Control}");
+    await userEvent.click(
+      within(toolbar).getByRole("button", { name: "Bullet list" }),
+    );
+    await openNote("ideas");
+    await openNote("plan");
+    await userEvent.click(screen.getByRole("button", { name: "Preview" }));
+
+    // Assert
+    expect(disk["plan.md"]).toBe("## Trip\n- **Buy** tickets");
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Trip" }),
+    ).toBeInTheDocument();
+    expect(document.querySelector("li strong")).toHaveTextContent("Buy");
+  });
+
+  function select(anchor: number, head: number) {
+    act(() => editor()?.dispatch({ selection: { anchor, head } }));
+  }
+
   async function openSettings(section: string) {
     await userEvent.click(screen.getByRole("button", { name: "Settings" }));
     const dialog = await screen.findByRole("dialog", { name: "Settings" });

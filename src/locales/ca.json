@@ -165,6 +165,31 @@
       "alignLeft": "Alinea la columna a l'esquerra",
       "alignCenter": "Centra la columna",
       "alignRight": "Alinea la columna a la dreta"
+    },
+    "format": {
+      "toolbar": "Format",
+      "bold": "Negreta",
+      "italic": "Cursiva",
+      "strikethrough": "Ratllat",
+      "highlight": "Ressaltat",
+      "code": "Codi",
+      "link": "Insereix un enllaç",
+      "headings": "Títols",
+      "bulletList": "Llista amb pics",
+      "numberedList": "Llista numerada",
+      "quote": "Citació",
+      "heading0": "Text normal",
+      "heading1": "Títol 1",
+      "heading2": "Títol 2",
+      "heading3": "Títol 3",
+      "heading4": "Títol 4",
+      "heading5": "Títol 5",
+      "heading6": "Títol 6"
+    },
+    "menu": {
+      "format": "Format",
+      "paragraph": "Paràgraf",
+      "insert": "Insereix"
     }
   },
   "navigation": {
@@ -479,7 +504,8 @@
     "splitRight": "Divideix a la dreta",
     "splitDown": "Divideix cap avall",
     "manageWorkspaces": "Gestiona els espais de treball",
-    "toggleSource": "Alterna la vista en viu i el mode font"
+    "toggleSource": "Alterna la vista en viu i el mode font",
+    "togglePreview": "Canvia entre editar i vista prèvia"
   },
   "footnotes": {
     "title": "Notes al peu",
@@ -569,7 +595,8 @@
       "notes": "Notes",
       "tabs": "Pestanyes i panells",
       "editor": "Editor",
-      "tables": "Taules"
+      "tables": "Taules",
+      "format": "Format"
     }
   },
   "panes": {

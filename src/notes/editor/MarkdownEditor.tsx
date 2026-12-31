@@ -44,6 +44,14 @@ import { useSlashCommands } from "../store/slashCommandStore";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import styles from "./NoteView.module.css";
 import { foldedLines, folding, foldsMoved, restoreFolds } from "./folding";
+import {
+  insertLink,
+  setHeading,
+  toggleList,
+  toggleMark,
+  toggleQuote,
+} from "./formatting";
+import { highlighter } from "./highlights";
 import { completeSlash } from "./slashCommands";
 import { completeTag, tagAt, tagHighlighter } from "./tags";
 import {
@@ -224,6 +232,7 @@ export function MarkdownEditor({
           preview.current.of([]),
           wikilinkHighlighter,
           tagHighlighter,
+          highlighter,
           imagePreview,
           taskLists,
           folding,
@@ -486,6 +495,7 @@ function openMenu(
     event.target instanceof Element
       ? (event.target.closest<HTMLElement>(".cm-image")?.dataset.target ?? null)
       : null;
+  moveCursorTo(event, editor);
   const { from, to } = editor.state.selection.main;
   onMenu({
     x: event.clientX,
@@ -505,6 +515,15 @@ function openMenu(
       ),
   });
   return true;
+}
+
+/** The menu is about the place that was pressed, unless it is part of the selection. */
+function moveCursorTo(event: MouseEvent, editor: EditorView) {
+  const at = editor.posAtCoords({ x: event.clientX, y: event.clientY });
+  const { from, to } = editor.state.selection.main;
+  if (at !== null && (at < from || at > to)) {
+    editor.dispatch({ selection: { anchor: at } });
+  }
 }
 
 function writeLink(target: string, embed: boolean): Promise<string> {
@@ -618,11 +637,24 @@ const EDITOR_ACTIONS = {
   foldAll,
   unfoldAll,
   toggleFold,
-  task: (editor: EditorView) => {
-    editor.focus();
-    return toggleTasks(editor);
-  },
-  insertTable,
+  task: focusing(toggleTasks),
+  bold: focusing(toggleMark("bold")),
+  italic: focusing(toggleMark("italic")),
+  strikethrough: focusing(toggleMark("strikethrough")),
+  highlight: focusing(toggleMark("highlight")),
+  code: focusing(toggleMark("code")),
+  link: focusing(insertLink),
+  bulletList: focusing(toggleList("bullet")),
+  numberedList: focusing(toggleList("numbered")),
+  quote: focusing(toggleQuote),
+  heading0: focusing(setHeading(0)),
+  heading1: focusing(setHeading(1)),
+  heading2: focusing(setHeading(2)),
+  heading3: focusing(setHeading(3)),
+  heading4: focusing(setHeading(4)),
+  heading5: focusing(setHeading(5)),
+  heading6: focusing(setHeading(6)),
+  insertTable: focusing(insertTable),
   tableAddRow: addRow,
   tableAddColumn: addColumn,
   tableDeleteRow: deleteRow,
@@ -631,6 +663,13 @@ const EDITOR_ACTIONS = {
   tableAlignCenter: alignColumn("center"),
   tableAlignRight: alignColumn("right"),
 };
+
+function focusing(action: (editor: EditorView) => boolean) {
+  return (editor: EditorView) => {
+    editor.focus();
+    return action(editor);
+  };
+}
 
 function openReplacePanel(editor: EditorView): boolean {
   openSearchPanel(editor);

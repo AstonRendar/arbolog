@@ -1,14 +1,9 @@
 .note {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   min-width: 0;
   min-height: 0;
-}
-
-.note.conflicted {
-  grid-template-rows: auto auto 1fr;
 }
 
 .header {
@@ -55,6 +50,8 @@
 
 .content {
   display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
 }
@@ -533,15 +530,4 @@
 .embeddedMissing {
   color: var(--muted);
   font-style: italic;
-}
-
-.recording {
-  color: var(--danger-text);
-  animation: recording 1.2s ease-in-out infinite;
-}
-
-@keyframes recording {
-  50% {
-    opacity: 0.4;
-  }
 }

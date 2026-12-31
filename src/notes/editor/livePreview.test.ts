@@ -20,7 +20,7 @@ describe("live preview", () => {
   it("hides Markdown syntax outside the line being edited", () => {
     // Arrange
     const doc =
-      "# Title\n**bold**, *it*, ~~old~~ and `code`\n[site](https://example.com) [[Plan|the plan]] [[Ideas]]\n";
+      "# Title\n**bold**, *it*, ~~old~~, ==new== and `==code==`\n[site](https://example.com) [[Plan|the plan]] [[Ideas]]\n";
     const state = stateOf(doc, doc.length);
 
     // Act
@@ -36,6 +36,8 @@ describe("live preview", () => {
         "*",
         "~~",
         "~~",
+        "==",
+        "==",
         "`",
         "`",
         "[",

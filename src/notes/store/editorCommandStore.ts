@@ -1,6 +1,19 @@
 import { create } from "zustand";
 
+export type FormatCommand =
+  | "bold"
+  | "italic"
+  | "strikethrough"
+  | "highlight"
+  | "code"
+  | "link"
+  | "bulletList"
+  | "numberedList"
+  | "quote"
+  | `heading${0 | 1 | 2 | 3 | 4 | 5 | 6}`;
+
 export type EditorCommand =
+  | FormatCommand
   | "template"
   | "attachment"
   | "record"

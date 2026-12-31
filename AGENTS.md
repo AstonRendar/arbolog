@@ -529,6 +529,12 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   `onBackButtonPress` is not used because it only reaches the first activity of the process (2.13.1). The sidebar (up to 640 px wide) and the side panel (up to
   900 px) count only where they cover the note, with the same widths as their style sheets; the
   search in the sidebar goes back to the tree first.
+- Leaving with back keeps the open vault and note, as leaving with Home does. Android sends to the back
+  only the apps opened from the home screen, and finishes the ones opened by the installer, an
+  `arbolog://` link or `adb`; up to Android 11 it finishes them all. `MainActivity` overrides
+  `finishAfterTransition`, the method Android finishes them with, to send the task to the back; a back
+  callback of its own would do it too, but without the animation of the system. Check it with the app
+  opened both from its icon and with `adb shell am start`, because they leave in different ways.
 - Android Wi-Fi: while visible, `MainActivity` holds a low-latency `WifiLock`. Without it,
   Wi-Fi power saving on some routers held GitHub's HTTPS replies back for 10–60 s, so
   every sync stalled (measured on a Pixel 8 on 2026-11-25; the same requests from the
@@ -880,6 +886,7 @@ TDD is mandatory (§2). Two kinds of tests, both required:
 | Unit | Domain and application in isolation; ports replaced by `mockall` mocks | `crates/<ctx>/tests/unit/<layer>/…` mirroring `src/`, crate root `tests/unit/main.rs` |
 | Functional | Complete flows written in Gherkin, run with `cucumber` against real adapters on temporary directories | `crates/<ctx>/tests/features/*.feature`, runner `tests/functional/main.rs` (`harness = false`); `src-tauri/tests/features/` for cross-context flows |
 | Frontend | Components and stores with Vitest + RTL; the core is replaced with `mockIPC` | next to the code, `*.test.tsx` |
+| Android | What `MainActivity` does with the system, run by `make android-test` on an emulator; not in CI | `src-tauri/gen/android/app/src/androidTest/` |
 
 Functional tests never touch the network: remotes are bare repositories on disk
 (`file://`), and the credential store is an in-memory adapter. Sync between devices is
@@ -1052,7 +1059,14 @@ make dev          # run the desktop app
 make check        # everything CI runs
 make android-dev  # run on a connected Android device or emulator
 make android-apk  # debug APK for arm64 phones
+make android-test # tests of the Android project, on a running emulator
 ```
+
+`make android-test` installs over the app of the emulator and keeps its vaults; Gradle's
+`connectedAndroidTest` uninstalls it and deletes them. It closes the app first, because Android 17 opens
+it again after an update, and leaves its activity open at the end, because Tauri ends the process with
+its last window and the result could be lost. With several emulators running, choose one:
+`make android-test EMULATOR="adb -s emulator-5554"`.
 
 `src-tauri/gen/android/keystore.properties` (ignored by Git: `storeFile`, `storePassword`,
 `keyAlias`) makes `make android-apk` sign with the key of the releases. Without it, the APK

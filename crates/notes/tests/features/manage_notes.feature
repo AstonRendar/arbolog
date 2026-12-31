@@ -76,6 +76,12 @@ Feature: Manage notes and folders
     When "plan.md" is renamed to "Roadmap.md"
     Then "daily.md" contains "Review [[Roadmap#Goals|the plan]] and ![[Roadmap]]"
 
+  Scenario: Renaming a note updates the links with an alias inside a table
+    Given the note "plan.md" contains "# Plan"
+    And the note "trips.md" contains "| [[Plan\|the plan]] | 3 |"
+    When "plan.md" is renamed to "Roadmap.md"
+    Then "trips.md" contains "| [[Roadmap\|the plan]] | 3 |"
+
   Scenario: Moving a folder updates the links to its notes
     Given the note "projects/plan.md" contains "# Plan"
     And the note "daily.md" contains "See [[projects/plan]]"

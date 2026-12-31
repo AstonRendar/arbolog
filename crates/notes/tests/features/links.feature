@@ -27,6 +27,14 @@ Feature: Links between notes
       | source         | line | text                 |
       | daily/today.md | 1    | Review [[Plan]] today |
 
+  Scenario: Backlinks include the links with an alias inside a table
+    Given the note "trips.md" contains "| [[Plan\|the plan]] | 3 |"
+    When the backlinks of "plan.md" are requested
+    Then the backlinks are:
+      | source         | line | text                               |
+      | trips.md       | 1    | \| [[Plan\\\|the plan]] \| 3 \| |
+      | daily/today.md | 1    | Review [[Plan]] today              |
+
   Scenario: Links are resolved in batch
     When the links "Plan, daily/today, Missing" are resolved
     Then "Plan" resolves to "plan.md"

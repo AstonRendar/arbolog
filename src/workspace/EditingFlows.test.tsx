@@ -7,21 +7,25 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
+import type { CommandHotkeysView } from "../shared/bindings/CommandHotkeysView";
 import { createI18n } from "../shared/i18n";
 import { resetStores } from "../shared/testing/resetStores";
 import { Workspace } from "./Workspace";
 
 describe("editing the notes of a vault from opening it to what is saved", () => {
   let disk: Record<string, string>;
+  let hotkeys: CommandHotkeysView[];
 
   beforeEach(() => {
     resetStores();
     localStorage.clear();
     disk = { "ideas.md": "Ideas" };
+    hotkeys = [];
     mockIPC(
       (command, args) =>
         respond(command, (args ?? {}) as Record<string, unknown>),
@@ -58,6 +62,50 @@ describe("editing the notes of a vault from opening it to what is saved", () => 
       "first",
     );
   });
+
+  it("changes a hotkey in the settings, runs it in a note and finds it on coming back", async () => {
+    // Arrange
+    await openVault();
+    await openNote("ideas");
+
+    // Act
+    const settings = await openSettings("Hotkeys");
+    await userEvent.click(
+      within(settings).getByRole("button", {
+        name: "Change Ctrl+G of “Open graph view”",
+      }),
+    );
+    await userEvent.keyboard("{Control>}j{/Control}");
+    await userEvent.click(
+      within(settings).getByRole("tab", { name: "Editor" }),
+    );
+    await userEvent.click(
+      within(settings).getByRole("button", { name: "Close" }),
+    );
+    act(() => editor()?.focus());
+    await userEvent.keyboard("{Control>}j{/Control}");
+    const graph = await screen.findByRole("dialog", { name: "Graph view" });
+    cleanup();
+    resetStores();
+    await openVault();
+    const reopened = await openSettings("Hotkeys");
+
+    // Assert
+    expect(graph).toBeInstanceOf(HTMLElement);
+    expect(disk["ideas.md"]).toBe("Ideas");
+    expect(
+      await within(reopened).findByRole("button", {
+        name: "Change Ctrl+J of “Open graph view”",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  async function openSettings(section: string) {
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    await userEvent.click(within(dialog).getByRole("tab", { name: section }));
+    return dialog;
+  }
 
   async function openVault() {
     render(<Workspace i18n={await createI18n("en")} />);
@@ -123,6 +171,15 @@ describe("editing the notes of a vault from opening it to what is saved", () => 
       case "notes_get_files_and_links":
         return useFilesAndLinks.getInitialState();
       case "notes_get_hotkeys":
+        return hotkeys;
+      case "notes_set_hotkeys":
+        hotkeys = [
+          ...hotkeys.filter(({ command }) => command !== args.command),
+          args as CommandHotkeysView,
+        ];
+        return null;
+      case "notes_graph":
+        return { nodes: [{ id: "ideas.md", resolved: true }], links: [] };
       case "notes_get_pinned_commands":
       case "notes_list_bookmarks":
       case "notes_list_properties":

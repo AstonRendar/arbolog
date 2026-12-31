@@ -125,9 +125,9 @@ describe("tables", () => {
 
     // Assert
     expect(view.state.doc.toString()).toBe(
-      "intro\n|     |     |\n| --- | --- |\n|     |     |",
+      "intro\n\n|     |     |\n| --- | --- |\n|     |     |",
     );
-    expect(cursorLine(view)).toBe("2:2");
+    expect(cursorLine(view)).toBe("3:2");
     view.destroy();
   });
 
@@ -186,7 +186,9 @@ describe("tables", () => {
       `${TABLE}\n\nNEW`,
     ],
     ["apart from the text below", "\ntext", 0, "NEW\n\ntext"],
-    ["below the text of its line", "intro", 2, "intro\nNEW"],
+    ["apart from the text of its line", "intro", 2, "intro\n\nNEW"],
+    ["apart from the text above", "intro\n", 6, "intro\n\nNEW"],
+    ["where the cursor is after a blank line", "intro\n\n", 7, "intro\n\nNEW"],
   ])("inserts a table %s", (_case, doc, cursor, expected) => {
     // Arrange
     const view = editor(doc, cursor);

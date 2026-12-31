@@ -209,7 +209,7 @@ export function insertTable(view: EditorView): boolean {
   ]);
 }
 
-/** Inserts a table at the cursor, apart from other tables and from the text below. */
+/** Inserts a table at the cursor, with a blank line between it and the text around it. */
 export function insertCells(view: EditorView, cells: string[][]): boolean {
   const { doc, selection } = view.state;
   const inside = placeAtCursor(view)?.located;
@@ -217,9 +217,8 @@ export function insertCells(view: EditorView, cells: string[][]): boolean {
   const blank = line.text.trim() === "";
   const above = line.number > 1 ? doc.line(line.number - 1) : null;
   const below = line.number < doc.lines ? doc.line(line.number + 1) : null;
-  const followsTable =
-    blank && above !== null && placeIn(doc, tablesIn(doc), above.to) !== null;
-  const prefix = inside ? "\n\n" : blank && !followsTable ? "" : "\n";
+  const followsText = above !== null && above.text.trim() !== "";
+  const prefix = !blank ? "\n\n" : followsText ? "\n" : "";
   const suffix = below && below.text.trim() !== "" ? "\n" : "";
   const from = blank ? line.from : line.to;
   const width = Math.max(...cells.map((row) => row.length));

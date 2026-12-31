@@ -16,6 +16,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/shared/testing/setup.ts"],
+    css: { include: [/\.css\?raw$/] },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],

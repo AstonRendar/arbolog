@@ -43,6 +43,7 @@ export const editorTheme = EditorView.theme({
   },
   ".cm-task-done": { color: "var(--muted)", textDecoration: "line-through" },
   ".cm-tooltip": {
+    zIndex: "12",
     border: "1px solid var(--border)",
     borderRadius: "6px",
     backgroundColor: "var(--surface)",
@@ -74,7 +75,11 @@ export const editorTheme = EditorView.theme({
     padding: "0 6px",
     borderRadius: "999px",
   },
-  ".cm-panels": { backgroundColor: "var(--surface)", color: "var(--text)" },
+  ".cm-panels": {
+    zIndex: "1",
+    backgroundColor: "var(--surface)",
+    color: "var(--text)",
+  },
   ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },
   ".cm-search": { padding: "6px 12px", fontSize: "0.85rem" },
   ".cm-search label": { color: "var(--muted)", fontSize: "0.85rem" },

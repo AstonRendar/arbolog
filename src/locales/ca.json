@@ -239,14 +239,17 @@
     "propertiesSource": "Codi font",
     "spellcheck": "Corrector ortogràfic",
     "vimMode": "Dreceres de Vim",
-    "save": "Desar",
     "livePreview": "Vista en viu",
     "version": "Versió {{version}}",
     "github": "GitHub",
     "upload": "Pujar els canvis",
     "uploadAutomatic": "Automàticament",
     "uploadManual": "Quan premi el botó",
-    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent."
+    "uploadManualHint": "Els canvis dels teus altres dispositius continuen arribant sols mentre no tinguis res pendent.",
+    "general": "General",
+    "editor": "Editor",
+    "saveToken": "Desa el token",
+    "connectRemote": "Connecta"
   },
   "filesAndLinks": {
     "title": "Fitxers i enllaços",
@@ -557,7 +560,17 @@
     "restore": "Restaura les dreceres per defecte de «{{command}}»",
     "press": "Prem les tecles…",
     "blank": "Sense drecera",
-    "conflict": "Una altra ordre fa servir aquesta drecera"
+    "conflict": "«{{command}}» també la fa servir",
+    "set": "Posa una drecera a «{{command}}»",
+    "change": "Canvia {{hotkey}} de «{{command}}»",
+    "needsModifier": "Mantén premuda també {{keys}}",
+    "group": {
+      "general": "General",
+      "notes": "Notes",
+      "tabs": "Pestanyes i panells",
+      "editor": "Editor",
+      "tables": "Taules"
+    }
   },
   "panes": {
     "pane": "Panell"

@@ -19,7 +19,7 @@ import { usePublication } from "../sync/store/publicationStore";
 import { CloneBranchPicker } from "./CloneBranchPicker";
 import { MyVaultsDialog } from "./MyVaultsDialog";
 import { usePlatform } from "./platformStore";
-import { SettingsDialog } from "./SettingsDialog";
+import { SettingsDialog } from "./settings/SettingsDialog";
 import { folderName, openVault } from "./vaults";
 import styles from "./WelcomeScreen.module.css";
 

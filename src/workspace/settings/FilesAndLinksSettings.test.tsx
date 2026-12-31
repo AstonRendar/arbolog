@@ -2,13 +2,13 @@ import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useFilesAndLinks } from "../notes/store/filesAndLinksStore";
-import { createI18n } from "../shared/i18n";
-import { resetStores } from "../shared/testing/resetStores";
-import { FilesAndLinksDialog } from "./FilesAndLinksDialog";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { useFilesAndLinks } from "../../notes/store/filesAndLinksStore";
+import { createI18n } from "../../shared/i18n";
+import { resetStores } from "../../shared/testing/resetStores";
+import { FilesAndLinksSettings } from "./FilesAndLinksSettings";
 
-describe("FilesAndLinksDialog", () => {
+describe("FilesAndLinksSettings", () => {
   let saved: unknown[];
 
   beforeEach(() => {
@@ -26,11 +26,11 @@ describe("FilesAndLinksDialog", () => {
     clearMocks();
   });
 
-  async function renderDialog(onClose = vi.fn()) {
+  async function renderSettings() {
     const i18n = await createI18n("en");
     render(
       <I18nextProvider i18n={i18n}>
-        <FilesAndLinksDialog onClose={onClose} />
+        <FilesAndLinksSettings />
       </I18nextProvider>,
     );
   }
@@ -45,7 +45,7 @@ describe("FilesAndLinksDialog", () => {
     });
 
     // Act
-    await renderDialog();
+    await renderSettings();
 
     // Assert
     expect(screen.getByLabelText("Folder for new notes")).toHaveValue("Inbox");
@@ -55,20 +55,11 @@ describe("FilesAndLinksDialog", () => {
     );
   });
 
-  it("saves the changed settings", async () => {
+  it("saves each change as it is made", async () => {
     // Arrange
-    const onClose = vi.fn();
-    await renderDialog(onClose);
+    await renderSettings();
 
     // Act
-    await userEvent.selectOptions(
-      screen.getByLabelText("Default location for new notes"),
-      "folder",
-    );
-    await userEvent.type(
-      screen.getByLabelText("Folder for new notes"),
-      "Inbox",
-    );
     await userEvent.selectOptions(
       screen.getByLabelText("New link format"),
       "relative",
@@ -82,23 +73,47 @@ describe("FilesAndLinksDialog", () => {
       screen.getByLabelText("Deleted files"),
       "local",
     );
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     // Assert
-    expect(onClose).toHaveBeenCalled();
+    await waitFor(() => expect(saved).toHaveLength(4));
+    expect(saved[0]).toMatchObject({
+      linkFormat: "relative",
+      markdownLinks: false,
+    });
+    expect(saved[3]).toEqual({
+      newFileLocation: "root",
+      newFileFolder: "",
+      linkFormat: "relative",
+      markdownLinks: true,
+      attachmentFolder: "/",
+      excluded: ["Archive/", "*.pdf"],
+      trash: "local",
+    });
+    expect(useFilesAndLinks.getState().trash).toBe("local");
+  });
+
+  it("waits for the folder before sending new notes to one", async () => {
+    // Arrange
+    await renderSettings();
+
+    // Act
+    await userEvent.selectOptions(
+      screen.getByLabelText("Default location for new notes"),
+      "folder",
+    );
+    const beforeTheFolder = [...saved];
+    await userEvent.type(
+      screen.getByLabelText("Folder for new notes"),
+      "Inbox",
+    );
+    await userEvent.tab();
+
+    // Assert
+    expect(beforeTheFolder).toEqual([]);
     await waitFor(() =>
-      expect(saved).toEqual([
-        {
-          newFileLocation: "folder",
-          newFileFolder: "Inbox",
-          linkFormat: "relative",
-          markdownLinks: true,
-          attachmentFolder: "/",
-          excluded: ["Archive/", "*.pdf"],
-          trash: "local",
-        },
+      expect(saved).toMatchObject([
+        { newFileLocation: "folder", newFileFolder: "Inbox" },
       ]),
     );
-    expect(useFilesAndLinks.getState().trash).toBe("local");
   });
 });

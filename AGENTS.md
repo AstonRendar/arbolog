@@ -520,6 +520,15 @@ user-facing text**; the frontend maps `code` to the i18n key `errors.<code>` and
   system bars, cutout and keyboard insets, and CSS also honours `env(safe-area-inset-*)`
   (`viewport-fit=cover`). Every mobile UI change is checked on a device or emulator
   screenshot (`adb exec-out screencap -p`), not only in tests.
+- Closing what is open: menus, dialogs, the palette, the search inside a note and any other view over
+  the note call `useDismissible(close, open)` (`shared/ui/dismissals.ts`), which keeps them in the order
+  they were opened; none listens to `Escape` on its own. `Escape` closes the last one, unless a field or
+  the editor already used the key (`preventDefault`), and so does Android's back button (`useBackButton`,
+  `backButtonGateway`). `MainActivity` asks the page (`arbolog:back` event) only while it listens, that is,
+  while something is open; with nothing left to close, Android leaves the app by itself. Tauri's
+  `onBackButtonPress` is not used because it only reaches the first activity of the process (2.13.1). The sidebar (up to 640 px wide) and the side panel (up to
+  900 px) count only where they cover the note, with the same widths as their style sheets; the
+  search in the sidebar goes back to the tree first.
 - Android Wi-Fi: while visible, `MainActivity` holds a low-latency `WifiLock`. Without it,
   Wi-Fi power saving on some routers held GitHub's HTTPS replies back for 10–60 s, so
   every sync stalled (measured on a Pixel 8 on 2026-11-25; the same requests from the

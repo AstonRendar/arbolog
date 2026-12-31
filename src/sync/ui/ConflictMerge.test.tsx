@@ -44,18 +44,7 @@ describe("conflict merge dialog", () => {
 
   it("saves the chosen version of each change to the note and deletes the copy", async () => {
     // Arrange
-    const onClose = vi.fn();
-    const i18n = await createI18n("en");
-    render(
-      <I18nextProvider i18n={i18n}>
-        <ConflictMergeDialog
-          original="Roma.md"
-          copy="Roma (conflict 2026-12-07 2130).md"
-          copyContent={"# Roma\nuno\nDOS\ntres"}
-          onClose={onClose}
-        />
-      </I18nextProvider>,
-    );
+    const onClose = await renderDialog();
     const change = await screen.findByRole("group", { name: "Change 1" });
 
     // Act
@@ -76,4 +65,35 @@ describe("conflict merge dialog", () => {
     });
     expect(useVault.getState().selected).toBe("Roma.md");
   });
+
+  it("closes with Escape without changing anything", async () => {
+    // Arrange
+    const onClose = await renderDialog();
+    await screen.findByRole("group", { name: "Change 1" });
+
+    // Act
+    await userEvent.keyboard("{Escape}");
+
+    // Assert
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(calls.map(({ command }) => command)).not.toContain(
+      "notes_save_note",
+    );
+  });
+
+  async function renderDialog() {
+    const onClose = vi.fn();
+    const i18n = await createI18n("en");
+    render(
+      <I18nextProvider i18n={i18n}>
+        <ConflictMergeDialog
+          original="Roma.md"
+          copy="Roma (conflict 2026-12-07 2130).md"
+          copyContent={"# Roma\nuno\nDOS\ntres"}
+          onClose={onClose}
+        />
+      </I18nextProvider>,
+    );
+    return onClose;
+  }
 });

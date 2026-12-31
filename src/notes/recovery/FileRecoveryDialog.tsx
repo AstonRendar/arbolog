@@ -7,11 +7,13 @@ import { notesGateway } from "../gateway/notesGateway";
 import { useEditor } from "../store/editorStore";
 import { useVault } from "../store/vaultStore";
 import styles from "./FileRecovery.module.css";
+import { useDismissible } from "../../shared/ui/dismissals";
 
 type OpenSnapshot = { snapshot: SnapshotView; content: string };
 
 export function FileRecoveryDialog({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation();
+  useDismissible(onClose);
   const entries = useVault((state) => state.entries);
   const [snapshots, setSnapshots] = useState<SnapshotView[]>([]);
   const [filter, setFilter] = useState("");
@@ -77,7 +79,6 @@ export function FileRecoveryDialog({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label={t("recovery.title")}
         className={styles.dialog}
-        onKeyDown={(event) => event.key === "Escape" && onClose()}
       >
         <h2>{t("recovery.title")}</h2>
         {snapshots.length === 0 ? (

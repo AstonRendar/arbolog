@@ -48,7 +48,9 @@ import { GraphDialog } from "../notes/graph/GraphDialog";
 import { FileRecoveryDialog } from "../notes/recovery/FileRecoveryDialog";
 import { SidePanel } from "./SidePanel";
 import { hasSidePanel } from "./sidePanelStore";
+import { useDismissible } from "../shared/ui/dismissals";
 import { Icon } from "../shared/ui/Icon";
+import { useMediaQuery } from "../shared/ui/useMediaQuery";
 import { WorkspacesDialog } from "./WorkspacesDialog";
 
 type Overlay =
@@ -67,6 +69,9 @@ type Overlay =
   | { kind: "settings"; section?: SettingsSection }
   | { kind: "newNote" | "newFolder" | "newBase" | "newCanvas"; folder: null };
 
+/** As the sidebar in the style sheet. */
+const COVERS_THE_NOTE = "(max-width: 640px)";
+
 export function AppShell() {
   const { t } = useTranslation();
   const vault = useVault((state) => state.vault);
@@ -76,6 +81,11 @@ export function AppShell() {
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const searching = useSearch((state) => state.open);
+  const covering = useMediaQuery(COVERS_THE_NOTE);
+  useDismissible(
+    () => (searching ? useSearch.getState().close() : setNavigationOpen(false)),
+    navigationOpen && covering,
+  );
   const publishing = usePublication((state) => state.open);
   const publishable = useSync(
     (state) => state.status !== null && state.status.remote === null,

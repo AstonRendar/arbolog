@@ -105,6 +105,7 @@ export function PropertiesPanel({
                 if (event.key === "Enter") {
                   add(event.currentTarget.value);
                 } else if (event.key === "Escape") {
+                  event.preventDefault();
                   setAdding(false);
                 }
               }}

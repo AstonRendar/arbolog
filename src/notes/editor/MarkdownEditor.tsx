@@ -50,6 +50,7 @@ import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import styles from "./NoteView.module.css";
+import { dismissibleSearch } from "./dismissibleSearch";
 import { foldedLines, folding, foldsMoved, restoreFolds } from "./folding";
 import { runEditorAction } from "./editorActions";
 import { highlighter } from "./highlights";
@@ -221,6 +222,7 @@ export function MarkdownEditor({
             ].map(outsideTables),
           ),
           search({ top: true }),
+          dismissibleSearch,
           phrases.current.of(EditorState.phrases.of(initialPhrases.current)),
           spelling.current.of([]),
           keymap.of([

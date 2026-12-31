@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
+import { useDismissible } from "./dismissals";
 import { Icon } from "./Icon";
 import styles from "./Palette.module.css";
 
@@ -37,6 +38,7 @@ export function Palette({
   onClose,
   pinning,
 }: PaletteProps) {
+  useDismissible(onClose);
   const [active, setActive] = useState(0);
   const current = Math.min(active, Math.max(options.length - 1, 0));
   const handleKey = (event: KeyboardEvent) => {
@@ -52,8 +54,6 @@ export function Palette({
       if (option) {
         onPick(option);
       }
-    } else if (event.key === "Escape") {
-      onClose();
     }
   };
   return (

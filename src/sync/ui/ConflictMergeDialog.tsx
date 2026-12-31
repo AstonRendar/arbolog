@@ -7,6 +7,7 @@ import dialogStyles from "../../shared/ui/Dialog.module.css";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import { diffLines, mergeHunks, type Choice } from "../merge/conflictMerge";
 import styles from "./ConflictMerge.module.css";
+import { useDismissible } from "../../shared/ui/dismissals";
 
 type ConflictMergeDialogProps = {
   original: string;
@@ -24,6 +25,7 @@ export function ConflictMergeDialog({
   onClose,
 }: ConflictMergeDialogProps) {
   const { t } = useTranslation();
+  useDismissible(onClose);
   const [originalContent, setOriginalContent] = useState<string | null>(null);
   const [choices, setChoices] = useState<Choice[]>([]);
 
@@ -56,7 +58,6 @@ export function ConflictMergeDialog({
         aria-modal="true"
         aria-label={t("conflicts.title")}
         className={styles.dialog}
-        onKeyDown={(event) => event.key === "Escape" && onClose()}
       >
         <h2>{t("conflicts.title")}</h2>
         <div className={styles.columns}>

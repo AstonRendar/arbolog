@@ -43,7 +43,7 @@ import { useHoverPreview } from "../store/hoverPreviewStore";
 import { useSlashCommands } from "../store/slashCommandStore";
 import { reportingErrors } from "../../shared/ui/notificationStore";
 import styles from "./NoteView.module.css";
-import { changesFolds, folding, foldedLines, restoreFolds } from "./folding";
+import { foldedLines, folding, foldsMoved, restoreFolds } from "./folding";
 import {
   insertLink,
   setHeading,
@@ -65,6 +65,7 @@ import {
   previousCell,
 } from "./tables";
 import { taskLists, toggleTasks } from "./taskLists";
+import { changeBetween } from "./textChange";
 import {
   completeNote,
   completeSubpath,
@@ -246,7 +247,7 @@ export function MarkdownEditor({
             if (update.docChanged || update.selectionSet) {
               latest.current.onCursor?.(update.state.selection.main.head);
             }
-            if (update.transactions.some(changesFolds)) {
+            if (foldsMoved(update)) {
               latest.current.onFolds?.(foldedLines(update.state));
             }
           }),
@@ -401,10 +402,13 @@ export function MarkdownEditor({
 
   useEffect(() => {
     const editor = view.current;
-    if (editor && editor.state.doc.toString() !== value) {
-      editor.dispatch({
-        changes: { from: 0, to: editor.state.doc.length, insert: value },
-      });
+    if (!editor) {
+      return;
+    }
+    const shown = editor.state.doc.toString();
+    const wanted = editor.state.toText(value).toString();
+    if (shown !== wanted) {
+      editor.dispatch({ changes: changeBetween(shown, wanted) });
     }
   }, [value]);
 

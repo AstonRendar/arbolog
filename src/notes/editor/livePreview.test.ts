@@ -1,17 +1,15 @@
-import { ensureSyntaxTree } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
-import { EditorSelection, EditorState } from "@codemirror/state";
+import { EditorSelection } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
+import { parsedState } from "../../shared/testing/parsedState";
 import { hiddenSyntax } from "./livePreview";
 
 function stateOf(doc: string, cursor: number) {
-  const state = EditorState.create({
+  return parsedState({
     doc,
     selection: EditorSelection.cursor(cursor),
     extensions: markdown({ base: markdownLanguage }),
   });
-  ensureSyntaxTree(state, doc.length, 5000);
-  return state;
 }
 
 function slices(doc: string, ranges: { from: number; to: number }[]) {

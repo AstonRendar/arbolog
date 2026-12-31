@@ -4,6 +4,9 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,6 +21,13 @@ class MainActivity : TauriActivity() {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     keepContentClearOfSystemBars()
+  }
+
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    val backButton = BackButton(webView)
+    onBackPressedDispatcher.addCallback(this, backButton.callback)
+    webView.addJavascriptInterface(backButton, "ArbologBackButton")
   }
 
   override fun onResume() {
@@ -45,6 +55,28 @@ class MainActivity : TauriActivity() {
       )
       view.setPadding(reserved.left, reserved.top, reserved.right, reserved.bottom)
       WindowInsetsCompat.CONSUMED
+    }
+  }
+
+  /**
+   * Asks the page to close what is open while it listens. Tauri's own back button event only
+   * reaches the first activity of the process, and Android may create others.
+   */
+  private inner class BackButton(private val webView: WebView) {
+    val callback = object : OnBackPressedCallback(false) {
+      override fun handleOnBackPressed() {
+        webView.evaluateJavascript(
+          "window.dispatchEvent(new Event('arbolog:back', { cancelable: true }))"
+        ) { unanswered -> if (unanswered == "true") leave() }
+      }
+    }
+
+    @JavascriptInterface
+    fun listen(listening: Boolean) = runOnUiThread { callback.isEnabled = listening }
+
+    private fun leave() {
+      callback.isEnabled = false
+      onBackPressedDispatcher.onBackPressed()
     }
   }
 }

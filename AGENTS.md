@@ -1055,6 +1055,12 @@ make android-apk  # debug APK for arm64 phones
 make android-test # tests of the Android project, on a running emulator
 ```
 
+`make android-test` installs over the app of the emulator and keeps its vaults; Gradle's
+`connectedAndroidTest` uninstalls it and deletes them. It closes the app first, because Android 17 opens
+it again after an update, and leaves its activity open at the end, because Tauri ends the process with
+its last window and the result could be lost. With several emulators running, choose one:
+`make android-test EMULATOR="adb -s emulator-5554"`.
+
 `src-tauri/gen/android/keystore.properties` (ignored by Git: `storeFile`, `storePassword`,
 `keyAlias`) makes `make android-apk` sign with the key of the releases. Without it, the APK
 carries the debug key of the machine and does not install over a downloaded version.

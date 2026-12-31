@@ -8,7 +8,8 @@ ANDROID_TARGETS = aarch64_linux_android armv7_linux_androideabi i686_linux_andro
 ANDROID_TOOLS = $(foreach target,$(ANDROID_TARGETS),AR_$(target)="$(NDK_BIN)/llvm-ar" RANLIB_$(target)="$(NDK_BIN)/llvm-ranlib")
 ANDROID_ENV = ANDROID_HOME="$(ANDROID_HOME)" NDK_HOME="$(NDK_HOME)" JAVA_HOME="$(JAVA_HOME)" $(ANDROID_TOOLS)
 ANDROID_APKS = src-tauri/gen/android/app/build/outputs/apk
-ANDROID_TESTS = io.github.astonrendar.arbolog.test/androidx.test.runner.AndroidJUnitRunner
+ANDROID_APP = io.github.astonrendar.arbolog
+ANDROID_TESTS = $(ANDROID_APP).test/androidx.test.runner.AndroidJUnitRunner
 EMULATOR = "$(ANDROID_HOME)/platform-tools/adb" -e
 
 install:
@@ -25,9 +26,10 @@ android-apk:
 
 android-test: android-apk
 	cd src-tauri/gen/android && $(ANDROID_ENV) ./gradlew :app:assembleUniversalDebugAndroidTest -x rustBuildUniversalDebug
+	$(EMULATOR) shell am force-stop $(ANDROID_APP)
 	$(EMULATOR) install -r -t $(ANDROID_APKS)/universal/debug/app-universal-debug.apk
 	$(EMULATOR) install -r -t $(ANDROID_APKS)/androidTest/universal/debug/app-universal-debug-androidTest.apk
-	$(EMULATOR) shell am instrument -w $(ANDROID_TESTS) | tee /dev/stderr | grep -q "^OK"
+	$(EMULATOR) shell am instrument -w -e waitForActivitiesToComplete false $(ANDROID_TESTS) | tee /dev/stderr | grep -q "^OK"
 
 fmt:
 	cargo fmt --all

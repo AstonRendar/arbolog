@@ -24,7 +24,7 @@ export const dismissibleSearch = ViewPlugin.fromClass(
       if (open && this.closed === null) {
         this.closed = useDismissals
           .getState()
-          .add(() => closeSearchPanel(this.view));
+          .add(() => closeWithoutKeyboard(this.view));
       } else if (!open && this.closed !== null) {
         this.closed();
         this.closed = null;
@@ -32,3 +32,9 @@ export const dismissibleSearch = ViewPlugin.fromClass(
     }
   },
 );
+
+/** Closed from its own field, the search gives the focus to the note, which opens a phone's keyboard. */
+function closeWithoutKeyboard(view: EditorView) {
+  view.dom.querySelector<HTMLElement>(".cm-search :focus")?.blur();
+  closeSearchPanel(view);
+}

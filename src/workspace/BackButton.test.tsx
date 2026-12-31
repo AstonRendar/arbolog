@@ -229,13 +229,14 @@ describe("the back button of Android", () => {
     expect(sidePanelIsOpen()).toBe(true);
   });
 
-  it("closes the search inside a note", async () => {
+  it("closes the search inside a note without bringing the keyboard back", async () => {
     // Arrange
     await openApp();
     await openVault();
     await openNote();
     await runCommand("Find in note");
     await waitFor(() => expect(searchInTheNote()).not.toBeNull());
+    await userEvent.click(screen.getByRole("textbox", { name: "Find" }));
 
     // Act
     const presses = [await pressBack()];
@@ -244,6 +245,7 @@ describe("the back button of Android", () => {
 
     // Assert
     expect(search).toBeNull();
+    expect(document.querySelector(".cm-content")).not.toHaveFocus();
     expect(presses).toEqual(["closed something", "left the app"]);
   });
 
